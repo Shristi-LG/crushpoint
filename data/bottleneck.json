@@ -1,0 +1,16 @@
+{
+  "source": "Pedestrian Dynamics Data Archive, Forschungszentrum Juelich, CC BY 4.0. DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1)",
+  "note": "Derived by us from the raw trajectories. flow: people/s crossing the gap entrance, middle 60% of the crowd. density: people/m2 in a 1.5 m box centred 1.5 m in front of the gap over the same period.",
+  "runs": [
+    {"width":0.9,"length":4,"n":170,"flow":1.58,"density":4.7},
+    {"width":1.0,"length":4,"n":178,"flow":1.84,"density":4.7},
+    {"width":1.1,"length":4,"n":179,"flow":2.01,"density":4.6},
+    {"width":1.2,"length":4,"n":178,"flow":2.33,"density":5.1},
+    {"width":1.4,"length":4,"n":176,"flow":2.63,"density":5.0},
+    {"width":1.6,"length":4,"n":178,"flow":2.85,"density":4.4},
+    {"width":1.8,"length":4,"n":176,"flow":3.62,"density":4.3},
+    {"width":2.0,"length":4,"n":178,"flow":3.56,"density":4.0},
+    {"width":2.2,"length":4,"n":177,"flow":4.25,"density":4.0},
+    {"width":2.5,"length":4,"n":176,"flow":5.19,"density":3.8}
+  ]
+}
