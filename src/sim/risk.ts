@@ -47,8 +47,8 @@ export interface Risk {
   exposure: number;
   peak: number; clearTime: number; left: number; placed: number; requested: number;
 }
-export function assess(lay: Layout, p: Params, seed: number, maxTime = 600): Risk {
-  const s = new Sim(lay, p, seed), m = new DensityMap(s), every = 10;
+export function assess(lay: Layout, p: Params, seed: number, adapt = true, maxTime = 600): Risk {
+  const s = new Sim(lay, p, seed, { adapt }), m = new DensityMap(s), every = 10;
   let exposure = 0, peak = 0, t95 = maxTime;
   for (let k = 0; s.exited < s.n && s.time < maxTime; k++) {
     s.step();
