@@ -1,0 +1,63 @@
+import type { Layout, Wall } from '../sim/types.ts';
+import { merge, watchSpots, type PackMap, type Spot } from '../sim/plan.ts';
+export interface Applied { steps: string[]; before: Layout }
+
+const NS = 'http://www.w3.org/2000/svg';
+function svg(tag: string, at: Record<string, string | number>, text = '') { const e = document.createElementNS(NS, tag); for (const k in at) e.setAttribute(k, String(at[k])); if (text) e.textContent = text; return e; }
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', ...kids: Node[]): HTMLElementTagNameMap[K] { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e; }
+const mins = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+
+/** Three random crowds, one worker each. */
+export async function packed(layout: Layout): Promise<PackMap> {
+  return merge(await Promise.all([21, 22, 23].map(seed => new Promise<PackMap>((ok, no) => {
+    const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    w.onmessage = e => { w.terminate(); ok(e.data); }; w.onerror = e => { w.terminate(); no(new Error(e.message)); };
+    w.postMessage({ task: 'pack', layout, seed });
+  }))));
+}
+function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
+  const s = svg('svg', { viewBox: `-0.5 -0.5 ${l.width + 1} ${l.height + 1}`, role: 'img', 'aria-label': 'Map of the venue with the places to watch' });
+  s.append(svg('rect', { x: 0, y: 0, width: l.width, height: l.height, fill: '#fff', stroke: '#b8c2bc', 'stroke-width': 0.08 }));
+  const top = m.minutes.reduce((a, b) => Math.max(a, b), 0) || 1;
+  m.minutes.forEach((v, k) => { if (v / top > 0.04) s.append(svg('rect', { x: (k % m.nx) * 0.5, y: Math.floor(k / m.nx) * 0.5, width: 0.5, height: 0.5, fill: '#e8472b', 'fill-opacity': (0.15 + 0.5 * Math.min(1, v / top)).toFixed(2) })); });
+  const fs = Math.max(l.width, l.height) / 34;
+  for (const e of l.exits) {
+    const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
+    s.append(svg('rect', { x: e.x, y: e.y, width: e.w, height: e.h, fill: '#d9eff8' }), svg('text', { x: cx, y: cy, 'font-size': fs, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#0b4a63', 'font-weight': 600, ...(e.h > e.w ? { transform: `rotate(90 ${cx} ${cy})` } : {}) }, 'Exit'));
+  }
+  const line = (w: Wall, o: Record<string, string | number>) => svg('line', { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, ...o });
+  const name = (w: Wall, text: string) => { const up = w.x1 === w.x2; return svg('text', { x: Math.max(w.x1, w.x2) + (up ? 0.6 : -Math.abs(w.x1 - w.x2) / 2), y: (w.y1 + w.y2) / 2 + (up ? 0 : fs * 1.3), 'font-size': fs * 0.9, 'text-anchor': up ? 'start' : 'middle', 'dominant-baseline': 'central', 'font-weight': 600, stroke: '#fff', 'stroke-width': fs * 0.22, 'paint-order': 'stroke', fill: '#14231d' }, text); };
+  const plain = (w: Wall) => (w.name ?? '').replace(/^the /, '');
+  const has = (a: Layout, w: Wall) => a.walls.some(q => JSON.stringify(q) === JSON.stringify(w));
+  if (before) for (const w of before.walls) if (w.kind && !has(l, w)) s.append(line(w, { stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }), ...(w.kind === 'gate' ? [name(w, `${plain(w)}: open`)] : []));
+  for (const w of l.walls) {
+    if (w.kind === 'barricade') s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.55 }), line(w, { stroke: '#ffd23f', 'stroke-width': 0.35, 'stroke-dasharray': '.6 .45' }));
+    else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': 0.4 }), name(w, `${plain(w)}: shut`));
+    else s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.25 }));
+  }
+  spots.forEach((p, i) => s.append(svg('circle', { cx: p.x, cy: p.y, r: fs * 0.95, fill: '#14231d', stroke: '#fff', 'stroke-width': 0.15 }), svg('text', { x: p.x, y: p.y, 'font-size': fs * 1.25, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-weight': 700 }, String(i + 1))));
+  return s;
+}
+/** One A4 page. Blank lines are left for names and numbers only the organiser knows. */
+export function sheet(l: Layout, m: PackMap, applied: Applied | null, close: () => void): HTMLElement {
+  const spots = watchSpots(l, m);
+  const blank = (label: string, id: string) => { const i = el('input'); i.id = id; i.maxLength = 60; i.autocomplete = 'off'; return el('label', 'blank', label, i); };
+  const print = el('button', '', 'Print or save as PDF'); print.id = 'print'; print.onclick = () => window.print();
+  const back = el('button', 'quiet', 'Close'); back.id = 'close-sheet'; back.onclick = close;
+  const setup = applied ? el('ol', '', '', ...applied.steps.map(t => el('li', '', t))) : el('p', '', 'No changes. Set everything out exactly as on the map.');
+  const watch = spots.length ? el('ol', 'spots', '', ...spots.map(p => el('li', '', '', el('b', '', p.where), el('span', '', `Expect it packed from about ${mins(p.from)} to ${mins(p.to)}`), blank('Volunteer', '')))) : el('p', '', 'The simulation found no tightly packed spots. Still keep a volunteer at every exit.');
+  watch.querySelectorAll('input').forEach((i, k) => { i.id = `vol-${k + 1}`; });
+  const page = el('article', 'page', '',
+    el('div', 'top', '', el('h2', '', 'Crowd plan'), blank('Event', 'p-event'), blank('Date', 'p-date')),
+    map(l, m, spots, applied?.before),
+    el('p', 'small soft', `Red shows where people get packed tight. Times count from when all ${m.people} people start leaving at once. Most are out by ${mins(m.clearTime)}.`),
+    el('div', 'cols', '',
+      el('section', '', '', el('h3', '', 'Before people arrive'), setup, el('h3', '', 'Watch these spots'), ...(spots.length ? [el('p', '', 'Stand to the side where you can see the spot and get out. Never stand inside the crowd.')] : []), watch),
+      el('section', '', '', el('h3', '', 'Act early if you see'),
+        el('ul', '', '', ...['People shoulder to shoulder who cannot turn or lift their arms', 'The crowd stops moving, or sways together', 'Pushing from the back, shouting, or anyone falling'].map(t => el('li', '', t))),
+        el('h3', '', 'What to do'),
+        el('ol', '', '', ...['Tell the person in charge at once.', 'Stop more people joining from the back.', 'Open any spare gate and guide people to it.', 'If anyone is hurt or cannot breathe, call emergency services.'].map(t => el('li', '', t))),
+        blank('In charge', 'p-lead'), blank('Phone', 'p-phone'), blank('Emergency', 'p-emergency'))),
+    el('p', 'small soft', 'Made with CrushPoint, a planning aid and not a safety certificate. It models calm walking, not pushing or panic, so real crowds can be more dangerous. Agree this plan with your security team or the police.'));
+  return el('div', '', '', el('div', 'sheetbar', '', print, back, el('span', '', 'Fill in the blanks here, or by hand after printing.')), page);
+}

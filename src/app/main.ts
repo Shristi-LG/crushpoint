@@ -8,6 +8,7 @@ import { VENUES } from './venues.ts';
 import { World } from './world.ts';
 import { density, draw, fit, type Sel, type View } from './render.ts';
 import { Finder, Cancelled, type Found, type Result } from './finder.ts';
+import { packed, sheet, type Applied } from './sheet.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
@@ -17,6 +18,7 @@ const clone = (l: Layout): Layout => structuredClone(l);
 
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
 let found: Found | null = null, picked: Result | null = null, finder: Finder | null = null, undo: string[] = [], image: HTMLImageElement | null = null, note = '';
+let applied: Applied | null = null, planning = false;
 
 // ---------- saving and sharing
 const encode = (l: Layout) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(l)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -33,7 +35,7 @@ function restart() {
   paint();
 }
 function setLayout(l: Layout, own = true) {
-  finder?.cancel(); finder = null; layout = l; found = picked = null;
+  finder?.cancel(); finder = null; layout = l; found = picked = null; applied = null;
   if (own) { save(); venue.value = 'own'; }
   restart();
 }
@@ -90,7 +92,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   if (picked) {
     p.append(el('h2', '', picked.fix.label), el('div', '', '', el('div', 'big good', pct(picked)), el('p', '', 'change in time people spend packed tight')),
       el('p', 'soft', `${Math.round(found!.base.exposure)} person-minutes before, ${Math.round(picked.exposure)} after. 95% of people are out in ${mins(picked.clearTime)} instead of ${mins(found!.base.clearTime)}.`),
-      el('div', 'row', '', btn('Keep this change', '', () => { const l = clone(picked!.fix.layout); remember(JSON.stringify(layout)); setLayout(l); }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
+      el('div', 'row', '', btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), r.fix.label], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
@@ -111,6 +113,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     }
     p.append(ul);
   }
+  const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; p.append(plan);
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
     el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 5.2% on average.'),
@@ -181,6 +184,19 @@ async function find() {
     if (finder === f) finder = null;
     if (!(e instanceof Cancelled)) { note = 'The test stopped unexpectedly. Try again, or use a smaller crowd.'; paint(); }
   }
+}
+
+/** Plans the fix on screen if there is one, otherwise the layout as it stands. */
+async function openPlan() {
+  const l = picked ? picked.fix.layout : layout, a: Applied | null = picked ? { steps: [...(applied?.steps ?? []), picked.fix.label], before: applied?.before ?? layout } : applied;
+  planning = true; paint();
+  try {
+    const m = await packed(l), box = $('sheet');
+    const close = () => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('planning'); document.getElementById('plan')?.focus(); };
+    playing = false; box.replaceChildren(sheet(l, m, a, close)); box.hidden = false; box.scrollTop = 0; document.body.classList.add('planning'); $('print').focus();
+    box.onkeydown = e => { if (e.key === 'Escape') close(); };
+  } catch { note = 'The plan could not be made. Try again.'; }
+  planning = false; paint();
 }
 
 // ---------- editing
