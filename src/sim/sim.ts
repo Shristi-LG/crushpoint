@@ -1,0 +1,135 @@
+import type { Layout, Params, Wall } from './types.ts';
+import { Field, closestOnWall } from './field.ts';
+import { rng, normal } from './rng.ts';
+
+const CELL = 1.0; // neighbour cell size, m. Interactions reach no further than this.
+
+function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
+  const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
+  const p = wx * (ay - w.y1) - wy * (ax - w.x1), q = wx * (by - w.y1) - wy * (bx - w.x1);
+  if (p * q >= 0) return false;
+  const dx = bx - ax, dy = by - ay;
+  return (dx * (w.y1 - ay) - dy * (w.x1 - ax)) * (dx * (w.y2 - ay) - dy * (w.x2 - ax)) < 0;
+}
+function separated(walls: Wall[], ax: number, ay: number, bx: number, by: number): boolean {
+  for (let i = 0; i < walls.length; i++) if (crosses(walls[i], ax, ay, bx, by)) return true;
+  return false;
+}
+
+export class Sim {
+  lay: Layout; p: Params; field: Field; dt: number;
+  time = 0; n = 0; requested = 0;
+  x: Float64Array; y: Float64Array; ex: Float64Array; ey: Float64Array; v: Float64Array; alive: Uint8Array;
+  exited = 0; stranded = 0;
+  private vf: Float64Array; private nxp: Float64Array; private nyp: Float64Array;
+  private gx: number; private gy: number; private head: Int32Array; private next: Int32Array; private near: Wall[][];
+  private nb = new Int32Array(512); private ns = new Float64Array(512);
+  private tmp = new Float64Array(2); private rand: () => number;
+
+  constructor(lay: Layout, p: Params, seed = 1, opt: { h?: number; dt?: number } = {}) {
+    this.lay = lay; this.p = p; this.dt = opt.dt ?? 0.05;
+    this.field = new Field(lay, opt.h ?? 0.2, p.wallGap);
+    this.gx = Math.ceil(lay.width / CELL) + 1; this.gy = Math.ceil(lay.height / CELL) + 1;
+    this.near = Array.from({ length: this.gx * this.gy }, () => []);
+    for (const w of lay.walls) for (let j = 0; j < this.gy; j++) for (let i = 0; i < this.gx; i++) {
+      const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL, [px, py] = closestOnWall(w, cx, cy);
+      if (Math.hypot(cx - px, cy - py) < CELL * 1.8) this.near[j * this.gx + i].push(w);
+    }
+    const cap = this.requested = lay.spawns.reduce((s, q) => s + q.count, 0);
+    const f = () => new Float64Array(cap);
+    this.x = f(); this.y = f(); this.ex = f(); this.ey = f(); this.v = f(); this.vf = f(); this.nxp = f(); this.nyp = f();
+    this.alive = new Uint8Array(cap); this.next = new Int32Array(cap); this.head = new Int32Array(this.gx * this.gy);
+    this.rand = rng(seed);
+    this.place();
+  }
+
+  /** Jittered hexagonal placement: even spacing without a visible lattice. */
+  private place() {
+    const { lay, p, rand } = this;
+    for (const s of lay.spawns) {
+      const a = Math.sqrt(s.w * s.h / Math.max(1, s.count) / 0.866), spots: [number, number][] = [];
+      for (let g = a; spots.length < s.count && g > 0.2; g *= 0.97) {
+        spots.length = 0;
+        for (let r = 0, y = s.y + g / 4; y < s.y + s.h; y += g * 0.866, r++)
+          for (let x = s.x + (r & 1 ? g * 0.75 : g / 4); x < s.x + s.w; x += g) {
+            const j = 0.12 * g, X = x + (rand() * 2 - 1) * j, Y = y + (rand() * 2 - 1) * j;
+            if (this.wallsAt(X, Y).every(w => { const [a, b] = closestOnWall(w, X, Y); return Math.hypot(X - a, Y - b) >= p.wallGap; })) spots.push([X, Y]);
+          }
+      }
+      for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }
+      for (const [X, Y] of spots.slice(0, s.count)) {
+        const i = this.n++;
+        this.x[i] = X; this.y[i] = Y; this.alive[i] = 1;
+        this.vf[i] = Math.max(0.5, p.v0 + p.v0sd * normal(rand));
+        if (!this.field.sample(X, Y, this.tmp)) this.stranded++;
+        this.ex[i] = this.tmp[0]; this.ey[i] = this.tmp[1];
+      }
+    }
+  }
+  private cell(x: number, y: number) {
+    const i = Math.max(0, Math.min(this.gx - 1, Math.floor(x / CELL))), j = Math.max(0, Math.min(this.gy - 1, Math.floor(y / CELL)));
+    return j * this.gx + i;
+  }
+  private wallsAt(x: number, y: number) { return this.near[this.cell(x, y)]; }
+
+  step() {
+    const { p, n, x, y, ex, ey, v, alive, head, next, gx, gy, dt, tmp, nb, ns } = this;
+    const reach = p.l + 7 * p.D;
+    head.fill(-1);
+    for (let i = 0; i < n; i++) if (alive[i]) { const c = this.cell(x[i], y[i]); next[i] = head[c]; head[c] = i; }
+    const turn = 1 - Math.exp(-dt / p.tau);
+    for (let i = 0; i < n; i++) {
+      if (!alive[i]) continue;
+      const xi = x[i], yi = y[i], c = this.cell(xi, yi), ci = c % gx, cj = (c - ci) / gx, walls = this.near[c];
+      this.field.sample(xi, yi, tmp);
+      let dx = tmp[0], dy = tmp[1];
+      const j0 = Math.max(0, cj - 1), j1 = Math.min(gy - 1, cj + 1), i0 = Math.max(0, ci - 1), i1 = Math.min(gx - 1, ci + 1);
+      let m2 = 0; // neighbours in reach, gathered once and reused for both passes
+      for (let b = j0; b <= j1; b++) for (let a = i0; a <= i1; a++) for (let k = head[b * gx + a]; k >= 0; k = next[k]) {
+        if (k === i) continue;
+        const rx = xi - x[k], ry = yi - y[k], s2 = rx * rx + ry * ry;
+        if (s2 > CELL * CELL || s2 < 1e-12 || m2 === 512) continue;
+        const s = Math.sqrt(s2);
+        nb[m2] = k; ns[m2++] = s;
+        if (s > reach || (walls.length && separated(walls, xi, yi, x[k], y[k]))) continue;
+        const f = p.a * Math.exp((p.l - s) / p.D) / s;
+        dx += f * rx; dy += f * ry;
+      }
+      for (const w of walls) {
+        const [px, py] = closestOnWall(w, xi, yi), rx = xi - px, ry = yi - py, s = Math.hypot(rx, ry) || 1e-9;
+        const f = p.a * Math.exp((p.wallGap - s) / 0.05) / s;
+        dx += f * rx; dy += f * ry;
+      }
+      let m = Math.hypot(dx, dy) || 1;
+      let nx = ex[i] + (dx / m - ex[i]) * turn, ny = ey[i] + (dy / m - ey[i]) * turn;
+      m = Math.hypot(nx, ny);
+      if (m < 1e-6) { nx = dx; ny = dy; m = Math.hypot(dx, dy) || 1; }
+      nx /= m; ny /= m;
+      // Free space ahead, inside a strip one body wide.
+      let gap = Infinity;
+      for (let q = 0; q < m2; q++) {
+        const k = nb[q], s = ns[q];
+        if (s >= gap) continue;
+        const rx = x[k] - xi, ry = y[k] - yi;
+        if (rx * nx + ry * ny <= 0 || Math.abs(rx * ny - ry * nx) > p.l) continue;
+        if (walls.length && separated(walls, xi, yi, x[k], y[k])) continue;
+        gap = s;
+      }
+      const sp = Math.max(0, Math.min(this.vf[i], (gap - p.l) / p.T));
+      ex[i] = nx; ey[i] = ny; v[i] = sp;
+      let X = xi + nx * sp * dt, Y = yi + ny * sp * dt;
+      for (const w of walls) {
+        const [px, py] = closestOnWall(w, X, Y), rx = X - px, ry = Y - py, s = Math.hypot(rx, ry);
+        if (s < p.wallGap && s > 1e-9) { X = px + rx / s * p.wallGap; Y = py + ry / s * p.wallGap; }
+      }
+      if (separated(walls, xi, yi, X, Y)) { X = xi; Y = yi; }
+      this.nxp[i] = X; this.nyp[i] = Y;
+    }
+    this.time += dt;
+    for (let i = 0; i < n; i++) {
+      if (!alive[i]) continue;
+      x[i] = this.nxp[i]; y[i] = this.nyp[i];
+      for (const e of this.lay.exits) if (x[i] >= e.x && x[i] <= e.x + e.w && y[i] >= e.y && y[i] <= e.y + e.h) { alive[i] = 0; this.exited++; break; }
+    }
+  }
+}
