@@ -42,7 +42,7 @@ The layouts in `data/test-layouts.ts` and the pass rules were written before the
 - It recommended a fix in seven. **Five held up on six fresh random crowds; two did not.** Both failures were gains under 10%, so the app now marks small gains as possibly chance.
 - In three layouts it said nothing helps, including one with no crowding and one with nothing movable.
 
-This test also exposed a flaw that we fixed: everyone took the shortest way out, so 1,177 of 1,200 people squeezed into a newly opened side lane. People now move away from slow queues, and every shortlisted fix is tested both ways. In that layout, opening the lane cuts crowding by 12% if volunteers send people both ways, and makes it 149% worse if nobody does. Fixes are ranked by the worse case.
+This test also exposed a flaw that we fixed: everyone took the shortest way out, so 1,177 of 1,200 people squeezed into a newly opened side lane. People now move away from slow queues, and every shortlisted fix is tested both ways. In that layout, opening the lane cuts crowding by about 10% if volunteers send people both ways, and makes it about 150% worse if nobody does. Fixes are ranked by the worse case.
 
 Because the tool was changed after seeing the first results, this is no longer a fully blind test.
 
