@@ -1,0 +1,79 @@
+import type { Layout, Rect, Wall } from '../sim/types.ts';
+import type { World } from './world.ts';
+import { DENSE } from '../sim/risk.ts';
+export interface View { x: number; y: number; s: number }
+export type Sel = { kind: 'wall' | 'exit' | 'spawn'; i: number } | null;
+const C = { ground: '#17503d', line: '#1d5c47', chalk: '#f4f7ee', calm: '#dcebd9', mid: '#ffc46b', hot: '#ff5436', bar: '#ffd23f', exit: '#8fe0ff' };
+
+export function fit(l: Layout, w: number, h: number, pad = 26): View {
+  const s = Math.max(1, Math.min((w - pad * 2) / l.width, (h - pad * 2) / l.height));
+  return { s, x: (w - l.width * s) / 2, y: (h - l.height * s) / 2 };
+}
+/** We only checked the model up to about 5 people per m2, so never print a precise figure above that. */
+export const density = (d: number) => d > 5 ? 'Over 5' : d.toFixed(1);
+const heat = document.createElement('canvas');
+export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: World, o: { edit?: boolean; sel?: Sel; image?: HTMLImageElement | null; before?: Layout } = {}): View {
+  const l = world.layout, v = fit(l, w, h), X = (x: number) => v.x + x * v.s, Y = (y: number) => v.y + y * v.s, u = Math.max(1, v.s / 16);
+  g.fillStyle = C.ground; g.fillRect(0, 0, w, h);
+  g.fillStyle = C.line;
+  for (let x = 0; x < l.width; x += 10) g.fillRect(X(x), Y(0), Math.min(5, l.width - x) * v.s, l.height * v.s);
+  if (o.image) { g.globalAlpha = o.edit ? 0.65 : 0.35; g.drawImage(o.image, X(0), Y(0), l.width * v.s, l.height * v.s); g.globalAlpha = 1; }
+  if (o.edit) {
+    g.strokeStyle = 'rgba(244,247,238,.13)'; g.lineWidth = 1; g.beginPath();
+    for (let x = 0; x <= l.width; x++) { g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(l.height)); }
+    for (let y = 0; y <= l.height; y++) { g.moveTo(X(0), Y(y)); g.lineTo(X(l.width), Y(y)); }
+    g.stroke();
+  }
+  const font = (px: number, b = 600) => `${b} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`;
+  for (const [i, e] of l.exits.entries()) {
+    g.fillStyle = 'rgba(143,224,255,.2)'; g.fillRect(X(e.x), Y(e.y), e.w * v.s, e.h * v.s);
+    g.save(); g.translate(X(e.x + e.w / 2), Y(e.y + e.h / 2)); if (e.h > e.w) g.rotate(Math.PI / 2);
+    g.fillStyle = C.exit; g.font = font(Math.max(12, v.s * 0.9)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Exit', 0, 0); g.restore();
+    if (o.sel?.kind === 'exit' && o.sel.i === i) box(g, e, X, Y, v.s);
+  }
+  if (o.edit) for (const [i, s] of l.spawns.entries()) {
+    g.strokeStyle = C.calm; g.setLineDash([5, 5]); g.lineWidth = 1.5; g.strokeRect(X(s.x), Y(s.y), s.w * v.s, s.h * v.s); g.setLineDash([]);
+    if (o.sel?.kind === 'spawn' && o.sel.i === i) box(g, s, X, Y, v.s);
+  }
+  if (!o.edit) { // smooth heat underlay
+    const m = world.map; heat.width = m.nx; heat.height = m.ny;
+    const c = heat.getContext('2d')!, im = c.createImageData(m.nx, m.ny);
+    for (let k = 0; k < m.d.length; k++) { const t = Math.max(0, Math.min(1, (m.d[k] - 2) / 3)); im.data[k * 4] = 255; im.data[k * 4 + 1] = 150 - 90 * t; im.data[k * 4 + 2] = 50; im.data[k * 4 + 3] = t * 190; }
+    c.putImageData(im, 0, 0); g.imageSmoothingEnabled = true; g.drawImage(heat, X(0), Y(0), m.nx * 0.5 * v.s, m.ny * 0.5 * v.s);
+  }
+  const s = world.sim, r = Math.max(1.4, 0.19 * v.s);
+  let bx = 0, by = 0, bd = 0;
+  for (const band of [0, 1, 2]) {
+    g.fillStyle = [C.calm, C.mid, '#fff'][band]; g.beginPath();
+    for (let i = 0; i < s.n; i++) if (s.alive[i]) {
+      const d = o.edit ? 0 : world.map.at(s.x[i], s.y[i]); if (d > bd) { bd = d; bx = s.x[i]; by = s.y[i]; }
+      if ((d >= DENSE ? 2 : d >= 2.5 ? 1 : 0) !== band) continue;
+      g.moveTo(X(s.x[i]) + r, Y(s.y[i])); g.arc(X(s.x[i]), Y(s.y[i]), r, 0, 7);
+    }
+    g.fill();
+    if (band === 2) { g.strokeStyle = C.hot; g.lineWidth = Math.max(1, r * 0.55); g.stroke(); }
+  }
+  if (o.before) for (const b of o.before.walls) if (b.kind && !l.walls.includes(b)) {
+    line(g, b, X, Y, 'rgba(255,255,255,.65)', 2 * u, [5, 6]);
+    if (b.kind === 'gate') tag(g, `${b.name ?? 'Gate'} open`.replace(/^the /, ''), X(Math.max(b.x1, b.x2)) + 10, Y((b.y1 + b.y2) / 2) - 24, font(14), C.exit, 'left', w);
+  }
+  for (const [i, b] of l.walls.entries()) {
+    if (b.kind === 'barricade') { line(g, b, X, Y, '#1c1c1c', 6 * u); line(g, b, X, Y, C.bar, 6 * u, [8 * u, 6 * u]); }
+    else if (b.kind === 'gate') { line(g, b, X, Y, C.exit, 5 * u); line(g, b, X, Y, C.ground, 1.6 * u, [4 * u, 4 * u]); }
+    else line(g, b, X, Y, C.chalk, 3 * u);
+    if (o.edit && o.sel?.kind === 'wall' && o.sel.i === i) { line(g, b, X, Y, '#fff', 2); for (const [x, y] of [[b.x1, b.y1], [b.x2, b.y2]]) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), 7, 0, 7); g.fill(); g.stroke(); } }
+    if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, ''), X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
+  }
+  if (!o.edit && bd >= DENSE) tag(g, `${density(bd)} people per m²`, X(bx), Y(by) - 30, font(17, 700), C.hot, 'center', w);
+  if (world.label) tag(g, world.label, 14, 22, font(18, 700), C.chalk, 'left', w);
+  g.fillStyle = C.chalk; g.fillRect(14, h - 12, 5 * v.s, 2); g.font = font(13); g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.fillText('5 m', 14, h - 17);
+  return v;
+}
+type P = (n: number) => number;
+function line(g: CanvasRenderingContext2D, w: Wall, X: P, Y: P, c: string, lw: number, dash: number[] = []) { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'butt'; g.setLineDash(dash); g.beginPath(); g.moveTo(X(w.x1), Y(w.y1)); g.lineTo(X(w.x2), Y(w.y2)); g.stroke(); g.setLineDash([]); }
+function box(g: CanvasRenderingContext2D, r: Rect, X: P, Y: P, s: number) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(X(r.x), Y(r.y), r.w * s, r.h * s); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.beginPath(); g.arc(X(r.x + r.w), Y(r.y + r.h), 7, 0, 7); g.fill(); g.stroke(); }
+function tag(g: CanvasRenderingContext2D, t: string, x: number, y: number, f: string, c: string, a: 'left' | 'center', max: number) {
+  g.font = f; g.textBaseline = 'middle'; g.textAlign = 'left'; const w = g.measureText(t).width + 14;
+  x = Math.max(4, Math.min(max - w - 4, a === 'center' ? x - w / 2 : x)); y = Math.max(16, y);
+  g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 13, w, 26, 4); g.fill(); g.fillStyle = '#12211b'; g.fillText(t, x + 7, y + 1);
+}
