@@ -1,7 +1,8 @@
 import type { Layout, Wall } from '../sim/types.ts';
 import { festGate } from '../../data/fest-gate.ts';
+import { TEN } from '../../data/test-layouts.ts';
 const w = (x1: number, y1: number, x2: number, y2: number, kind?: Wall['kind'], name?: string): Wall => ({ x1, y1, x2, y2, ...(kind ? { kind } : {}), ...(name ? { name } : {}) });
-/** All three are fictional. */
+/** All of these are fictional. */
 export const VENUES: { id: string; name: string; layout: Layout }[] = [
   { id: 'fest', name: 'College fest exit', layout: festGate },
   { id: 'temple', name: 'Temple lane', layout: {
@@ -14,4 +15,5 @@ export const VENUES: { id: string; name: string; layout: Layout }[] = [
     walls: [w(4, 3, 46, 3), w(4, 3, 4, 30), w(46, 3, 46, 30), w(4, 30, 13, 30), w(17, 30, 33, 30), w(37, 30, 46, 30), w(33, 30, 37, 30, 'gate', 'the east gate'),
       w(16, 8, 34, 8), w(16, 3, 16, 8), w(34, 3, 34, 8), w(11, 27, 17, 27, 'barricade', 'the ticket barrier'), w(25, 15, 25, 24, 'barricade', 'the centre divider')],
     exits: [{ x: 0, y: 32, w: 50, h: 2 }], spawns: [{ x: 8, y: 9.5, w: 34, h: 11, count: 800 }] } },
+  { id: 'market', name: 'Market street', layout: TEN.find(t => t.name === 'Market street')!.layout },
 ];
