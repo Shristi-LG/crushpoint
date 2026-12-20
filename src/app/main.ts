@@ -7,7 +7,7 @@ import { closestOnWall } from '../sim/field.ts';
 import { VENUES } from './venues.ts';
 import { World } from './world.ts';
 import { density, draw, fit, type Sel, type View } from './render.ts';
-import { Finder, Cancelled, type Found, type Result } from './finder.ts';
+import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finder.ts';
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 
@@ -20,6 +20,7 @@ const clone = (l: Layout): Layout => structuredClone(l);
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
 let found: Found | null = null, picked: Result | null = null, finder: Finder | null = null, undo: string[] = [], image: HTMLImageElement | null = null, note = '';
 let applied: Applied | null = null, planning = false;
+let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
 
 // ---------- saving and sharing
 const encode = (l: Layout) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(l)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -36,18 +37,25 @@ function restart() {
   paint();
 }
 function setLayout(l: Layout, own = true) {
-  finder?.cancel(); finder = null; layout = l; found = picked = null; applied = null;
+  finder?.cancel(); finder = null; stopAhead(); layout = l; found = picked = null; applied = null;
   if (own) { save(); venue.value = 'own'; }
-  restart();
+  restart(); headStart();
+}
+function stopAhead() { clearTimeout(aheadTimer); ahead?.cancel(); ahead = null; }
+/** Start testing fixes while the user watches the crowd, so the answer is nearly ready when they ask. */
+function headStart() {
+  clearTimeout(aheadTimer);
+  if (mode !== 'run' || found || finder || ahead || !QUIET() || issues().length) return;
+  aheadTimer = window.setTimeout(() => { if (!document.hidden) ahead = new Finder(layout, QUIET()); }, 1200);
 }
 function remember(s: string) { undo.push(s); if (undo.length > 60) undo.shift(); }
 function change(fn: (l: Layout) => void) { remember(JSON.stringify(layout)); const l = clone(layout); fn(l); setLayout(cleanLayout(l)!); }
 function setMode(m: typeof mode) {
   mode = m; picked = null; sel = null;
-  if (m === 'edit') { finder?.cancel(); finder = null; }
+  if (m === 'edit') { finder?.cancel(); finder = null; stopAhead(); }
   $('m-run').setAttribute('aria-pressed', String(m === 'run')); $('m-edit').setAttribute('aria-pressed', String(m === 'edit'));
   $('tools').hidden = m !== 'edit'; $('bar').hidden = m === 'edit';
-  mark(); restart();
+  mark(); restart(); headStart();
 }
 
 const venue = $<HTMLSelectElement>('venue');
@@ -105,7 +113,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     p.append(el('h2', '', 'People packed dangerously tight right now'), n, list);
   }
   if (finder) {
-    const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = 0; b.setAttribute('aria-label', 'Testing changes');
+    const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = finder.progress; b.setAttribute('aria-label', 'Testing changes');
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
   } else if (!found) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
   if (found) {
@@ -181,9 +189,12 @@ function live() {
   set('exp', `${Math.round(w.exposure)} person-min`); set('clock', mins(Math.max(...worlds.map(q => q.sim.time))));
 }
 async function find() {
-  const f = finder = new Finder(); paint();
+  clearTimeout(aheadTimer);
+  const f = finder = ahead ?? new Finder(layout, FULL()); ahead = null; f.grow(FULL());
+  f.onprogress = v => { const b = document.getElementById('prog') as HTMLProgressElement | null; if (b) b.value = v; };
+  paint();
   try {
-    const r = await f.find(layout, v => { const b = document.getElementById('prog') as HTMLProgressElement | null; if (b) b.value = v; });
+    const r = await f.result;
     if (finder !== f) return;
     finder = null; found = r; picked = r.best[0] ?? null;
     if (picked) restart(); else paint();
@@ -323,4 +334,4 @@ function frame(now: number) {
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; if (hash) note = 'That link is damaged, so here is an example venue.'; }
-restart(); requestAnimationFrame(frame);
+restart(); headStart(); requestAnimationFrame(frame);

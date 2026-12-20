@@ -2,28 +2,40 @@ import type { Layout } from '../sim/types.ts';
 import { search, runs, type Done, type Found, type Job } from '../sim/search.ts';
 export type { Found, Result } from '../sim/search.ts';
 export class Cancelled extends Error {}
+const cores = () => navigator.hardwareConcurrency || 4;
+/** Workers to use once someone is waiting for the answer. */
+export const FULL = () => Math.max(1, Math.min(10, cores() - 2));
+/** Workers for a quiet head start. None on small devices, to spare the battery and the animation. */
+export const QUIET = () => cores() >= 8 ? 4 : 0;
 
-/** Runs the search across background workers so the page never freezes. */
+/** Searches one layout in background workers. It can start small and grow when the user asks for the answer. */
 export class Finder {
-  private pool: Worker[] = []; private stopped = false; private reject: ((e: Error) => void) | null = null;
-  cancel() { this.stopped = true; this.pool.forEach(w => w.terminate()); this.pool = []; this.reject?.(new Cancelled()); }
-  private run(jobs: Job[], tick: () => void) {
-    return new Promise<Done[]>((ok, no) => {
-      this.reject = no;
-      if (this.stopped) return no(new Cancelled());
-      const out: Done[] = []; let next = 0;
-      for (const w of this.pool) {
-        const give = () => { if (next < jobs.length) w.postMessage(jobs[next++]); };
-        w.onmessage = e => { out.push(e.data); tick(); if (out.length === jobs.length) ok(out); else give(); };
-        w.onerror = e => no(new Error(e.message));
-        give();
-      }
-    });
+  progress = 0; onprogress: (p: number) => void = () => {}; readonly result: Promise<Found>;
+  private pool: Worker[] = []; private idle: Worker[] = []; private queue: { job: Job; ok: (d: Done) => void }[] = [];
+  private fail!: (e: Error) => void; private done = 0;
+  constructor(layout: Layout, workers: number) {
+    const total = runs(layout), stop = new Promise<never>((_, no) => { this.fail = no; });
+    const run = (jobs: Job[]) => Promise.all(jobs.map(job => new Promise<Done>(ok => { this.queue.push({ job, ok }); this.pump(); })));
+    this.grow(workers);
+    this.result = Promise.race([search(layout, run), stop]).finally(() => this.close());
+    this.result.catch(() => {}); // a head start nobody asked for may fail quietly; whoever awaits result still sees it
+    this.count = () => { this.progress = ++this.done / total; this.onprogress(this.progress); };
   }
-  async find(layout: Layout, progress: (p: number) => void): Promise<Found> {
-    const n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1)), total = runs(layout); let done = 0;
-    this.pool = Array.from({ length: n }, () => new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' }));
-    try { return await search(layout, jobs => this.run(jobs, () => progress(++done / total))); }
-    finally { this.pool.forEach(w => w.terminate()); this.pool = []; this.reject = null; }
+  private count: () => void;
+  grow(n: number) {
+    while (this.pool.length < n) {
+      const w = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+      w.onerror = e => this.fail(new Error(e.message)); this.pool.push(w); this.idle.push(w);
+    }
+    this.pump();
   }
+  private pump() {
+    while (this.idle.length && this.queue.length) {
+      const w = this.idle.pop()!, q = this.queue.shift()!;
+      w.onmessage = e => { this.idle.push(w); this.count(); q.ok(e.data); this.pump(); };
+      w.postMessage(q.job);
+    }
+  }
+  private close() { this.pool.forEach(w => w.terminate()); this.pool = []; this.idle = []; this.queue = []; }
+  cancel() { this.fail(new Cancelled()); this.close(); }
 }
