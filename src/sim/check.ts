@@ -1,0 +1,27 @@
+import type { Layout, Rect, Wall } from './types.ts';
+export const MAX_PEOPLE = 2000, MAX_SIZE = 120;
+const num = (v: unknown, lo: number, hi: number, d: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
+const list = (v: unknown, n: number): any[] => Array.isArray(v) ? v.slice(0, n).filter(q => q && typeof q === 'object') : [];
+
+/** Turns untrusted data (shared link, imported file) into a layout that is safe to simulate, or null. */
+export function cleanLayout(raw: any): Layout | null {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.walls) || !Array.isArray(raw.exits) || !Array.isArray(raw.spawns)) return null;
+  const width = num(raw.width, 10, MAX_SIZE, 40), height = num(raw.height, 10, MAX_SIZE, 30);
+  const rect = (r: any): Rect => { const x = num(r.x, 0, width - 1, 0), y = num(r.y, 0, height - 1, 0); return { x, y, w: num(r.w, 1, width - x, 1), h: num(r.h, 1, height - y, 1) }; };
+  const walls = list(raw.walls, 300).map((w): Wall => ({
+    x1: num(w.x1, 0, width, 0), y1: num(w.y1, 0, height, 0), x2: num(w.x2, 0, width, 0), y2: num(w.y2, 0, height, 0),
+    ...(w.kind === 'barricade' || w.kind === 'gate' ? { kind: w.kind as 'barricade' | 'gate' } : {}), ...(typeof w.name === 'string' ? { name: w.name.slice(0, 40) } : {}),
+  }));
+  let room = MAX_PEOPLE;
+  const spawns = list(raw.spawns, 30).map(s => { const count = Math.min(room, Math.round(num(s.count, 0, MAX_PEOPLE, 0))); room -= count; return { ...rect(s), count }; });
+  return { width, height, walls, exits: list(raw.exits, 30).map(rect), spawns };
+}
+/** What stops this layout from giving a meaningful answer, in plain words. */
+export function problems(requested: number, placed: number, stranded: number, exits: number): string[] {
+  const out: string[] = [];
+  if (!exits) out.push('Add an exit so people have somewhere to go.');
+  if (!requested) out.push('Add a crowd.');
+  if (placed < requested) out.push(`Only ${placed} of ${requested} people fit in the crowd area. Make it bigger.`);
+  if (exits && stranded) out.push(`${stranded} people have no way to reach an exit.`);
+  return out;
+}
