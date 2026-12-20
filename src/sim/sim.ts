@@ -25,7 +25,7 @@ export class Sim {
   x: Float64Array; y: Float64Array; ex: Float64Array; ey: Float64Array; v: Float64Array; alive: Uint8Array;
   exited = 0; stranded = 0;
   private vf: Float64Array; private nxp: Float64Array; private nyp: Float64Array;
-  private gx: number; private gy: number; private head: Int32Array; private next: Int32Array; private near: Wall[][];
+  private gx: number; private gy: number; private start: Int32Array; private who: Int32Array; private cx: Float64Array; private cy: Float64Array; private at: Int32Array; private near: Wall[][];
   private nb = new Int32Array(512); private ns = new Float64Array(512);
   private tmp = new Float64Array(2); private rand: () => number;
 
@@ -41,7 +41,7 @@ export class Sim {
     const cap = this.requested = lay.spawns.reduce((s, q) => s + q.count, 0);
     const f = () => new Float64Array(cap);
     this.x = f(); this.y = f(); this.ex = f(); this.ey = f(); this.v = f(); this.vf = f(); this.nxp = f(); this.nyp = f();
-    this.alive = new Uint8Array(cap); this.next = new Int32Array(cap); this.head = new Int32Array(this.gx * this.gy);
+    this.alive = new Uint8Array(cap); this.who = new Int32Array(cap); this.at = new Int32Array(cap); this.cx = f(); this.cy = f(); this.start = new Int32Array(this.gx * this.gy + 1);
     this.rand = rng(seed);
     this.place();
     this.px = this.x.slice(); this.py = this.y.slice();
@@ -94,10 +94,13 @@ export class Sim {
 
   step() {
     if (this.adapt && this.time >= this.nextRoute) { this.reroute(); this.nextRoute += REROUTE; }
-    const { p, n, x, y, ex, ey, v, alive, head, next, gx, gy, dt, tmp, nb, ns } = this;
+    const { p, n, x, y, ex, ey, v, alive, start, who, cx, cy, gx, gy, dt, tmp, nb, ns } = this;
     const reach = p.l + 7 * p.D;
-    head.fill(-1);
-    for (let i = 0; i < n; i++) if (alive[i]) { const c = this.cell(x[i], y[i]); next[i] = head[c]; head[c] = i; }
+    // Group people by cell in one block of memory, so reading neighbours is fast.
+    start.fill(0);
+    for (let i = 0; i < n; i++) if (alive[i]) start[this.at[i] = this.cell(x[i], y[i])]++;
+    for (let c = 1; c < start.length; c++) start[c] += start[c - 1];
+    for (let i = 0; i < n; i++) if (alive[i]) { const q = --start[this.at[i]]; who[q] = i; cx[q] = x[i]; cy[q] = y[i]; }
     const turn = 1 - Math.exp(-dt / p.tau);
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue;
@@ -106,10 +109,10 @@ export class Sim {
       let dx = tmp[0], dy = tmp[1];
       const j0 = Math.max(0, cj - 1), j1 = Math.min(gy - 1, cj + 1), i0 = Math.max(0, ci - 1), i1 = Math.min(gx - 1, ci + 1);
       let m2 = 0; // neighbours in reach, gathered once and reused for both passes
-      for (let b = j0; b <= j1; b++) for (let a = i0; a <= i1; a++) for (let k = head[b * gx + a]; k >= 0; k = next[k]) {
-        if (k === i) continue;
-        const rx = xi - x[k], ry = yi - y[k], s2 = rx * rx + ry * ry;
+      for (let b = j0; b <= j1; b++) for (let a = i0; a <= i1; a++) for (let q = start[b * gx + a], to = start[b * gx + a + 1]; q < to; q++) {
+        const rx = xi - cx[q], ry = yi - cy[q], s2 = rx * rx + ry * ry;
         if (s2 > CELL * CELL || s2 < 1e-12 || m2 === 512) continue;
+        const k = who[q];
         const s = Math.sqrt(s2);
         nb[m2] = k; ns[m2++] = s;
         if (s > reach || (walls.length && separated(walls, xi, yi, x[k], y[k]))) continue;

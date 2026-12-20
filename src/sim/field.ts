@@ -42,12 +42,16 @@ export class Field {
   solve(cost?: Float32Array) {
     const { nx, ny, blocked, fixed, dist: d } = this;
     for (let k = 0; k < d.length; k++) d[k] = fixed[k] ? 0 : Infinity;
+    // A row is skipped while it is settled: its last pass changed nothing and neither neighbour has changed since.
+    const touched = new Int32Array(ny + 2).fill(1), settled = new Int32Array(ny); let tick = 1;
     for (let iter = 0, changed = true; changed && iter < 200; iter++) {
       changed = false;
       for (let s = 0; s < 4; s++) {
         const fx = s & 1, fy = s & 2;
         for (let jj = 0; jj < ny; jj++) {
           const j = fy ? ny - 1 - jj : jj;
+          if (settled[j] >= touched[j] && settled[j] >= touched[j + 1] && settled[j] >= touched[j + 2]) continue;
+          let moved = false; tick++;
           for (let ii = 0; ii < nx; ii++) {
             const i = fx ? nx - 1 - ii : ii, k = j * nx + i;
             if (blocked[k] || fixed[k]) continue;
@@ -57,8 +61,9 @@ export class Field {
             if (m === Infinity) continue;
             const h = cost ? this.h * cost[k] : this.h;
             const v = Math.abs(A - B) >= h ? m + h : (A + B + Math.sqrt(2 * h * h - (A - B) ** 2)) / 2;
-            if (v < d[k] - 1e-6) { d[k] = v; changed = true; }
+            if (v < d[k] - 1e-6) { d[k] = v; moved = true; }
           }
+          if (moved) { touched[j + 1] = tick; changed = true; } else settled[j] = tick;
         }
       }
     }
