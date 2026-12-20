@@ -26,6 +26,10 @@ A planning aid, not a safety certificate.
 | `node scripts/challenge.ts` | Test on ten layouts; writes `data/challenge.json` |
 | `node scripts/noise.ts` | Check the fixes over 12 random crowds |
 
+## Host it
+
+Any static host works. On Cloudflare Pages: build command `npm run build`, output folder `dist`. Security headers come from `public/_headers`.
+
 ## How it was checked
 
 Fitted on gaps of 0.9, 1.4 and 2.0 m, then tested on seven other widths from the same experiment: mean error 4.8% for flow and 4.8% for density.
