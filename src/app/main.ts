@@ -8,6 +8,7 @@ import { VENUES } from './venues.ts';
 import { World } from './world.ts';
 import { density, draw, fit, type Sel, type View } from './render.ts';
 import { Finder, Cancelled, type Found, type Result } from './finder.ts';
+import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -77,6 +78,9 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', 
 function btn(text: string, cls: string, on: () => void, id = '') { const b = el('button', cls, text); b.onclick = on; if (id) b.id = id; return b; }
 const mins = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const pct = (r: Result) => `${Math.round(r.change * 100)}%`.replace('-', '−');
+// In our ten-layout test, the only fixes that failed to hold up were gains under 10%.
+const small = (r: Result) => r.change > -0.1;
+const GUIDE = 'This only works if volunteers send people both ways.';
 const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n, s.stranded, layout.exits.length); };
 
 function paint() {
@@ -92,7 +96,9 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   if (picked) {
     p.append(el('h2', '', picked.fix.label), el('div', '', '', el('div', 'big good', pct(picked)), el('p', '', 'change in time people spend packed tight')),
       el('p', 'soft', `${Math.round(found!.base.exposure)} person-minutes before, ${Math.round(picked.exposure)} after. 95% of people are out in ${mins(picked.clearTime)} instead of ${mins(found!.base.clearTime)}.`),
-      el('div', 'row', '', btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), r.fix.label], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
+      ...(needsGuiding(picked) ? [el('p', 'warn', GUIDE + (picked.unguided > 0.05 ? ` If everyone takes the shortest way, crowding gets ${Math.round(picked.unguided * 100)}% worse.` : ' If everyone takes the shortest way, it makes little difference.'))] : []),
+      ...(small(picked) ? [el('p', 'warn', 'This gain is small and may be chance. Look for a bigger change.')] : []),
+      el('div', 'row', '', btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
@@ -103,12 +109,12 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
   } else if (!found) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
   if (found) {
-    p.append(el('h3', '', found.best.length ? `Best of ${found.tried} changes tested` : `None of the ${found.tried} changes tested helps`));
+    p.append(el('h3', '', found.best.length ? `Best of ${found.tried} changes tested, safest first` : `None of the ${found.tried} changes tested helps`));
     if (!found.best.length) p.append(el('p', 'soft', found.tried ? 'Every single change left the crowd as packed, or more. Try a bigger redesign in Edit layout, or fewer people.' : 'Add barricades or closed gates in Edit layout, so there is something to change.'));
     const ul = el('ul', 'fixes');
     for (const r of found.best) {
       const b = btn('', '', () => { picked = r; restart(); });
-      b.append(el('span', '', r.fix.label), el('b', '', pct(r)), el('small', '', `Crowd out in ${mins(r.clearTime)}`));
+      b.append(el('span', '', r.fix.label), el('b', '', pct(r)), el('small', '', `Crowd out in ${mins(r.clearTime)}${needsGuiding(r) ? '. Needs people directing the crowd' : ''}${small(r) ? '. Small gain, may be chance' : ''}`));
       b.setAttribute('aria-pressed', String(picked === r)); ul.append(el('li', '', '', b));
     }
     p.append(ul);
@@ -116,7 +122,8 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; p.append(plan);
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
-    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 5.2% on average.'),
+    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 4.8% on average.'),
+    el('p', 'small', 'People here move away from slow queues when another way looks quicker, but they guess the wait too low. Every fix is also tested with everyone taking the shortest way.'),
     el('p', 'small', 'Those crowds were calm and about 180 strong. Pushing, falling and panic are not modelled, so real danger can be higher. This is a planning aid, not a safety certificate. Have a qualified person check your plan.'),
     el('p', 'small soft', 'Crowd data: Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2. Example venues are fictional.')));
 }
@@ -186,9 +193,10 @@ async function find() {
   }
 }
 
+const steps = (r: Result) => [r.fix.label, ...(needsGuiding(r) ? ['Put volunteers where people choose a way out, and send them both ways'] : [])];
 /** Plans the fix on screen if there is one, otherwise the layout as it stands. */
 async function openPlan() {
-  const l = picked ? picked.fix.layout : layout, a: Applied | null = picked ? { steps: [...(applied?.steps ?? []), picked.fix.label], before: applied?.before ?? layout } : applied;
+  const l = picked ? picked.fix.layout : layout, a: Applied | null = picked ? { steps: [...(applied?.steps ?? []), ...steps(picked)], before: applied?.before ?? layout } : applied;
   planning = true; paint();
   try {
     const m = await packed(l), box = $('sheet');
