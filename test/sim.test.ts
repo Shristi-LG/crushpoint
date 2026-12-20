@@ -50,3 +50,14 @@ test('halving the time step changes flow by under 10%', () => {
 test('fix candidates never alter fixed walls', () => {
   const fixed = festGate.walls.filter(w => !w.kind); for (const c of candidates(festGate)) for (const w of fixed) assert.ok(c.layout.walls.includes(w));
 });
+test('a crowd facing one of two nearby gates spreads to the other, and gets out sooner', () => {
+  const wall = (x1: number, y1: number, x2: number, y2: number) => ({ x1, y1, x2, y2 });
+  const l: Layout = { width: 34, height: 24, walls: [wall(2, 1, 26, 1), wall(2, 23, 26, 23), wall(2, 1, 2, 23), wall(26, 1, 26, 5), wall(26, 7, 26, 17), wall(26, 19, 26, 23)], exits: [{ x: 31, y: 0, w: 3, h: 24 }], spawns: [{ x: 12, y: 2, w: 12, h: 9, count: 300 }] };
+  const go = (adapt: boolean) => {
+    const s = new Sim(l, PARAMS, 4, { adapt }), side = new Map<number, boolean>();
+    while (s.exited < s.n && s.time < 400) { s.step(); for (let i = 0; i < s.n; i++) if (s.x[i] > 26 && !side.has(i)) side.set(i, s.y[i] > 12); }
+    assert.equal(s.exited, s.n); return { second: [...side.values()].filter(Boolean).length, time: s.time };
+  };
+  const a = go(false), b = go(true);
+  assert.ok(a.second < 15, 'shortest way: ' + a.second); assert.ok(b.second > 75, 'spreading: ' + b.second); assert.ok(b.time < a.time * 0.8, `${b.time} vs ${a.time}`);
+});

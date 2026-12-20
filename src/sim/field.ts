@@ -10,12 +10,13 @@ export function closestOnWall(w: Wall, x: number, y: number): [number, number] {
 export class Field {
   nx: number; ny: number; h: number;
   dist: Float64Array; dx: Float32Array; dy: Float32Array; blocked: Uint8Array;
+  private fixed: Uint8Array;
 
   constructor(lay: Layout, h: number, clearance: number) {
     this.h = h;
     const nx = this.nx = Math.ceil(lay.width / h), ny = this.ny = Math.ceil(lay.height / h);
     const n = nx * ny;
-    const d = this.dist = new Float64Array(n).fill(Infinity);
+    this.dist = new Float64Array(n);
     const blocked = this.blocked = new Uint8Array(n);
     this.dx = new Float32Array(n); this.dy = new Float32Array(n);
     // Clearance must cover half a cell diagonal, or thin walls would leak.
@@ -28,12 +29,19 @@ export class Field {
         if (Math.hypot(x - px, y - py) < c) blocked[j * nx + i] = 1;
       }
     }
-    const fixed = new Uint8Array(n);
+    const fixed = this.fixed = new Uint8Array(n);
     for (const e of lay.exits)
       for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
         const x = (i + 0.5) * h, y = (j + 0.5) * h, k = j * nx + i;
-        if (!blocked[k] && x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h) { d[k] = 0; fixed[k] = 1; }
+        if (!blocked[k] && x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h) fixed[k] = 1;
       }
+    this.solve();
+  }
+
+  /** Recomputes routes. cost = how many times longer each cell takes than walking freely (1 = empty). */
+  solve(cost?: Float32Array) {
+    const { nx, ny, blocked, fixed, dist: d } = this;
+    for (let k = 0; k < d.length; k++) d[k] = fixed[k] ? 0 : Infinity;
     for (let iter = 0, changed = true; changed && iter < 200; iter++) {
       changed = false;
       for (let s = 0; s < 4; s++) {
@@ -47,6 +55,7 @@ export class Field {
             const B = Math.min(j > 0 ? d[k - nx] : Infinity, j < ny - 1 ? d[k + nx] : Infinity);
             const m = Math.min(A, B);
             if (m === Infinity) continue;
+            const h = cost ? this.h * cost[k] : this.h;
             const v = Math.abs(A - B) >= h ? m + h : (A + B + Math.sqrt(2 * h * h - (A - B) ** 2)) / 2;
             if (v < d[k] - 1e-6) { d[k] = v; changed = true; }
           }
@@ -55,7 +64,7 @@ export class Field {
     }
     for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
       const k = j * nx + i;
-      if (d[k] === Infinity) continue;
+      if (d[k] === Infinity) { this.dx[k] = this.dy[k] = 0; continue; }
       // Upwind gradient: never looks across a wall.
       const L = i > 0 ? d[k - 1] : Infinity, R = i < nx - 1 ? d[k + 1] : Infinity;
       const U = j > 0 ? d[k - nx] : Infinity, V = j < ny - 1 ? d[k + nx] : Infinity;

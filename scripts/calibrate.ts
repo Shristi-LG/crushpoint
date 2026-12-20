@@ -18,7 +18,7 @@ if (isMainThread) {
   let best: any = null;
   while (Date.now() < end) {
     const near = best && r() < 0.6, q = (k: keyof Params, a: number, b: number) => near ? +Math.min(b, Math.max(a, best.p[k] + (r() - 0.5) * (b - a) * 0.25)).toFixed(3) : u(a, b);
-    const p: Params = { v0: 1.34, v0sd: 0.2, T: q('T', 0.2, 1.2), l: q('l', 0.25, 0.5), a: q('a', 0.5, 8), D: q('D', 0.02, 0.2), wallGap: q('wallGap', 0.1, 0.25), tau: q('tau', 0.05, 0.5) };
+    const p: Params = { v0: 1.34, v0sd: 0.2, T: q('T', 0.2, 1.6), l: q('l', 0.2, 0.5), a: q('a', 0.5, 8), D: q('D', 0.02, 0.2), wallGap: q('wallGap', 0.1, 0.25), tau: q('tau', 0.05, 0.5) };
     const out: any[] = []; let loss = 0;
     for (const t of runs) {
       const o = runBottleneck(p, t.width, t.length, t.n, 1); out.push(o);

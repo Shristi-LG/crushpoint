@@ -2,6 +2,7 @@ import type { Layout, Params, Wall } from './types.ts';
 import { Field, closestOnWall } from './field.ts';
 import { rng, normal } from './rng.ts';
 
+const REROUTE = 2; // seconds between people reconsidering their route
 const CELL = 1.0; // neighbour cell size, m. Interactions reach no further than this.
 
 function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
@@ -18,6 +19,8 @@ function separated(walls: Wall[], ax: number, ay: number, bx: number, by: number
 
 export class Sim {
   lay: Layout; p: Params; field: Field; dt: number;
+  /** true: people avoid slow, packed routes. false: everyone takes the shortest way, however full it is. */
+  adapt: boolean; private nextRoute = REROUTE; private px: Float64Array; private py: Float64Array; private cost: Float32Array | null = null;
   time = 0; n = 0; requested = 0;
   x: Float64Array; y: Float64Array; ex: Float64Array; ey: Float64Array; v: Float64Array; alive: Uint8Array;
   exited = 0; stranded = 0;
@@ -26,8 +29,8 @@ export class Sim {
   private nb = new Int32Array(512); private ns = new Float64Array(512);
   private tmp = new Float64Array(2); private rand: () => number;
 
-  constructor(lay: Layout, p: Params, seed = 1, opt: { h?: number; dt?: number } = {}) {
-    this.lay = lay; this.p = p; this.dt = opt.dt ?? 0.05;
+  constructor(lay: Layout, p: Params, seed = 1, opt: { h?: number; dt?: number; adapt?: boolean } = {}) {
+    this.lay = lay; this.p = p; this.dt = opt.dt ?? 0.05; this.adapt = opt.adapt ?? true;
     this.field = new Field(lay, opt.h ?? 0.2, p.wallGap);
     this.gx = Math.ceil(lay.width / CELL) + 1; this.gy = Math.ceil(lay.height / CELL) + 1;
     this.near = Array.from({ length: this.gx * this.gy }, () => []);
@@ -41,6 +44,7 @@ export class Sim {
     this.alive = new Uint8Array(cap); this.next = new Int32Array(cap); this.head = new Int32Array(this.gx * this.gy);
     this.rand = rng(seed);
     this.place();
+    this.px = this.x.slice(); this.py = this.y.slice();
   }
 
   /** Jittered hexagonal placement: even spacing without a visible lattice. */
@@ -72,7 +76,24 @@ export class Sim {
   }
   private wallsAt(x: number, y: number) { return this.near[this.cell(x, y)]; }
 
+  /** Travel cost from how far people nearby really got in the last REROUTE seconds. Jostling in a stuck queue counts as no progress. */
+  private reroute() {
+    const G = 0.5, { p, field: f } = this, nx = Math.ceil(this.lay.width / G), ny = Math.ceil(this.lay.height / G), c = new Float32Array(nx * ny), sv = new Float32Array(nx * ny);
+    for (let i = 0; i < this.n; i++) if (this.alive[i]) { const k = Math.max(0, Math.min(ny - 1, Math.floor(this.y[i] / G))) * nx + Math.max(0, Math.min(nx - 1, Math.floor(this.x[i] / G))); c[k]++; sv[k] += Math.hypot(this.x[i] - this.px[i], this.y[i] - this.py[i]) / REROUTE; this.px[i] = this.x[i]; this.py[i] = this.y[i]; }
+    const slow = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      let s = 0, v = 0;
+      for (let b = Math.max(0, j - 1); b <= Math.min(ny - 1, j + 1); b++) for (let a = Math.max(0, i - 1); a <= Math.min(nx - 1, i + 1); a++) { s += c[b * nx + a]; v += sv[b * nx + a]; }
+      // Counting one free walker in keeps a single person pausing from looking like a queue.
+      slow[j * nx + i] = p.v0 / Math.max(0.05, Math.min(p.v0, (v + p.v0) / (s + 1)));
+    }
+    const cost = this.cost ??= new Float32Array(f.nx * f.ny);
+    for (let j = 0; j < f.ny; j++) for (let i = 0; i < f.nx; i++) cost[j * f.nx + i] = slow[Math.min(ny - 1, Math.floor((j + 0.5) * f.h / G)) * nx + Math.min(nx - 1, Math.floor((i + 0.5) * f.h / G))];
+    f.solve(cost);
+  }
+
   step() {
+    if (this.adapt && this.time >= this.nextRoute) { this.reroute(); this.nextRoute += REROUTE; }
     const { p, n, x, y, ex, ey, v, alive, head, next, gx, gy, dt, tmp, nb, ns } = this;
     const reach = p.l + 7 * p.D;
     head.fill(-1);
