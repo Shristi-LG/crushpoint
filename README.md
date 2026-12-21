@@ -1,6 +1,6 @@
 # CrushPoint
 
-Draw an event layout, see where the crowd becomes dangerous, and find the smallest change that fixes it.
+Draw an event layout, see where the crowd becomes dangerous, and find the single change that helps most.
 
 Runs entirely in the browser. Nothing you draw or upload leaves your device.
 
