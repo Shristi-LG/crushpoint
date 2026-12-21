@@ -17,7 +17,7 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
   g.fillStyle = C.ground; g.fillRect(0, 0, w, h);
   g.fillStyle = C.line;
   for (let x = 0; x < l.width; x += 10) g.fillRect(X(x), Y(0), Math.min(5, l.width - x) * v.s, l.height * v.s);
-  if (o.image) { g.globalAlpha = o.edit ? 0.65 : 0.35; g.drawImage(o.image, X(0), Y(0), l.width * v.s, l.height * v.s); g.globalAlpha = 1; }
+  if (o.image) { g.globalAlpha = o.edit ? 0.45 : 0.35; g.drawImage(o.image, X(0), Y(0), l.width * v.s, l.height * v.s); g.globalAlpha = 1; }
   if (o.edit) {
     g.strokeStyle = 'rgba(244,247,238,.13)'; g.lineWidth = 1; g.beginPath();
     for (let x = 0; x <= l.width; x++) { g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(l.height)); }
@@ -58,6 +58,7 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
     if (b.kind === 'gate') tag(g, `${b.name ?? 'Gate'} open`.replace(/^the /, ''), X(Math.max(b.x1, b.x2)) + 10, Y((b.y1 + b.y2) / 2) - 24, font(14), C.exit, 'left', w);
   }
   for (const [i, b] of l.walls.entries()) {
+    if (o.image) line(g, b, X, Y, '#0b1f17', (b.kind ? 6 : 3) * u + 4); // floor plans are often pale, so give every wall a dark edge
     if (b.kind === 'barricade') { line(g, b, X, Y, '#1c1c1c', 6 * u); line(g, b, X, Y, C.bar, 6 * u, [8 * u, 6 * u]); }
     else if (b.kind === 'gate') { line(g, b, X, Y, C.exit, 5 * u); line(g, b, X, Y, C.ground, 1.6 * u, [4 * u, 4 * u]); }
     else line(g, b, X, Y, C.chalk, 3 * u);
