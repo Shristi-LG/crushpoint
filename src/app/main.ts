@@ -92,11 +92,11 @@ const GUIDE = 'This only works if volunteers send people both ways.';
 const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n, s.stranded, layout.exits.length); };
 
 function paint() {
-  const p = document.createDocumentFragment(), bad = issues();
+  const p = document.createDocumentFragment(), bad = issues(), alert = note ? el('p', 'warn', note) : null;
+  if (alert) { alert.setAttribute('role', 'alert'); p.append(alert); note = ''; }
   if (bad.length) p.append(el('div', 'warn', '', ...bad.map(b => el('p', '', b))));
   if (mode === 'edit') editPanel(p); else runPanel(p, bad.length > 0);
-  if (note) { p.append(el('p', 'warn', note)); note = ''; }
-  panel.replaceChildren(p);
+  panel.replaceChildren(p); alert?.scrollIntoView({ block: 'nearest' });
   $('play').textContent = worlds.every(w => w.done) ? 'Replay' : playing ? 'Pause' : 'Play';
   live();
 }
