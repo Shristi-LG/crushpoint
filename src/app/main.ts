@@ -11,6 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
+import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
@@ -23,6 +24,12 @@ let found: Found | null = null, picked: Result | null = null, finder: Finder | n
 let applied: Applied | null = null, planning = false, intro = false;
 const BLANK: Layout = { width: 40, height: 30, walls: [], exits: [], spawns: [] };
 let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
+// Approval: Plan 1 is frozen once approved; changes on the day are compared with it.
+let approved: Approved | null = load(), approving = false, unlockAsk = false;
+const noMeasure = (): Measure => ({ item: '', drawn: 0, real: NaN });
+let measures: Measure[] = [noMeasure(), noMeasure()];
+const LOCKED = 'This plan is approved. Make changes through the change desk, so they are tested against Plan 1.';
+const when = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 // ---------- saving and sharing
 const encode = (l: Layout) => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(l)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -69,6 +76,7 @@ const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
 venue.onchange = () => {
   undo = []; image = null; sel = null;
+  if (approved) { approved = null; store(null); approving = false; note = 'The approval was cleared because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
 };
@@ -77,6 +85,7 @@ $('m-edit').onclick = () => setMode('edit');
 $('play').onclick = () => { if (worlds.every(w => w.done)) restart(); else { playing = !playing; paint(); } };
 $('again').onclick = restart;
 $('share').onclick = async () => {
+  if (!okToShare('link')) return;
   const url = location.href.split('#')[0] + '#v=' + encode(layout);
   try { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied'; } catch { prompt('Copy this link', url); }
   setTimeout(() => { $('share').textContent = 'Copy link'; }, 2000);
@@ -103,6 +112,8 @@ function paint() {
   if (mode === 'edit') editPanel(p); else runPanel(p, bad.length > 0);
   panel.replaceChildren(p); alert?.scrollIntoView({ block: 'nearest' });
   $('play').textContent = worlds.every(w => w.done) ? 'Replay' : playing ? 'Pause' : 'Play';
+  $('tools').hidden = mode !== 'edit' || !!approved; // no drawing tools on a locked plan
+  const t = $('plantag'); t.hidden = !approved; t.textContent = approved ? `Plan ${version(approved)} approved` : '';
   live();
 }
 function runPanel(p: DocumentFragment, bad: boolean) {
@@ -111,7 +122,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       el('p', 'soft', `${Math.round(found!.base.exposure)} person-minutes before, ${Math.round(picked.exposure)} after. 95% of people are out in ${mins(picked.clearTime)} instead of ${mins(found!.base.clearTime)}.`),
       ...(needsGuiding(picked) ? [el('p', 'warn', GUIDE + (picked.unguided > 0.05 ? ` If everyone takes the shortest way, crowding gets ${Math.round(picked.unguided * 100)}% worse.` : ' If everyone takes the shortest way, it makes little difference.'))] : []),
       ...(small(picked) ? [el('p', 'warn', 'This gain is small and may be chance. Look for a bigger change.')] : []),
-      el('div', 'row', '', btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
+      el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
       el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
@@ -138,6 +149,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     }
     if (ul.childElementCount) p.append(ul);
   }
+  if (!intro && !picked) p.append(approvalBox());
   const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; if (!intro) p.append(plan);
   const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
@@ -161,18 +173,32 @@ const HELP: Record<Tool, string> = {
   exit: 'Drag a box where people leave.', crowd: 'Drag a box where people start.',
 };
 function editPanel(p: DocumentFragment) {
+  if (approved) {
+    p.append(el('h2', '', 'This plan is approved'), el('p', 'soft', `Plan ${version(approved)} is locked, so everyone works from the same layout. Changes on the day go through the change desk.`));
+    p.append(unlockAsk
+      ? el('div', 'stack', '', el('p', 'warn', 'This throws away the approval and every accepted change. You will need to approve again.'), el('div', 'row', '', btn('Yes, start a new plan', '', unlock, 'unlock-yes'), btn('Cancel', 'quiet', () => { unlockAsk = false; paint(); })))
+      : btn('Start a new plan (unlocks editing)', 'quiet', () => { unlockAsk = true; paint(); }, 'unlock'));
+    return;
+  }
   p.append(el('h2', '', 'Draw your venue'), el('p', 'soft', HELP[tool] + ' One grid square is 1 m.'));
   if (sel) {
     const box = el('div', 'stack'), s = sel;
     if (s.kind === 'wall') {
       const w = layout.walls[s.i];
-      box.append(el('h3', '', w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? 'Closed gate' : 'Wall'), el('p', 'soft', `${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(1)} m long`));
-      if (w.kind) { const i = el('input'); i.maxLength = 40; i.value = w.name ?? ''; i.onchange = () => change(l => { const k = l.walls[s.i].kind === 'gate' ? 'gate' : 'barricade'; l.walls[s.i].name = undefined; l.walls[s.i].name = i.value.trim() || nextName(l.walls, k); }); box.append(field('Name', i, 'name')); }
+      box.append(el('h3', '', w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? (w.open ? 'Gate, standing open' : 'Closed gate') : 'Wall'), el('p', 'soft', `${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(1)} m long`));
+      if (w.kind) { const i = el('input'); i.maxLength = 40; i.value = w.name ?? ''; i.onchange = () => change(l => { const k = l.walls[s.i].kind === 'gate' ? 'gate' : 'barricade'; l.walls[s.i].name = undefined; l.walls[s.i].name = i.value.trim() || nextName(l.walls, k); }); box.append(field('Name', i, 'name'));
+        box.append(ownerField(w.owner, v => change(l => { if (v) l.walls[s.i].owner = v; else delete l.walls[s.i].owner; }))); }
+      if (w.kind === 'gate') {
+        const on = (open: boolean) => { const b = btn(open ? 'Open' : 'Shut', '', () => change(l => { if (open) l.walls[s.i].open = true; else delete l.walls[s.i].open; }), open ? 'gate-open' : 'gate-shut'); b.setAttribute('aria-pressed', String(!!w.open === open)); return b; };
+        const seg = el('div', 'gate-switch', '', on(false), on(true)); seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', 'Gate is');
+        box.append(el('div', 'field', '', el('span', '', 'Gate is'), seg));
+      }
     }
     if (s.kind === 'stall') {
       const q = layout.stalls![s.i], i = el('input'); i.maxLength = 40; i.value = q.name ?? '';
       i.onchange = () => change(l => { const t = l.stalls![s.i]; t.name = undefined; t.name = i.value.trim() || nextName(l.stalls!, 'stall'); });
-      box.append(el('h3', '', 'Stall'), el('p', 'soft', `${q.w.toFixed(1)} m by ${q.h.toFixed(1)} m`), field('Name', i, 'name'));
+      box.append(el('h3', '', 'Stall'), el('p', 'soft', `${q.w.toFixed(1)} m by ${q.h.toFixed(1)} m`), field('Name', i, 'name'),
+        ownerField(q.owner, v => change(l => { const t = l.stalls![s.i]; if (v) t.owner = v; else delete t.owner; })));
     }
     if (s.kind === 'exit') box.append(el('h3', '', 'Exit'));
     if (s.kind === 'spawn') box.append(el('h3', '', 'Crowd'), field('People', number(layout.spawns[s.i].count, 1, MAX_PEOPLE, n => change(l => { l.spawns[s.i].count = Math.round(n); })), 'count'));
@@ -185,6 +211,57 @@ function editPanel(p: DocumentFragment) {
     el('p', 'small soft', 'The picture is stretched to the width and depth above, and stays on your device.'),
     el('div', 'row', '', btn('Save file', 'quiet', saveFile), btn('Open file', 'quiet', () => pick('.json', openFile))));
 }
+/** Name or role only: never a phone number. */
+function ownerField(value: string | undefined, set: (v: string) => void) {
+  const o = el('input'); o.maxLength = 40; o.value = value ?? ''; o.placeholder = 'Name or role, e.g. Meena';
+  o.onchange = () => set(o.value.trim());
+  return field('Owner', o, 'owner');
+}
+/** Links, files and the printed QR code carry owner names. Ask first, so they only go to the team. */
+function okToShare(what: string): boolean {
+  const who = ownersIn(layout);
+  return !who.length || confirm(`This ${what} includes owner names (${who.slice(0, 3).join(', ')}${who.length > 3 ? ', …' : ''}). Share it only with your team. Continue?`);
+}
+function unlock() { approved = null; store(null); unlockAsk = false; approving = false; paint(); }
+/** Approve the layout as Plan 1: every barricade and gate needs an owner, and two real measurements must match the map. */
+function approvalBox(): HTMLElement {
+  const box = el('section', 'stack approval');
+  if (approved) {
+    const n = version(approved), ul = el('ul', 'owners');
+    box.append(el('h3', '', `Plan ${n} approved`), el('p', 'soft', `Plan 1 approved ${when(approved.at)}. ${n > 1 ? `${n - 1} change${n > 2 ? 's' : ''} accepted since.` : 'No changes since.'} Every change is compared with Plan 1.`));
+    for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
+    if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
+    return box;
+  }
+  if (!approving) {
+    box.append(el('h3', '', 'Happy with this layout?'), el('p', 'soft', 'Approve it as Plan 1. Every change on the day is then compared with it.'), btn('Approve this plan', '', () => { approving = true; paint(); }, 'approve'));
+    return box;
+  }
+  const need = approvalProblems(layout), opts = measurable(layout);
+  box.append(el('h3', '', 'Approve as Plan 1'));
+  if (need.length) {
+    const ul = el('ul', 'problems'); for (const t of need) ul.append(el('li', '', t));
+    box.append(el('div', 'warn', '', el('p', '', 'Every barricade, gate and stall needs its own name and an owner (a name or role).'), ul), btn('Fix in Edit layout', 'quiet', () => { approving = false; tool = 'select'; setMode('edit'); }, 'add-owners'));
+  }
+  box.append(el('p', 'soft', 'Measure two things on site, so we know the map is drawn at the right size.'));
+  measures.forEach((m, k) => {
+    const s = el('select'), i = el('input');
+    s.add(new Option('Choose what you measured', ''));
+    for (const o of opts) s.add(new Option(`${o.item} (drawn ${o.drawn} m)`, o.item));
+    s.value = opts.some(o => o.item === m.item) ? m.item : '';
+    s.onchange = () => { const o = opts.find(q => q.item === s.value); measures[k] = { item: s.value, drawn: o?.drawn ?? 0, real: measures[k].real }; paint(); };
+    i.type = 'number'; i.min = '0.5'; i.step = '0.1'; i.placeholder = 'measured, m'; if (Number.isFinite(m.real)) i.value = String(m.real);
+    i.onchange = () => { measures[k] = { ...measures[k], real: i.valueAsNumber }; paint(); };
+    s.id = `measure-item-${k}`; i.id = `measure-real-${k}`; s.setAttribute('aria-label', `Thing measured ${k + 1}`); i.setAttribute('aria-label', `Measured length ${k + 1}, metres`);
+    box.append(el('div', 'measure', '', s, i));
+  });
+  const chk = scaleCheck(measures), filled = measures.filter(m => m.item && Number.isFinite(m.real)).length;
+  if (filled >= 2) box.append(el('p', chk.ok ? 'soft' : 'warn', chk.message));
+  const go = btn('Approve as Plan 1', 'go', () => { approved = approve(layout, measures.map(m => ({ ...m }))); store(approved); approving = false; measures = [noMeasure(), noMeasure()]; paint(); }, 'approve-go');
+  go.disabled = need.length > 0 || !chk.ok || issues().length > 0;
+  box.append(go, btn('Cancel', 'quiet', () => { approving = false; paint(); }));
+  return box;
+}
 function loadImage(f: File) {
   const i = new Image(), url = URL.createObjectURL(f);
   i.onload = () => { image = i; URL.revokeObjectURL(url); paint(); };
@@ -192,6 +269,7 @@ function loadImage(f: File) {
   i.src = url;
 }
 function saveFile() {
+  if (!okToShare('file')) return;
   const a = el('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(layout)], { type: 'application/json' }));
   a.download = 'crushpoint-layout.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
@@ -248,7 +326,7 @@ function remove() { if (!sel) return; const s = sel; sel = null; change(l => { (
 function rects(l: Layout, kind: 'exit' | 'spawn' | 'stall'): Rect[] { return kind === 'exit' ? l.exits : kind === 'spawn' ? l.spawns : l.stalls ??= []; }
 function goBack() { const s = undo.pop(); if (s) { sel = null; setLayout(JSON.parse(s)); } }
 addEventListener('keydown', e => {
-  if (mode !== 'edit' || (e.target as HTMLElement).closest('input,select')) return;
+  if (mode !== 'edit' || approved || (e.target as HTMLElement).closest('input,select')) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); goBack(); }
   else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); remove(); }
   else if (e.key === 'Escape') { sel = null; paint(); }
@@ -273,7 +351,7 @@ function hit(x: number, y: number): { sel: Sel; part: Part } | null {
   return best >= 0 ? { sel: { kind: 'wall', i: best }, part: 'move' } : hitRect('stall', layout.stalls ?? [], x, y, r) ?? hitRect('exit', layout.exits, x, y, r) ?? hitRect('spawn', layout.spawns, x, y, r);
 }
 canvas.onpointerdown = e => {
-  if (mode !== 'edit' || e.button) return;
+  if (mode !== 'edit' || e.button || approved) return;
   canvas.setPointerCapture(e.pointerId);
   const [rx, ry] = at(e), x = inside(snap(rx), layout.width), y = inside(snap(ry), layout.height), base = clone(layout);
   if (tool === 'select') { const h = hit(rx, ry); sel = h?.sel ?? null; if (h) drag = { base, x, y, part: h.part, moved: false }; paint(); return; }
@@ -340,14 +418,14 @@ function frame(now: number) {
   g.fillStyle = '#17503d'; g.fillRect(0, 0, w, h);
   if (worlds.length === 1) {
     const top = mode === 'edit' ? 62 : 0;
-    g.save(); g.translate(0, top); view = draw(g, w, H - top, worlds[0], { edit: mode === 'edit', sel, image }); g.restore();
+    g.save(); g.translate(0, top); view = draw(g, w, H - top, worlds[0], { edit: mode === 'edit', sel, image, owners: true }); g.restore();
     view = { ...view, y: view.y + top };
   } else {
     const side = fit(layout, w / 2, H).s > fit(layout, w, H / 2).s; // side by side or stacked, whichever is larger
     worlds.forEach((s, i) => {
       const pw = side ? w / 2 : w, ph = side ? H : H / 2;
       g.save(); g.translate(side ? i * pw : 0, side ? 0 : i * ph); g.beginPath(); g.rect(0, 0, pw, ph); g.clip();
-      draw(g, pw, ph, s, { image, before: i ? layout : undefined }); g.restore();
+      draw(g, pw, ph, s, { image, before: i ? layout : undefined, owners: true }); g.restore();
     });
     g.fillStyle = '#0f3a2b'; if (side) g.fillRect(w / 2 - 1.5, 0, 3, H); else g.fillRect(0, H / 2 - 1.5, w, 3);
   }
@@ -357,4 +435,5 @@ function frame(now: number) {
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
+if (!shared && approved) { layout = clone(current(approved)); venue.value = 'own'; intro = false; }
 restart(); headStart(); requestAnimationFrame(frame);

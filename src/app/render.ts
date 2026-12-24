@@ -12,7 +12,7 @@ export function fit(l: Layout, w: number, h: number, pad = 26): View {
 /** We only checked the model up to about 5 people per m2, so never print a precise figure above that. */
 export const density = (d: number) => d > 5 ? 'Over 5' : d.toFixed(1);
 const heat = document.createElement('canvas');
-export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: World, o: { edit?: boolean; sel?: Sel; image?: HTMLImageElement | null; before?: Layout } = {}): View {
+export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: World, o: { edit?: boolean; sel?: Sel; image?: HTMLImageElement | null; before?: Layout; owners?: boolean } = {}): View {
   const l = world.layout, v = fit(l, w, h), X = (x: number) => v.x + x * v.s, Y = (y: number) => v.y + y * v.s, u = Math.max(1, v.s / 16);
   g.fillStyle = C.ground; g.fillRect(0, 0, w, h);
   g.fillStyle = C.line;
@@ -60,7 +60,7 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
   if (o.before) for (const b of o.before.stalls ?? []) if (!l.stalls?.includes(b)) { g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 2 * u; g.setLineDash([5, 6]); g.strokeRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s); g.setLineDash([]); }
   for (const [i, b] of (l.stalls ?? []).entries()) {
     g.fillStyle = C.bar; g.fillRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s); g.strokeStyle = '#1c1c1c'; g.lineWidth = 2 * u; g.strokeRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s);
-    if (b.name && !(o.edit && o.sel?.kind === 'stall' && o.sel.i === i)) tag(g, b.name.replace(/^the /, ''), X(b.x + b.w / 2), Y(b.y) - 18, font(14), C.bar, 'center', w);
+    if (b.name && !(o.edit && o.sel?.kind === 'stall' && o.sel.i === i)) tag(g, b.name.replace(/^the /, '') + (o.owners && b.owner ? ` · ${b.owner}` : ''), X(b.x + b.w / 2), Y(b.y) - 18, font(14), C.bar, 'center', w);
     if (o.edit && o.sel?.kind === 'stall' && o.sel.i === i) box(g, b, X, Y, v.s);
   }
   for (const [i, b] of l.walls.entries()) {
@@ -70,7 +70,10 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
     else if (b.kind === 'gate') { line(g, b, X, Y, C.exit, 5 * u); line(g, b, X, Y, C.ground, 1.6 * u, [4 * u, 4 * u]); }
     else line(g, b, X, Y, C.chalk, 3 * u);
     if (o.edit && o.sel?.kind === 'wall' && o.sel.i === i) { line(g, b, X, Y, '#fff', 2); for (const [x, y] of [[b.x1, b.y1], [b.x2, b.y2]]) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), 7, 0, 7); g.fill(); g.stroke(); } }
-    if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, '') + (b.open ? ' open' : ''), X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
+    const who = o.owners && b.owner ? ` · ${b.owner}` : ''; // the owner, once the plan names one
+    // above the barricade's top end, so the label never covers the barricade itself
+    if (who && b.kind === 'barricade') tag(g, (b.name ?? 'Barricade').replace(/^the /, '') + who, X((b.x1 + b.x2) / 2), Y(Math.min(b.y1, b.y2)) - 18, font(13), C.bar, 'center', w);
+    if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, '') + (b.open ? ' open' : '') + who, X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
   }
   if (!o.edit && bd >= DENSE) tag(g, `${density(bd)} people per m²`, X(bx), Y(by) - 30, font(17, 700), C.hot, 'center', w);
   if (world.label) tag(g, world.label, 14, 22, font(18, 700), C.chalk, 'left', w);
