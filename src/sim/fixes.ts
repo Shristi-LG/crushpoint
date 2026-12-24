@@ -21,6 +21,7 @@ export function candidates(lay: Layout): Fix[] {
   });
   const stalls = lay.stalls ?? [], put = (i: number, s: Stall | null): Layout => ({ ...lay, stalls: s ? stalls.map((q, k) => k === i ? s : q) : stalls.filter((_, k) => k !== i) });
   stalls.forEach((s, i) => {
+    if (s.event) return; // nobody can tidy away a fallen person, a collapse or a sitting crowd
     const name = s.name ?? `stall ${i + 1}`;
     out.push({ label: `Remove ${name}`, effort: 2, layout: put(i, null) });
     for (const d of STEPS) for (const [ux, uy, way] of WAYS) {

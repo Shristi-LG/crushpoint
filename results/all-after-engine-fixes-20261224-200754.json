@@ -1,0 +1,115 @@
+{
+ "what": "Index of one results-all run.",
+ "git": {
+  "commit": "d4384116c57dee075794c8dd6ff88c6db35414c9",
+  "branch": "c/rerun-new-engine",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "tag": "after-engine-fixes",
+ "note": "After Person A's engine fixes and solid stalls (main at ffffe67).",
+ "createdAt": "2026-12-24T14:37:54.643Z",
+ "crowds": 20,
+ "repairRule": "Smallest slide under 12% worse than the approved plan in both habits; if none, the smallest under 15% (\"close to the limit\"); if none, no repair found. From temple-clash-b.",
+ "repair": {
+  "slide": 2.5,
+  "status": "under12",
+  "label": "Repair: stall slid 2.5 m along",
+  "note": "Repair = stall slid 2.5 m along the lane (smallest slide under 12% worse in both habits in after-engine-fixes temple-clash-b)."
+ },
+ "smallestUnder12": {
+  "size": 2.5,
+  "worse": [
+   3.432838845652264,
+   10.945028764900842
+  ]
+ },
+ "smallestUnder15": {
+  "size": 2,
+  "worse": [
+   5.74558203631188,
+   14.23939605180437
+  ]
+ },
+ "slides": [
+  {
+   "size": 0.5,
+   "worse": [
+    39.91893644614191,
+    48.7427321684007
+   ]
+  },
+  {
+   "size": 1,
+   "worse": [
+    21.288505188050433,
+    28.036593867039734
+   ]
+  },
+  {
+   "size": 1.5,
+   "worse": [
+    10.913991569381707,
+    18.038585578463646
+   ]
+  },
+  {
+   "size": 2,
+   "worse": [
+    5.74558203631188,
+    14.23939605180437
+   ]
+  },
+  {
+   "size": 2.5,
+   "worse": [
+    3.432838845652264,
+    10.945028764900842
+   ]
+  },
+  {
+   "size": 3,
+   "worse": [
+    1.1529263942922183,
+    9.004642219678955
+   ]
+  },
+  {
+   "size": 3.5,
+   "worse": [
+    1.1251621271067669,
+    7.868792180228619
+   ]
+  },
+  {
+   "size": 4,
+   "worse": [
+    0.4237597276261067,
+    6.406990907066502
+   ]
+  }
+ ],
+ "files": [
+  {
+   "set": "temple-clash",
+   "path": "results\\temple-clash-after-engine-fixes-20261224-200754.json"
+  },
+  {
+   "set": "temple-clash-b",
+   "path": "results\\temple-clash-b-after-engine-fixes-20261224-200835.json"
+  },
+  {
+   "set": "temple-settings",
+   "path": "results\\temple-settings-after-engine-fixes-20261224-200952.json"
+  },
+  {
+   "set": "temple-rain",
+   "path": "results\\temple-rain-after-engine-fixes-20261224-202041.json"
+  },
+  {
+   "set": "temple-fallen",
+   "path": "results\\temple-fallen-after-engine-fixes-20261224-202242.json"
+  }
+ ]
+}

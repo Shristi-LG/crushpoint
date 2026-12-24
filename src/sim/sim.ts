@@ -18,6 +18,8 @@ export class Sim {
   time = 0; n = 0; requested = 0;
   x: Float64Array; y: Float64Array; ex: Float64Array; ey: Float64Array; v: Float64Array; alive: Uint8Array;
   exited = 0; stranded = 0;
+  /** open gates with a speed: who has been let through, and how much of the next place is free */
+  private slow: { wall: Wall; ready: number; passed: Uint8Array }[];
   private vf: Float64Array; private nxp: Float64Array; private nyp: Float64Array;
   private gx: number; private gy: number; private start: Int32Array; private who: Int32Array; private cx: Float64Array; private cy: Float64Array; private at: Int32Array; private near: Wall[][];
   private nb = new Int32Array(512); private ns = new Float64Array(512);
@@ -37,6 +39,7 @@ export class Sim {
     this.x = f(); this.y = f(); this.ex = f(); this.ey = f(); this.v = f(); this.vf = f(); this.nxp = f(); this.nyp = f();
     this.alive = new Uint8Array(cap); this.who = new Int32Array(cap); this.at = new Int32Array(cap); this.cx = f(); this.cy = f(); this.start = new Int32Array(this.gx * this.gy + 1);
     this.rand = rng(seed);
+    this.slow = lay.walls.filter(w => w.open && w.perMinute).map(wall => ({ wall, ready: 1, passed: new Uint8Array(cap) }));
     this.place();
     this.px = this.x.slice(); this.py = this.y.slice();
   }
@@ -84,6 +87,15 @@ export class Sim {
     const cost = this.cost ??= new Float32Array(f.nx * f.ny);
     for (let j = 0; j < f.ny; j++) for (let i = 0; i < f.nx; i++) cost[j * f.nx + i] = slow[Math.min(ny - 1, Math.floor((j + 0.5) * f.h / G)) * nx + Math.min(nx - 1, Math.floor((i + 0.5) * f.h / G))];
     f.solve(cost);
+  }
+
+  /** Whether a slow gate makes this person wait. Each person is counted once, however often they step back and forth. */
+  private held(i: number): boolean {
+    for (const g of this.slow) if (!g.passed[i] && crosses(g.wall, this.x[i], this.y[i], this.nxp[i], this.nyp[i])) {
+      if (g.ready < 1) return true;
+      g.ready--; g.passed[i] = 1;
+    }
+    return false;
   }
 
   step() {
@@ -146,8 +158,11 @@ export class Sim {
       this.nxp[i] = X; this.nyp[i] = Y;
     }
     this.time += dt;
+    // At most one free place is kept, so a quiet minute does not let a crowd rush through afterwards.
+    for (const g of this.slow) { const more = g.wall.perMinute! * dt / 60; g.ready = Math.min(Math.max(1, more), g.ready + more); }
     for (let i = 0; i < n; i++) {
       if (!alive[i]) continue;
+      if (this.slow.length && this.held(i)) { v[i] = 0; continue; }
       x[i] = this.nxp[i]; y[i] = this.nyp[i];
       for (const e of this.lay.exits) if (x[i] >= e.x && x[i] <= e.x + e.w && y[i] >= e.y && y[i] <= e.y + e.h) { alive[i] = 0; this.exited++; break; }
     }

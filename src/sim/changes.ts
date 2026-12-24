@@ -1,6 +1,7 @@
 // The shared shapes and rules for the change desk, clash finder and repair finder. No simulation runs here.
 // Call the functions themselves through `desk` in src/app/desk.ts.
-import type { Layout, Rect, Stall, Wall } from './types.ts';
+import type { Event, Layout, Rect, Stall, Wall } from './types.ts';
+import { MAX_PER_MINUTE } from './check.ts';
 import { goesThrough, overlaps } from './stalls.ts';
 
 /** avoidQueues: people may switch to a less jammed exit. shortestWay: everyone keeps the shortest route. */
@@ -28,8 +29,12 @@ export type Change = {
   | { kind: 'remove'; itemId: string }
   | { kind: 'lockGate'; itemId: string }
   | { kind: 'openGate'; itemId: string }
+  /** an open gate now lets through at most this many people a minute, e.g. a slow ticket or bag check */
+  | { kind: 'gateSpeed'; itemId: string; perMinute: number }
   | { kind: 'fallenPerson'; at: Rect }
   | { kind: 'collapse'; at: Rect }
+  /** people sitting or waiting: they stay put and others walk around them */
+  | { kind: 'sittingCrowd'; at: Rect }
   | { kind: 'rain' });
 
 export interface HabitResult {
@@ -66,15 +71,36 @@ export interface TestResult {
   heldOn: { crowds: number; of: number };
   /** empty when no problem was found */
   itemsInvolved: Item[];
+  /** true: a first look at 5 crowds. The full answer follows and may differ. */
+  quick?: true;
   /** true: made-up numbers for building screens. Never show, save or quote them as results. */
   fake?: true;
 }
-export interface Options { crowds?: number; onProgress?: (done: number) => void; signal?: AbortSignal }
+export interface Options {
+  crowds?: number; onProgress?: (done: number) => void; signal?: AbortSignal;
+  /** testChange only: called once with a first answer from 5 crowds, well before the full one. Show it as "first look". */
+  onQuick?: (r: TestResult) => void;
+}
 export interface Clash { pair: [Change, Change]; alone: [TestResult, TestResult]; together: TestResult }
-/** closeToLimit: it passes, but only between 12% and 15% worse. Say so on screen. */
-export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean } | { none: true };
+/** closeToLimit: it passes, but only between 12% and 15% worse. Say so on screen.
+ *  roomier: the same move half a metre further, tested too, and only given when it fits and scores better: "3 m if you have space". */
+export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean; roomier?: { repair: Change; result: TestResult } } | { none: true };
+export interface CrowdNumber {
+  /** the largest crowd with no problem found, or null if people are stuck even with the planned crowd. Never call it "safe". */
+  count: number | null;
+  planned: number;
+  /** true: even the largest crowd we tried was fine, so say "at least" */
+  atLeast: boolean;
+  /** crowd sizes tested in full, smallest first */
+  tested: number[];
+  /** the next size up, which was not fine, and how much worse it is */
+  next?: { count: number; result: TestResult };
+  fake?: true;
+}
 /** Every call rejects with ChangeError if a change cannot be made, and with an AbortError if cancelled. */
 export interface Desk {
+  /** Call when a plan is approved, without waiting for it. Tests Plan 1 in the background, so the first change is quicker. */
+  prepare(plan1: Layout): Promise<void>;
   /** The new change on top of all earlier ones, always compared with Plan 1.
    *  Once 'rain' is among the changes, both sides are run in rain, and result.weather says what the rain itself does.
    *  Testing 'rain' as the new change checks the site as it now stands against Plan 1 in rain. */
@@ -83,8 +109,8 @@ export interface Desk {
   findClashes(plan1: Layout, changeList: Change[], o?: Options & { rain?: boolean }): Promise<Clash[]>;
   /** changesSoFar includes the change that clashed. Add the returned repair to the end of the list. */
   findRepair(plan1: Layout, changesSoFar: Change[], o?: Options): Promise<RepairAnswer>;
-  /** count: the largest crowd with no problem found, or null if there was none. */
-  safeNumber(plan: Layout, o?: Options): Promise<{ count: number | null; tested: number[]; fake?: true }>;
+  /** How many people this plan takes before it is clearly worse than planned. For words on screen, use crowdText from src/sim/crowd-number.ts. */
+  safeNumber(plan: Layout, o?: Options): Promise<CrowdNumber>;
 }
 
 /** Why a change cannot be made, in words that can go straight on screen. */
@@ -126,7 +152,7 @@ export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, item
   const crowds = each.filter(r => worst.verdict === 'noProblem' ? r === 0 : r >= RANK[worst.verdict]).length;
   return { verdict: worst.verdict, worst, habits, heldOn: { crowds, of: each.length }, itemsInvolved: worst.verdict === 'noProblem' ? [] : items, ...(weather ? { weather } : {}) };
 }
-const under = (r: TestResult, limit: number) => r.habits.every(h => h.stuck <= h.plan1Stuck && (h.score - h.plan1Score < TINY || (h.worsePct ?? Infinity) < limit));
+export const under = (r: TestResult, limit: number) => r.habits.every(h => h.stuck <= h.plan1Stuck && (h.score - h.plan1Score < TINY || (h.worsePct ?? Infinity) < limit));
 /** The smallest repair under 12% worse in both habits; if there is none, the smallest under 15%, marked as close. */
 export function pickRepair(tried: { repair: Change; size: number; result: TestResult }[]): RepairAnswer {
   const bySize = [...tried].sort((a, b) => a.size - b.size), good = bySize.find(t => under(t.result, MARGIN)), ok = good ?? bySize.find(t => under(t.result, BORDERLINE));
@@ -134,7 +160,7 @@ export function pickRepair(tried: { repair: Change; size: number; result: TestRe
 }
 
 type Named = Wall | Stall;
-const named = (l: Layout): Named[] => [...l.walls.filter(w => w.kind), ...(l.stalls ?? [])];
+export const named = (l: Layout): Named[] => [...l.walls.filter(w => w.kind), ...(l.stalls ?? [])];
 const kindOf = (i: Named) => 'kind' in i ? i.kind === 'gate' ? 'gate' : 'barricade' : 'stall';
 /** What must be fixed before a plan can be approved: every stall, gate and barricade needs its own name and an owner. */
 export function planProblems(l: Layout): string[] {
@@ -157,6 +183,8 @@ export function itemsOf(plan1: Layout, changes: Change[]): Item[] {
   });
 }
 
+/** The kinds that put down something solid nobody chose to put there. */
+export const EVENT_OF: Partial<Record<Change['kind'], Event>> = { fallenPerson: 'fallen', collapse: 'collapse', sittingCrowd: 'sitting' };
 /** The site after these changes, in order. Rain changes how people walk, not the layout, so it is returned separately. */
 export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout; rain: boolean } {
   const l = structuredClone(plan1); let rain = false;
@@ -169,7 +197,7 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
   const standing = (s: Stall) => { inside(s); if (overlaps(s, l.walls, (l.stalls ?? []).filter(q => q !== s))) throw new ChangeError(`"${s.name}" would stand on something else.`); };
   for (const c of changes) {
     if (c.kind === 'rain') rain = true;
-    else if (c.kind === 'fallenPerson' || c.kind === 'collapse') { inside(c.at); (l.stalls ??= []).push({ ...c.at, name: c.label }); }
+    else if (c.kind === 'fallenPerson' || c.kind === 'collapse' || c.kind === 'sittingCrowd') { inside(c.at); (l.stalls ??= []).push({ ...c.at, name: c.label, event: EVENT_OF[c.kind]! }); }
     else if (c.kind === 'addStall') {
       if (named(l).some(i => i.name === c.stall.name)) throw new ChangeError(`There is already something called "${c.stall.name}".`);
       standing(c.stall); (l.stalls ??= []).push({ ...c.stall });
@@ -178,7 +206,13 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
       if (c.kind === 'lockGate' || c.kind === 'openGate') {
         if (!gate) throw new ChangeError(`"${c.itemId}" is not a gate.`);
         if (c.kind === 'openGate') i.open = true; else delete i.open;
-      } else if (gate) throw new ChangeError('A gate can only be opened or locked.');
+      } else if (c.kind === 'gateSpeed') {
+        if (!gate) throw new ChangeError(`"${c.itemId}" is not a gate.`);
+        if (!i.open) throw new ChangeError(`"${c.itemId}" is shut, so nobody gets through it.`);
+        if (!(c.perMinute >= 1 && c.perMinute <= MAX_PER_MINUTE)) throw new ChangeError(`Give between 1 and ${MAX_PER_MINUTE} people a minute.`);
+        i.perMinute = c.perMinute;
+      } else if (gate) throw new ChangeError('A gate can only be opened, locked or slowed.');
+      else if (c.kind === 'move' && 'event' in i) throw new ChangeError(`"${c.itemId}" cannot be moved. Remove it once it is cleared.`);
       else if (c.kind === 'remove') { if ('kind' in i) l.walls.splice(l.walls.indexOf(i), 1); else l.stalls!.splice(l.stalls!.indexOf(i as Stall), 1); }
       else if ('kind' in i) {
         i.x1 += c.dx; i.x2 += c.dx; i.y1 += c.dy; i.y2 += c.dy;

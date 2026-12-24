@@ -1,16 +1,14 @@
 // The real testChange. It only decides what to simulate; `run` does the simulating (workers in the app, directly in tests).
 import type { Layout } from './types.ts';
-import type { Risk } from './risk.ts';
-import { applyChanges, itemsOf, judge, weatherOf, HABITS, type Change, type Desk, type Habit, type Item, type Runs, type TestResult } from './changes.ts';
+import { applyChanges, itemsOf, judge, weatherOf, HABITS, type Change, type Desk, type Item, type TestResult } from './changes.ts';
+import { Crowds, Progress, type Both, type RunJobs } from './crowds.ts';
+export type { RunJobs, SimJob } from './crowds.ts';
 import { Field } from './field.ts';
 import { inStall } from './stalls.ts';
 import { PARAMS } from './params.ts';
 
-export interface SimJob { layout: Layout; seed: number; adapt: boolean; rain: boolean }
-/** Runs every job and answers in the same order. Calls tick once per finished job. Rejects if cancelled. */
-export type RunJobs = (jobs: SimJob[], o: { tick: () => void; signal?: AbortSignal }) => Promise<Risk[]>;
-/** CROWDS decide the verdict. BLAME crowds are enough to see which items matter. TRAPPED: enough when somebody cannot get out. */
-export const CROWDS = 20, BLAME = 5, TRAPPED = 3, FIRST = 7001;
+/** CROWDS decide the verdict. QUICK crowds give a first answer. BLAME crowds are enough to see which items matter. TRAPPED: enough when somebody cannot get out. */
+export const CROWDS = 20, QUICK = 5, BLAME = 5, TRAPPED = 3, FIRST = 7001;
 
 /** True if part of a crowd area has no way to any exit. One look at the map, no simulation. */
 export function traps(l: Layout): boolean {
@@ -23,6 +21,8 @@ export function traps(l: Layout): boolean {
     return false;
   });
 }
+/** The first n crowds only. */
+const cut = (b: Both, n: number): Both => Object.fromEntries(HABITS.map(h => [h, { score: b[h].score.slice(0, n), stuck: b[h].stuck.slice(0, n) }])) as Both;
 /** Same item, same group: adding a stall and then sliding it is one thing to blame, not two. */
 function groups(plan1: Layout, changes: Change[]): { item: Item; without: Change[] }[] {
   const items = itemsOf(plan1, changes), real = changes.filter(c => c.kind !== 'rain'), out = new Map<string, Item>();
@@ -31,42 +31,23 @@ function groups(plan1: Layout, changes: Change[]): { item: Item; without: Change
 }
 
 /** first: the first crowd seed. Every call uses the same crowds, so each change is compared fairly with Plan 1. */
-export function changeTester(run: RunJobs, first = FIRST): Desk['testChange'] {
-  type Both = Record<Habit, Runs>;
-  const kept = new Map<string, Both>();
+export function changeTester(run: RunJobs | Crowds, first = FIRST): Desk['testChange'] {
+  const crowds = run instanceof Crowds ? run : new Crowds(run, first);
   return async (plan1, before, newChange, o = {}) => {
-    const all = [...before, newChange], { layout, rain } = applyChanges(plan1, all);
-    const crowds = Math.max(1, Math.round(o.crowds ?? CROWDS)), trapped = traps(layout), n = trapped ? Math.min(crowds, TRAPPED) : crowds;
-    const suspects = groups(plan1, all), few = Math.min(n, BLAME);
-    let done = 0, total = 1;
-    const score = async (sites: { layout: Layout; rain: boolean; n: number }[]): Promise<Both[]> => {
-      o.signal?.throwIfAborted();
-      const key = (s: typeof sites[number]) => JSON.stringify([s.layout, s.rain, s.n]), todo = [...new Map(sites.filter(s => !kept.has(key(s))).map(s => [key(s), s])).entries()];
-      const jobs = todo.flatMap(([, s]) => HABITS.flatMap(h => Array.from({ length: s.n }, (_, i): SimJob => ({ layout: s.layout, seed: first + i, adapt: h === 'avoidQueues', rain: s.rain }))));
-      total += jobs.length;
-      const res = jobs.length ? await run(jobs, { tick: () => o.onProgress?.(Math.min(0.99, ++done / total)), signal: o.signal }) : [];
-      let k = 0;
-      for (const [id, s] of todo) kept.set(id, Object.fromEntries(HABITS.map(h => {
-        const r = res.slice(k, k += s.n);
-        return [h, { score: r.map(q => q.exposure), stuck: r.map(q => q.requested - q.placed + q.left) }];
-      })) as Both);
-      const out = sites.map(s => kept.get(key(s))!);
-      while (kept.size > 60) kept.delete(kept.keys().next().value!);
-      return out;
-    };
-    const blame = suspects.length > 1;
-    if (blame) total += suspects.length * few * 2; // allow for the second round, so the bar does not jump back
-    const [base, now, dry] = await score([{ layout: plan1, rain, n }, { layout, rain, n }, ...(rain ? [{ layout: plan1, rain: false, n }] : [])]);
-    const weather = rain ? weatherOf(dry, base) : undefined, r = judge(base, now, suspects.map(s => s.item), weather);
-    if (blame) total -= suspects.length * few * 2;
-    if (r.verdict !== 'noProblem' && blame) {
+    const all = [...before, newChange], { layout, rain } = applyChanges(plan1, all), asked = Math.max(1, Math.round(o.crowds ?? CROWDS));
+    const n = traps(layout) ? Math.min(asked, TRAPPED) : asked, suspects = groups(plan1, all), items = suspects.map(s => s.item), few = Math.min(n, BLAME), signal = o.signal;
+    const sites = [{ layout: plan1, rain }, { layout, rain }, ...(rain ? [{ layout: plan1, rain: false }] : [])];
+    const progress = new Progress(sites.length * n * 2 + (suspects.length > 1 ? few * 2 : 0), o.onProgress);
+    const answer = ([base, now, dry]: Both[]) => judge(base, now, items, rain ? weatherOf(dry, base) : undefined);
+    if (o.onQuick && n > QUICK) o.onQuick({ ...answer(await crowds.score(sites, QUICK, { signal, progress })), quick: true });
+    const scored = await crowds.score(sites, n, { signal, progress }), [base, now] = scored, r = answer(scored);
+    if (r.verdict !== 'noProblem' && suspects.length > 1) {
       // Take each item away in turn. The ones that matter are those without which the answer gets better.
-      const cut = (b: Both): Both => Object.fromEntries(HABITS.map(h => [h, { score: b[h].score.slice(0, few), stuck: b[h].stuck.slice(0, few) }])) as Both;
-      const can = suspects.flatMap(s => { try { return [{ item: s.item, site: applyChanges(plan1, s.without).layout }]; } catch { return []; } });
-      const got = await score(can.map(c => ({ layout: c.site, rain, n: few }))), full = judge(cut(base), cut(now));
-      r.itemsInvolved = involved(full, can.map((c, i) => ({ item: c.item, result: judge(cut(base), got[i]) })), suspects.map(s => s.item));
+      const can = suspects.flatMap(s => { try { return [{ item: s.item, layout: applyChanges(plan1, s.without).layout }]; } catch { return []; } });
+      const got = await crowds.score(can.map(c => ({ layout: c.layout, rain })), few, { signal, progress }), b = cut(base, few);
+      r.itemsInvolved = involved(judge(b, cut(now, few)), can.map((c, i) => ({ item: c.item, result: judge(b, got[i]) })), items);
     }
-    o.onProgress?.(1);
+    progress.end();
     return r;
   };
 }
