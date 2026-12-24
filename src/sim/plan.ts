@@ -2,6 +2,7 @@ import type { Layout, Params } from './types.ts';
 import { Sim } from './sim.ts';
 import { DensityMap, DENSE } from './risk.ts';
 import { closestOnWall } from './field.ts';
+import { solid } from './stalls.ts';
 
 const G = 0.5, NEAR = 2, APART = 5;
 /** Where and when people are packed tight in one run. Cells are 0.5 m wide. */
@@ -33,7 +34,7 @@ export function merge(runs: PackMap[]): PackMap {
 }
 export function describe(lay: Layout, x: number, y: number): string {
   let best = '', d = 10, side = '', end = '';
-  for (const w of lay.walls) if (w.name) {
+  for (const w of solid(lay)) if (w.name) {
     const [a, b] = closestOnWall(w, x, y), q = Math.hypot(x - a, y - b);
     if (q < d) { d = q; best = w.name; side = Math.abs(x - a) > Math.abs(y - b) ? (x < a ? 'left of' : 'right of') : (y < b ? 'above' : 'below');
       const up = Math.abs(w.y2 - w.y1) > Math.abs(w.x2 - w.x1), lo = up ? Math.min(w.y1, w.y2) : Math.min(w.x1, w.x2), len = Math.max(Math.abs(w.x2 - w.x1), Math.abs(w.y2 - w.y1)), t = ((up ? b : a) - lo) / (len || 1);

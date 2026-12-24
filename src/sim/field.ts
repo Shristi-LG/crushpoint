@@ -1,4 +1,5 @@
 import type { Layout, Wall } from './types.ts';
+import { solid } from './stalls.ts';
 
 export function closestOnWall(w: Wall, x: number, y: number): [number, number] {
   const dx = w.x2 - w.x1, dy = w.y2 - w.y1, L = dx * dx + dy * dy;
@@ -21,7 +22,7 @@ export class Field {
     this.dx = new Float32Array(n); this.dy = new Float32Array(n);
     // Clearance must cover half a cell diagonal, or thin walls would leak.
     const c = Math.max(clearance, h * 0.71);
-    for (const w of lay.walls) {
+    for (const w of solid(lay)) {
       const i0 = Math.max(0, Math.floor((Math.min(w.x1, w.x2) - c) / h)), i1 = Math.min(nx - 1, Math.floor((Math.max(w.x1, w.x2) + c) / h));
       const j0 = Math.max(0, Math.floor((Math.min(w.y1, w.y2) - c) / h)), j1 = Math.min(ny - 1, Math.floor((Math.max(w.y1, w.y2) + c) / h));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {

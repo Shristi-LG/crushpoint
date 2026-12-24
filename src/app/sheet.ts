@@ -27,9 +27,12 @@ function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
   }
   const line = (w: Wall, o: Record<string, string | number>) => svg('line', { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, ...o });
   const name = (w: Wall, text: string) => { const up = w.x1 === w.x2; return svg('text', { x: Math.max(w.x1, w.x2) + (up ? 0.6 : -Math.abs(w.x1 - w.x2) / 2), y: (w.y1 + w.y2) / 2 + (up ? 0 : fs * 1.3), 'font-size': fs * 0.9, 'text-anchor': up ? 'start' : 'middle', 'dominant-baseline': 'central', 'font-weight': 600, stroke: '#fff', 'stroke-width': fs * 0.22, 'paint-order': 'stroke', fill: '#14231d' }, text); };
-  const plain = (w: Wall) => (w.name ?? '').replace(/^the /, '');
+  const plain = (w: { name?: string }) => (w.name ?? '').replace(/^the /, '');
   const has = (a: Layout, w: Wall) => a.walls.some(q => JSON.stringify(q) === JSON.stringify(w));
   if (before) for (const w of before.walls) if (w.kind && !has(l, w)) s.append(line(w, { stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }), ...(w.kind === 'gate' ? [name(w, `${plain(w)}: open`)] : []));
+  const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
+  if (before) for (const b of before.stalls ?? []) if (!l.stalls?.some(q => same(q, b))) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }));
+  for (const b of l.stalls ?? []) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: '#ffd23f', stroke: '#14231d', 'stroke-width': 0.2 }), name({ x1: b.x, y1: b.y + b.h, x2: b.x + b.w, y2: b.y + b.h, name: b.name }, plain(b)));
   for (const w of l.walls) {
     if (w.kind === 'barricade') s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.55 }), line(w, { stroke: '#ffd23f', 'stroke-width': 0.35, 'stroke-dasharray': '.6 .45' }));
     else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': 0.4 }), name(w, `${plain(w)}: shut`));
