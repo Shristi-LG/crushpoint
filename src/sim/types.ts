@@ -3,11 +3,15 @@ export interface Wall {
   /** fixed wall (default), a barricade that may be moved, or a closed gate that may be opened. */
   kind?: "fixed" | "barricade" | "gate";
   name?: string;
+  /** gates only: standing open, so people can walk through. A gate without this is shut. */
+  open?: boolean;
+  /** who is responsible: a name or role, never a phone number */
+  owner?: string;
 }
 export interface Rect { x: number; y: number; w: number; h: number }
 export interface Spawn extends Rect { count: number }
 /** A stall: a solid box with real size that may be moved or removed. */
-export interface Stall extends Rect { name?: string }
+export interface Stall extends Rect { name?: string; owner?: string }
 /** All lengths in metres. */
 export interface Layout {
   width: number; height: number;

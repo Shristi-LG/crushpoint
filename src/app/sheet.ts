@@ -35,7 +35,7 @@ function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
   for (const b of l.stalls ?? []) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: '#ffd23f', stroke: '#14231d', 'stroke-width': 0.2 }), name({ x1: b.x, y1: b.y + b.h, x2: b.x + b.w, y2: b.y + b.h, name: b.name }, plain(b)));
   for (const w of l.walls) {
     if (w.kind === 'barricade') s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.55 }), line(w, { stroke: '#ffd23f', 'stroke-width': 0.35, 'stroke-dasharray': '.6 .45' }));
-    else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': 0.4 }), name(w, `${plain(w)}: shut`));
+    else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': w.open ? 0.15 : 0.4, ...(w.open ? { 'stroke-dasharray': '.3 .4' } : {}) }), name(w, `${plain(w)}: ${w.open ? 'open' : 'shut'}`));
     else s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.25 }));
   }
   spots.forEach((p, i) => s.append(svg('circle', { cx: p.x, cy: p.y, r: fs * 0.95, fill: '#14231d', stroke: '#fff', 'stroke-width': 0.15 }), svg('text', { x: p.x, y: p.y, 'font-size': fs * 1.25, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-weight': 700 }, String(i + 1))));

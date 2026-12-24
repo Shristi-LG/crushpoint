@@ -6,7 +6,7 @@ import { inStall, solid } from './stalls.ts';
 const REROUTE = 2; // seconds between people reconsidering their route
 const CELL = 1.0; // neighbour cell size, m. Interactions reach no further than this.
 
-function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
+export function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
   const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
   const p = wx * (ay - w.y1) - wy * (ax - w.x1), q = wx * (by - w.y1) - wy * (bx - w.x1);
   if (p * q >= 0) return false;
