@@ -10,7 +10,6 @@ import { SETS, apply, venueLayout, makeStall, scaled, sets, SLIDES, EXTRA_SLIDES
 import { chooseRepair } from '../scripts/results-all-lib.ts';
 import { casesUnder } from '../scripts/results-summary.ts';
 import { cleanLayout } from '../src/sim/check.ts';
-import { sides } from '../src/sim/stalls.ts';
 import { PARAMS } from '../src/sim/params.ts';
 
 test('% worse is measured against the approved plan', () => {
@@ -68,11 +67,13 @@ test('the same seeds give the same result, run after run', () => {
     assert.ok(a.variants[0].layouts[0].habits.shortestWay.scores[0] > 0);
   } finally { rmSync(dir, { recursive: true }); }
 });
-test('a stall is made in one place with keys x, y, w, h, name; a fallen person is fixed walls, not a stall', () => {
+test('a stall is made in one place with keys x, y, w, h, name; the fallen person is a stalls entry, listed before the stall', () => {
   assert.deepEqual(Object.keys(makeStall(1, 2, 3, 4, 'n')), ['x', 'y', 'w', 'h', 'name']);
-  const f = SETS.find(s => s.id === 'temple-fallen')!, lay = apply(venueLayout('temple').layout, f.layouts.find(l => l.id === 'fallen')!.changes);
-  assert.ok(!lay.stalls);
-  assert.deepEqual(lay.walls.slice(11), sides({ x: 23.75, y: 12.65, w: 0.5, h: 0.7, name: 'a fallen person' }));
+  const f = SETS.find(s => s.id === 'temple-fallen')!, base = venueLayout('temple').layout, lay = (id: string) => apply(base, f.layouts.find(l => l.id === id)!.changes);
+  const person = { x: 23.75, y: 12.65, w: 0.5, h: 0.7, name: 'a fallen person' };
+  assert.deepEqual(lay('fallen').stalls, [person]); assert.equal(lay('fallen').walls.length, 11);
+  assert.deepEqual(lay('fallen-stall').stalls, [person, { x: 28.5, y: 12, w: 1, h: 2, name: 'the new stall' }]);
+  for (const id of ['fallen', 'fallen-barrier', 'fallen-stall']) assert.equal(JSON.stringify(cleanLayout(lay(id))), JSON.stringify(lay(id)));
 });
 test('settings test changes one setting at a time by 20%, and rain is v0 x 0.7 and l x 1.1', () => {
   const st = SETS.find(s => s.id === 'temple-settings')!;

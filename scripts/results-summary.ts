@@ -16,7 +16,9 @@ export function casesUnder(variants: any[], layoutId: string, line: number) {
 
 /** Written without spacing to keep it small. */
 export const compact = (o: unknown) => JSON.stringify(o) + '\n';
-export function summarise(files: { path: string; file: any }[], meta: { tag: string; index: string; repair: Repair; repairRule: string }) {
+/** The clash search, cut down for the page. Filled in by scripts/scout.ts results; null until it has run. */
+export function scoutSummary(_scout: { path: string; file: any }): any { return null; }
+export function summarise(files: { path: string; file: any }[], meta: { tag: string; index: string; repair: Repair; repairRule: string; scout?: { path: string; file: any } | null }) {
   return {
     what: 'Small summary of one results-all run, for the trust page. Every number here is copied from the full file named in "file".',
     tag: meta.tag, index: basename(meta.index), createdAt: new Date().toISOString(),
@@ -24,6 +26,7 @@ export function summarise(files: { path: string; file: any }[], meta: { tag: str
     score: files[0]?.file.score ?? null,
     heldOnRule: 'Crowds (out of "of") on which the layout scored more than 30% worse than the approved plan of the same case, on the same crowd and habit.',
     repair: meta.repair, repairRule: meta.repairRule,
+    scout: meta.scout ? scoutSummary(meta.scout) : null,
     sets: files.map(({ path, file }) => {
       const settings = file.set === 'temple-settings';
       return {

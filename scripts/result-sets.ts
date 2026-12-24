@@ -4,15 +4,13 @@
 // Each variant's layouts are compared with that variant's own reference layout.
 import type { Layout, Params, Stall, Wall } from '../src/sim/types.ts';
 import { VENUES } from '../src/app/venues.ts';
-import { overlaps, sides, solid } from '../src/sim/stalls.ts';
+import { overlaps, solid } from '../src/sim/stalls.ts';
 
 export type Change =
   | { kind: 'moveWall'; name: string; dx: number; dy: number }
-  /** A stall, as the engine's own solid box (Layout.stalls). */
+  /** An entry in the engine's own stalls list (Layout.stalls): a stall, or a fixed obstacle such as a fallen person.
+   *  Stalls are listed in the order the changes are applied, so the same layout is always written the same way. */
   | { kind: 'addStall'; stall: Stall }
-  /** Something that is not a stall but blocks people (a fallen person). The engine has no type for it yet,
-   *  so it is four fixed walls, drawn with the engine's own sides() so the order matches its stalls. */
-  | { kind: 'addObstacle'; box: Stall }
   | { kind: 'removeWall'; name: string };
 
 export interface LayoutSpec { id: string; label: string; changes: Change[] }
@@ -39,10 +37,7 @@ const m = (n: number) => `${n} m`;
 export function describe(c: Change): string {
   switch (c.kind) {
     case 'moveWall': return `${c.name} moved ${[c.dx && `${c.dx > 0 ? '+' : ''}${m(c.dx)} in x`, c.dy && `${c.dy > 0 ? '+' : ''}${m(c.dy)} in y`].filter(Boolean).join(' and ')}`;
-    case 'addStall': case 'addObstacle': {
-      const b = c.kind === 'addStall' ? c.stall : c.box;
-      return `${b.name} added${c.kind === 'addObstacle' ? ' (fixed obstacle, not a stall)' : ''}: x ${b.x} to ${+(b.x + b.w).toFixed(3)}, y ${b.y} to ${+(b.y + b.h).toFixed(3)} (${m(b.w)} by ${m(b.h)})`;
-    }
+    case 'addStall': { const b = c.stall; return `${b.name} added: x ${b.x} to ${+(b.x + b.w).toFixed(3)}, y ${b.y} to ${+(b.y + b.h).toFixed(3)} (${m(b.w)} by ${m(b.h)})`; }
     case 'removeWall': return `${c.name} removed or opened`;
   }
 }
@@ -67,10 +62,9 @@ export function apply(base: Layout, changes: Change[]): Layout {
     if (c.kind === 'moveWall') { const w = lay.walls[only(lay.walls, c.name)]; w.x1 += c.dx; w.x2 += c.dx; w.y1 += c.dy; w.y2 += c.dy; }
     else if (c.kind === 'removeWall') lay.walls.splice(only(lay.walls, c.name), 1);
     else if (c.kind === 'addStall') {
-      if (overlaps(c.stall, solid(lay), [])) throw new Error(`Stall "${c.stall.name}" would stand on a wall or another stall`);
+      if (overlaps(c.stall, solid(lay), lay.stalls ?? [])) throw new Error(`Stall "${c.stall.name}" would stand on a wall or another stall`);
       lay.stalls = [...(lay.stalls ?? []), c.stall];
     }
-    else lay.walls.push(...sides(c.box));
   }
   return lay;
 }
@@ -115,8 +109,9 @@ function five(r: Repair): LayoutSpec[] {
   ];
 }
 const PCT = [-20, 20], SETTINGS = ['v0', 'T', 'l', 'a', 'D', 'tau'] as const;
-/** A fallen person: 0.5 m along the lane, 0.7 m across, in the middle of the 2 m gap beside the barrier (y 12 to 14) in the approved plan. */
-const fallen: Change = { kind: 'addObstacle', box: { x: 23.75, y: 12.65, w: 0.5, h: 0.7, name: 'a fallen person' } };
+/** A fallen person, as Person A asked: an entry in stalls, 0.5 m along the lane and 0.7 m across, in the middle of the
+ *  2 m gap beside the barrier in the approved plan. 0.5 and 0.7 are typed, not calculated, so no rounding creeps in. */
+const fallen: Change = { kind: 'addStall', stall: makeStall(23.75, 12.65, 0.5, 0.7, 'a fallen person') };
 
 export function sets(r: Repair = defaultRepair()): ResultSet[] {
   return [
@@ -161,7 +156,8 @@ export function sets(r: Repair = defaultRepair()): ResultSet[] {
     },
     {
       id: 'temple-fallen', venue: 'temple', reference: 'approved', firstSeed: 3001, variants: BASE,
-      notes: [GATE, BOX, 'Layouts are temple-clash-b. The engine has no type for a fallen person yet, so it is a small fixed box of four walls (not a stall): it is 0.5 m along the lane and 0.7 m across, in the middle of the 2 m gap beside the barrier in the approved plan (x 23.75 to 24.25, y 12.65 to 13.35). It stays there when the barrier moves.',
+      notes: [GATE, BOX, 'Layouts are temple-clash-b. The fallen person is an entry in the engine\'s stalls list: x 23.75, y 12.65, w 0.5, h 0.7, in the middle of the 2 m gap beside the barrier in the approved plan. It stays there when the barrier moves. With the stall, both are in the same stalls list, fallen person first.',
+        'This is a fixed obstacle in one spot. We do not model people helping, tripping or falling, so the real danger can be higher.',
         'Everything is compared with the approved plan without the fallen person.'],
       layouts: [
         { id: 'approved', label: 'Approved plan', changes: [] },
