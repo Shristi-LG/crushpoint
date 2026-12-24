@@ -1,0 +1,116 @@
+// The change desk screen. The control room enters a change, the desk tests it against Plan 1,
+// and an accepted change makes the next plan version. Screens call `desk` only (see desk.ts).
+import { desk } from './desk.ts';
+import { ChangeError, weatherText, type Change, type RepairAnswer, type TestResult } from '../sim/changes.ts';
+import { accept, current, undoLast, version, type Approved } from './approval.ts';
+import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
+
+type Busy = { what: 'test' | 'repair'; ctrl: AbortController };
+let form: Form = blankForm(), busy: Busy | null = null, error = '', tested: { change: Change; result: TestResult } | null = null, repair: RepairAnswer | null = null;
+
+/** Call when the approval is cleared, so no old answer is left on screen. */
+export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; }
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', ...kids: Node[]): HTMLElementTagNameMap[K] {
+  const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e;
+}
+function btn(text: string, cls: string, on: () => void, id = '') { const b = el('button', cls, text); b.onclick = on; if (id) b.id = id; return b; }
+const row = (label: string, input: HTMLElement, id: string) => { input.id = id; const l = el('label', 'field', label); l.htmlFor = id; return el('div', 'field-wrap', '', l, input); };
+function num(v: number, set: (n: number) => void, step = 0.5) {
+  const i = el('input'); i.type = 'number'; i.step = String(step); i.min = '0'; if (Number.isFinite(v)) i.value = String(v);
+  i.oninput = () => set(i.valueAsNumber); return i;
+}
+function text(v: string, set: (s: string) => void, placeholder = '') { const i = el('input'); i.maxLength = 40; i.value = v; i.placeholder = placeholder; i.oninput = () => set(i.value); return i; }
+function pick<T extends string>(options: [T, string][], v: T, set: (t: T) => void) {
+  const s = el('select'); for (const [k, t] of options) s.add(new Option(t, k)); s.value = v; s.onchange = () => set(s.value as T); return s;
+}
+
+/** a: the approved plan. save: store the new approval (Plan N+1) and show it. repaint: redraw the panel. */
+export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () => void): HTMLElement {
+  const box = el('section', 'stack desk'), site = current(a);
+  box.append(el('h3', '', 'Change desk'), el('p', 'soft', `Tell the desk what changed on site. It tests the change on top of everything accepted so far, against Plan 1.`));
+
+  if (busy) {
+    const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = 0; p.setAttribute('aria-label', busy.what === 'test' ? 'Testing the change' : 'Looking for a repair');
+    box.append(el('p', '', busy.what === 'test' ? 'Testing this change with 20 crowds and both walking habits. This can take up to a minute.' : 'Trying small moves to find a repair…'), p,
+      btn('Cancel', 'quiet', () => busy?.ctrl.abort(), 'desk-cancel'));
+    return box;
+  }
+  if (error) box.append(el('p', 'warn', error));
+  if (tested) { box.append(resultView(a, tested, save, repaint)); return box; }
+
+  // The form
+  const f = form, set = (k: Partial<Form>, redraw = false) => { form = { ...form, ...k }; error = ''; if (redraw) repaint(); };
+  box.append(row('What changed?', pick(KINDS, f.kind, k => set({ kind: k as Kind, item: '' }, true)), 'desk-kind'));
+  const items = itemsFor(f.kind, site);
+  if (['move', 'remove', 'openGate', 'lockGate'].includes(f.kind)) {
+    if (!items.length) box.append(el('p', 'soft', f.kind === 'openGate' ? 'Every gate is already open.' : f.kind === 'lockGate' ? 'No gate is standing open.' : 'There are no barricades or stalls on the plan.'));
+    else box.append(row(f.kind.endsWith('Gate') ? 'Which gate?' : 'Which one?', pick([['', 'Choose…'], ...items.map((n): [string, string] => [n, n])], items.includes(f.item) ? f.item : '', v => set({ item: v })), 'desk-item'));
+  }
+  if (f.kind === 'move') box.append(el('div', 'two', '', row('How far, m', num(f.dist, n => set({ dist: n })), 'desk-dist'), row('Which way', pick(DIRS.map((d): [Dir, string] => [d, d]), f.dir, d => set({ dir: d })), 'desk-dir')));
+  if (f.kind === 'addStall') box.append(row('Stall name', text(f.name, s => set({ name: s }), 'e.g. tea stall'), 'desk-name'));
+  if (['addStall', 'fallenPerson', 'collapse'].includes(f.kind)) {
+    box.append(el('p', 'small soft', 'Where, in metres from the top-left corner of the map.'), el('div', 'two', '', row('Across, m', num(f.x, n => set({ x: n })), 'desk-x'), row('Down, m', num(f.y, n => set({ y: n })), 'desk-y')));
+    if (f.kind !== 'fallenPerson') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
+  }
+  if (!EVENTS.includes(f.kind)) box.append(row('Who did it (optional)', text(f.owner, s => set({ owner: s }), 'Name or role'), 'desk-owner'));
+  box.append(btn('Test this change', 'go', () => run(a, 'test', save, repaint), 'desk-test'));
+  if (a.changes.length) box.append(logView(a, save));
+  return box;
+}
+
+function resultView(a: Approved, t: { change: Change; result: TestResult }, save: (a: Approved) => void, repaint: () => void): HTMLElement {
+  const r = t.result, v = r.verdict, event = EVENTS.includes(t.change.kind), out = el('div', `stack result ${v}`);
+  if (r.fake) out.append(el('p', 'fake', 'Test data: made-up numbers while the real test is being built. Do not save, share or quote them.'));
+  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
+  out.append(el('details', '', '', el('summary', '', 'Both walking habits'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
+  if (r.weather) out.append(el('p', 'warn', weatherText(r.weather)));
+  const who = talkTo(r);
+  if (who.length) out.append(el('p', '', `Talk to: ${who.join(', ')}.`));
+
+  const done = (changes: Change[]) => { let next = accept(a, changes[0]); if (changes[1]) next = accept(next, changes[1], new Date(), changes[0].id); tested = null; repair = null; form = blankForm(); save(next); };
+  const back = btn(event ? 'Back' : 'Don’t make this change', 'quiet', () => { tested = null; repair = null; repaint(); }, 'desk-reject');
+  const n = version(a) + 1;
+  if (v === 'noProblem') out.append(el('div', 'row', '', btn(`Accept: this becomes Plan ${n}`, '', () => done([t.change]), 'desk-accept'), back));
+  else {
+    if (event) out.append(el('p', 'soft', 'This has happened, so record it. Then look for a repair, or follow the rules on the printed sheet.'));
+    if (repair && 'none' in repair) out.append(el('p', 'warn', 'No small repair was found. Undo the change if you can, or reduce how many people come in.'));
+    else if (repair) {
+      const fix = repair, rr = fix.result;
+      out.append(el('div', 'stack repair', '', el('h4', '', 'Smallest repair found'), el('p', 'lead', fix.repair.label),
+        el('p', '', `With it: ${VERDICT[rr.verdict].toLowerCase()}, ${headline(rr).replace(/^./, c => c.toLowerCase())}.`),
+        ...(fix.closeToLimit ? [el('p', 'warn', 'This passes, but only just (12 to 15% worse than Plan 1). Give a little more room if you can.')] : []),
+        ...(rr.fake ? [el('p', 'fake', 'Test data: made-up repair.')] : [])));
+      out.append(btn(`Accept the change and the repair: Plan ${n + 1}`, '', () => done([t.change, fix.repair]), 'desk-accept-repair'));
+    } else out.append(btn('Find a repair', 'go', () => run(a, 'repair', save, repaint), 'desk-repair'));
+    const rows = [back];
+    if (event) rows.unshift(btn(`Record it: Plan ${n}`, '', () => done([t.change]), 'desk-record'));
+    else if (v === 'borderline') rows.unshift(btn(`Accept anyway: Plan ${n}`, 'quiet', () => done([t.change]), 'desk-accept'));
+    out.append(el('div', 'row', '', ...rows));
+  }
+  return out;
+}
+
+function logView(a: Approved, save: (a: Approved) => void): HTMLElement {
+  const ol = el('ol', 'log');
+  a.changes.forEach((c, i) => ol.append(el('li', '', '', el('span', '', c.change.label + (c.repairs ? ' (repair)' : '')), el('small', 'soft', ` Plan ${i + 2}, ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`))));
+  return el('details', '', '', el('summary', '', `Changes today (${a.changes.length})`), ol,
+    btn(a.changes[a.changes.length - 1]?.repairs ? 'Undo the last change and its repair' : 'Undo the last change', 'quiet', () => save(undoLast(a)), 'desk-undo'));
+}
+
+async function run(a: Approved, what: Busy['what'], save: (a: Approved) => void, repaint: () => void) {
+  let change: Change | undefined;
+  try { change = what === 'test' ? toChange(form, current(a)) : tested!.change; }
+  catch (e) { error = e instanceof ChangeError ? e.message : 'Something went wrong with that change.'; repaint(); return; }
+  const ctrl = new AbortController(), soFar = a.changes.map(c => c.change);
+  busy = { what, ctrl }; error = ''; repaint();
+  const o = { signal: ctrl.signal, onProgress: (p: number) => { const b = document.getElementById('desk-prog') as HTMLProgressElement | null; if (b) b.value = p; } };
+  try {
+    if (what === 'test') { tested = { change, result: await desk.testChange(a.plan1, soFar, change, o) }; repair = null; }
+    else repair = await desk.findRepair(a.plan1, [...soFar, change], o);
+  } catch (e) {
+    if (e instanceof ChangeError) error = e.message; // shown exactly as the desk words it
+    else if ((e as Error)?.name === 'AbortError' || ctrl.signal.aborted) error = what === 'test' ? 'Cancelled. Nothing was changed.' : 'Repair search cancelled.';
+    else { error = 'The test stopped with an error. Try again.'; console.error(e); }
+  } finally { if (busy?.ctrl === ctrl) busy = null; repaint(); }
+}

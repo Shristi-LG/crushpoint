@@ -1,0 +1,80 @@
+// Change desk: turning the form into a Change, and a TestResult into plain words. No DOM here, so it can be tested.
+import { ChangeError, TINY, type Change, type Habit, type HabitResult, type TestResult, type Verdict } from '../sim/changes.ts';
+import type { Layout } from '../sim/types.ts';
+
+export type Kind = Change['kind'];
+/** In the order the control room is most likely to need them. */
+export const KINDS: [Kind, string][] = [
+  ['move', 'Something was moved'], ['addStall', 'A stall was added'], ['remove', 'Something was removed'],
+  ['lockGate', 'A gate was locked shut'], ['openGate', 'A gate was opened'],
+  ['fallenPerson', 'Someone has fallen'], ['collapse', 'Something collapsed'], ['rain', 'It is raining'],
+];
+/** Things that happen, not choices: the control room records them rather than approving them. */
+export const EVENTS: Kind[] = ['fallenPerson', 'collapse', 'rain'];
+export const DIRS = ['left', 'right', 'up', 'down'] as const;
+export type Dir = typeof DIRS[number];
+
+export interface Form {
+  kind: Kind; item: string; dist: number; dir: Dir;
+  name: string; x: number; y: number; w: number; h: number; owner: string;
+}
+export const blankForm = (): Form => ({ kind: 'move', item: '', dist: 2, dir: 'right', name: '', x: NaN, y: NaN, w: 2, h: 1, owner: '' });
+
+/** The items a change of this kind can be made to, by name. */
+export function itemsFor(kind: Kind, l: Layout): string[] {
+  const gates = l.walls.filter(w => w.kind === 'gate'), names = (a: { name?: string }[]) => a.map(i => i.name).filter((n): n is string => !!n);
+  if (kind === 'openGate') return names(gates.filter(g => !g.open));
+  if (kind === 'lockGate') return names(gates.filter(g => g.open));
+  if (kind === 'move' || kind === 'remove') return names([...l.walls.filter(w => w.kind === 'barricade'), ...(l.stalls ?? [])]);
+  return [];
+}
+const ok = (v: number) => Number.isFinite(v);
+const m = (v: number) => `${+v.toFixed(1)} m`;
+
+/** The form as a Change for the desk. Throws ChangeError with words for the screen when something is missing. */
+export function toChange(f: Form, l: Layout, id = `c${Date.now()}`): Change {
+  const owner = f.owner.trim() ? { owner: f.owner.trim().slice(0, 40) } : {};
+  const need = (cond: boolean, msg: string) => { if (!cond) throw new ChangeError(msg); };
+  switch (f.kind) {
+    case 'move': {
+      need(!!f.item, 'Choose what was moved.'); need(ok(f.dist) && f.dist > 0, 'Say how far it was moved, in metres.');
+      const s = f.dir === 'left' || f.dir === 'up' ? -f.dist : f.dist, side = f.dir === 'left' || f.dir === 'right';
+      return { id, kind: 'move', itemId: f.item, dx: side ? s : 0, dy: side ? 0 : s, label: `${f.item} moved ${m(f.dist)} ${f.dir}`, ...owner };
+    }
+    case 'remove': need(!!f.item, 'Choose what was removed.'); return { id, kind: 'remove', itemId: f.item, label: `${f.item} removed`, ...owner };
+    case 'openGate': need(!!f.item, 'Choose the gate.'); return { id, kind: 'openGate', itemId: f.item, label: `${f.item} opened`, ...owner };
+    case 'lockGate': need(!!f.item, 'Choose the gate.'); return { id, kind: 'lockGate', itemId: f.item, label: `${f.item} locked shut`, ...owner };
+    case 'addStall': {
+      const name = f.name.trim().slice(0, 40);
+      need(!!name, 'Give the stall a name, so people can find it.');
+      need([f.x, f.y, f.w, f.h].every(ok), 'Give where the stall is and its size, in metres.');
+      return { id, kind: 'addStall', stall: { x: f.x, y: f.y, w: f.w, h: f.h, name, ...owner }, label: `${name} added (${m(f.w)} by ${m(f.h)})`, ...owner };
+    }
+    case 'fallenPerson': need(ok(f.x) && ok(f.y), 'Say where, in metres from the top-left corner.');
+      return { id, kind: 'fallenPerson', at: { x: f.x, y: f.y, w: 1, h: 1 }, label: `Someone fallen ${m(f.x)} across, ${m(f.y)} down` };
+    case 'collapse': need([f.x, f.y, f.w, f.h].every(ok), 'Say where it is and how big, in metres.');
+      return { id, kind: 'collapse', at: { x: f.x, y: f.y, w: f.w, h: f.h }, label: `Collapse ${m(f.w)} by ${m(f.h)}, ${m(f.x)} across, ${m(f.y)} down` };
+    case 'rain': return { id, kind: 'rain', label: 'Rain' };
+  }
+}
+
+export const VERDICT: Record<Verdict, string> = { noProblem: 'No problem found', borderline: 'Borderline', clash: 'Clash' };
+export const HABIT: Record<Habit, string> = { avoidQueues: 'people avoid queues', shortestWay: 'everyone takes the shortest way' };
+
+/** One line comparing this habit with Plan 1. Never says "safe". */
+export function habitLine(h: HabitResult): string {
+  const s = Math.round(h.score), p = Math.round(h.plan1Score), stuck = h.stuck > h.plan1Stuck ? ' Some people do not get out.' : '';
+  if (h.worsePct === null) return `When ${HABIT[h.habit]}: ${s} person-minutes packed tight. Plan 1 had none, so there is no percentage.${stuck}`;
+  const d = h.score - h.plan1Score < TINY ? 'little change from Plan 1' : `${Math.round(h.worsePct)}% worse than Plan 1`;
+  return `When ${HABIT[h.habit]}: ${d} (${s} person-minutes packed tight, Plan 1 ${p}).${stuck}`;
+}
+/** The headline number: the worse habit decides. */
+export function headline(r: TestResult): string {
+  const w = r.worst;
+  if (w.stuck > w.plan1Stuck) return 'Some people do not get out';
+  if (w.worsePct === null) return `${Math.round(w.score)} person-minutes packed tight, where Plan 1 had none`;
+  return w.score - w.plan1Score < TINY ? 'Little change from Plan 1' : `${Math.round(w.worsePct)}% worse than Plan 1`;
+}
+export const heldLine = (r: TestResult) => `${r.heldOn.crowds} of ${r.heldOn.of} crowds on their own give the same answer.`;
+/** Who to talk to: "Meena (front barricade)". Items with no owner are still listed. */
+export const talkTo = (r: TestResult) => r.itemsInvolved.map(i => i.owner ? `${i.owner} (${i.itemId.replace(/^the /, '')})` : i.itemId.replace(/^the /, ''));

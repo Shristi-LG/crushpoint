@@ -115,3 +115,17 @@ td.bad{color:var(--hot);font-weight:600}
 .gate-switch button+button{border-radius:0 6px 6px 0;border-left:0}
 .gate-switch button[aria-pressed=true]{background:var(--ink);color:#fff}
 .problems{margin:6px 0 0;padding-left:18px}
+
+/* change desk */
+.desk{border-top:1px solid var(--rule);padding-top:16px}
+.field-wrap{display:grid;grid-template-columns:minmax(0,1fr) 170px;align-items:center;gap:8px}
+.field-wrap label{font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.two .field-wrap{grid-template-columns:1fr;gap:4px}
+.verdict{font:700 34px/1 "Barlow Condensed",sans-serif}
+.result.clash .verdict{color:var(--hot)}
+.result.borderline .verdict{color:#b36b00}
+.fake{background:#fff3c4;border:1.5px dashed #b38600;border-radius:6px;padding:8px 10px;font-weight:600;font-size:14px}
+.repair{background:#f2f6f0;border-radius:6px;padding:10px 12px}
+.log{padding-left:20px;margin:8px 0}
+.log li{padding:4px 0}

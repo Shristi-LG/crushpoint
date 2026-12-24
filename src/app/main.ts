@@ -11,6 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
+import { deskBox, resetDesk } from './desk-panel.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -76,7 +77,7 @@ const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
 venue.onchange = () => {
   undo = []; image = null; sel = null;
-  if (approved) { approved = null; store(null); approving = false; note = 'The approval was cleared because you opened another venue.'; }
+  if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was cleared because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
 };
@@ -222,7 +223,7 @@ function okToShare(what: string): boolean {
   const who = ownersIn(layout);
   return !who.length || confirm(`This ${what} includes owner names (${who.slice(0, 3).join(', ')}${who.length > 3 ? ', …' : ''}). Share it only with your team. Continue?`);
 }
-function unlock() { approved = null; store(null); unlockAsk = false; approving = false; paint(); }
+function unlock() { resetDesk(); approved = null; store(null); unlockAsk = false; approving = false; paint(); }
 /** Approve the layout as Plan 1: every barricade and gate needs an owner, and two real measurements must match the map. */
 function approvalBox(): HTMLElement {
   const box = el('section', 'stack approval');
@@ -231,6 +232,7 @@ function approvalBox(): HTMLElement {
     box.append(el('h3', '', `Plan ${n} approved`), el('p', 'soft', `Plan 1 approved ${when(approved.at)}. ${n > 1 ? `${n - 1} change${n > 2 ? 's' : ''} accepted since.` : 'No changes since.'} Every change is compared with Plan 1.`));
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
+    box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a))); }, paint));
     return box;
   }
   if (!approving) {

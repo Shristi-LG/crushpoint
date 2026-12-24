@@ -6,7 +6,9 @@ import { applyChanges, planProblems, type Change } from '../sim/changes.ts';
 export interface Measure { item: string; drawn: number; real: number }
 /** Plan 1 is frozen when approved. Every change accepted at the change desk is added to `changes`,
  *  so the plan in use is Plan 1 + changes (the same shape the desk functions take). */
-export interface Approved { at: string; measures: Measure[]; plan1: Layout; changes: { change: Change; at: string }[] }
+export interface Approved { at: string; measures: Measure[]; plan1: Layout; changes: Accepted[] }
+/** repairs: the id of the change this one repairs. A change and its repair are undone together. */
+export interface Accepted { change: Change; at: string; repairs?: string }
 
 export const KEY = 'crushpoint-approved';
 /** How far a measurement may differ from the drawing before we say the map is the wrong size. Our own cut-off. */
@@ -46,7 +48,13 @@ export const version = (a: Approved) => a.changes.length + 1;
 /** The site as it stands now: Plan 1 with every accepted change. */
 export const current = (a: Approved): Layout => applyChanges(a.plan1, a.changes.map(c => c.change)).layout;
 /** Called by the change desk when a change is accepted. */
-export const accept = (a: Approved, change: Change, now = new Date()): Approved => ({ ...a, changes: [...a.changes, { change, at: now.toISOString() }] });
+export const accept = (a: Approved, change: Change, now = new Date(), repairs?: string): Approved => ({ ...a, changes: [...a.changes, { change, at: now.toISOString(), ...(repairs ? { repairs } : {}) }] });
+/** Takes back the last accepted change, and the change it repaired if it was a repair. */
+export function undoLast(a: Approved): Approved {
+  const last = a.changes[a.changes.length - 1];
+  if (!last) return a;
+  return { ...a, changes: a.changes.slice(0, -1).filter(c => !last.repairs || c.change.id !== last.repairs) };
+}
 
 /** Reads a saved approval, rejecting anything damaged or that no longer applies. */
 export function parse(raw: unknown): Approved | null {
@@ -54,7 +62,7 @@ export function parse(raw: unknown): Approved | null {
   if (!a || typeof a !== 'object' || typeof a.at !== 'string' || !Array.isArray(a.measures) || !Array.isArray(a.changes)) return null;
   const plan1 = cleanLayout(a.plan1);
   if (!plan1) return null;
-  const out: Approved = { at: a.at, plan1, measures: a.measures.filter(m => m && typeof m.item === 'string').map(m => ({ item: m.item, drawn: Number(m.drawn), real: Number(m.real) })), changes: a.changes.filter(c => c && c.change && typeof c.change.kind === 'string').map(c => ({ change: c.change, at: String(c.at) })) };
+  const out: Approved = { at: a.at, plan1, measures: a.measures.filter(m => m && typeof m.item === 'string').map(m => ({ item: m.item, drawn: Number(m.drawn), real: Number(m.real) })), changes: a.changes.filter(c => c && c.change && typeof c.change.kind === 'string').map(c => ({ change: c.change, at: String(c.at), ...(typeof c.repairs === 'string' ? { repairs: c.repairs } : {}) })) };
   try { current(out); } catch { return null; }
   return out;
 }

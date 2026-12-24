@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, version, current, parse } from '../src/app/approval.ts';
+import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse } from '../src/app/approval.ts';
 import { VENUES } from '../src/app/venues.ts';
 const fest = structuredClone(VENUES[0].layout);
 const owned = () => { const l = structuredClone(fest); for (const w of l.walls) if (w.kind) w.owner = 'Ravi'; return l; };
@@ -34,4 +34,15 @@ test('saved approvals are checked when read back', () => {
   assert.deepEqual(parse(JSON.parse(JSON.stringify(a))), a);
   for (const j of [null, {}, { at: 'x', plan1: 5, changes: [], measures: [] }]) assert.equal(parse(j), null);
   assert.equal(parse({ ...a, changes: [{ change: { id: 'z', kind: 'remove', itemId: 'nothing here', label: '' }, at: '' }] }), null, 'a change that no longer applies');
+});
+test('undo takes back a repair together with the change it repaired', () => {
+  const l = owned(), bar = l.walls.find(w => w.kind === 'barricade')!.name!;
+  let a = accept(approve(l, []), { id: 'm', kind: 'move', itemId: bar, dx: -1, dy: 0, label: 'moved' });
+  a = accept(a, { id: 's', kind: 'addStall', stall: { x: 5, y: 5, w: 2, h: 1, name: 'tea' }, label: 'tea added' });
+  a = accept(a, { id: 'r', kind: 'move', itemId: 'tea', dx: 2, dy: 0, label: 'slide tea' }, new Date(), 's');
+  assert.equal(version(a), 4);
+  const b = undoLast(a);
+  assert.deepEqual(b.changes.map(c => c.change.id), ['m']);
+  assert.equal(version(undoLast(b)), 1);
+  assert.deepEqual(parse(JSON.parse(JSON.stringify(a)))!.changes[2].repairs, 's');
 });
