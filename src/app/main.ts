@@ -10,6 +10,7 @@ import { density, draw, fit, type Sel, type View } from './render.ts';
 import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finder.ts';
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
+import { nextName } from './verdict.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
@@ -155,7 +156,7 @@ function editPanel(p: DocumentFragment) {
     if (s.kind === 'wall') {
       const w = layout.walls[s.i];
       box.append(el('h3', '', w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? 'Closed gate' : 'Wall'), el('p', 'soft', `${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(1)} m long`));
-      if (w.kind) { const i = el('input'); i.maxLength = 40; i.value = w.name ?? ''; i.onchange = () => change(l => { l.walls[s.i].name = i.value.trim() || undefined; }); box.append(field('Name', i, 'name')); }
+      if (w.kind) { const i = el('input'); i.maxLength = 40; i.value = w.name ?? ''; i.onchange = () => change(l => { const k = l.walls[s.i].kind === 'gate' ? 'gate' : 'barricade'; l.walls[s.i].name = undefined; l.walls[s.i].name = i.value.trim() || nextName(l.walls, k); }); box.append(field('Name', i, 'name')); }
     }
     if (s.kind === 'exit') box.append(el('h3', '', 'Exit'));
     if (s.kind === 'spawn') box.append(el('h3', '', 'Crowd'), field('People', number(layout.spawns[s.i].count, 1, MAX_PEOPLE, n => change(l => { l.spawns[s.i].count = Math.round(n); })), 'count'));
@@ -272,8 +273,8 @@ canvas.onpointermove = e => {
       if (tool === 'exit') { l.exits.push(r); sel = { kind: 'exit', i: l.exits.length - 1 }; }
       else { l.spawns.push({ ...r, count: Math.max(1, Math.round(r.w * r.h * 1.5)) }); sel = { kind: 'spawn', i: l.spawns.length - 1 }; }
     } else {
-      const n = l.walls.filter(w => w.kind === tool).length + 1, ends = { x1: drag.x, y1: drag.y, x2: x, y2: y };
-      l.walls.push(tool === 'barricade' || tool === 'gate' ? { ...ends, kind: tool, name: `${tool} ${n}` } : ends);
+      const ends = { x1: drag.x, y1: drag.y, x2: x, y2: y };
+      l.walls.push(tool === 'barricade' || tool === 'gate' ? { ...ends, kind: tool, name: nextName(l.walls, tool) } : ends);
       sel = { kind: 'wall', i: l.walls.length - 1 };
     }
   } else if (sel?.kind === 'wall') {
