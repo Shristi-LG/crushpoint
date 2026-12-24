@@ -1,5 +1,4 @@
 import type { Found, Result } from '../sim/search.ts';
-import type { Wall } from '../sim/types.ts';
 /** Below this many person-minutes there is too little crowding for a percentage to mean anything. Our own cut-off, not a safety limit. */
 export const CALM = 5;
 /** In our ten-layout test, the only fixes that failed to hold up were gains under 10%. */
@@ -12,7 +11,7 @@ export function verdict(f: Found): 'calm' | 'spread' | 'none' | 'weak' | 'good' 
   return small(f.best[0]) && f.best[0].left >= f.base.left ? 'weak' : 'good';
 }
 /** Letters, because "Move barricade 1 1 m down" is hard to read. */
-export function nextName(walls: Wall[], kind: 'barricade' | 'gate'): string {
-  const used = new Set(walls.map(w => w.name?.toLowerCase()));
+export function nextName(named: { name?: string }[], kind: 'barricade' | 'gate' | 'stall'): string {
+  const used = new Set(named.map(w => w.name?.toLowerCase()));
   for (let i = 0; ; i++) { const n = `${kind} ${String.fromCharCode(65 + i % 26)}${i < 26 ? '' : Math.floor(i / 26) + 1}`; if (!used.has(n.toLowerCase())) return n; }
 }
