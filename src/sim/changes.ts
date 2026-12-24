@@ -85,6 +85,18 @@ export interface Clash { pair: [Change, Change]; alone: [TestResult, TestResult]
 /** closeToLimit: it passes, but only between 12% and 15% worse. Say so on screen.
  *  roomier: the same move half a metre further, tested too, and only given when it fits and scores better: "3 m if you have space". */
 export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean; roomier?: { repair: Change; result: TestResult } } | { none: true };
+export interface CrowdNumber {
+  /** the largest crowd with no problem found, or null if people are stuck even with the planned crowd. Never call it "safe". */
+  count: number | null;
+  planned: number;
+  /** true: even the largest crowd we tried was fine, so say "at least" */
+  atLeast: boolean;
+  /** crowd sizes tested in full, smallest first */
+  tested: number[];
+  /** the next size up, which was not fine, and how much worse it is */
+  next?: { count: number; result: TestResult };
+  fake?: true;
+}
 /** Every call rejects with ChangeError if a change cannot be made, and with an AbortError if cancelled. */
 export interface Desk {
   /** Call when a plan is approved, without waiting for it. Tests Plan 1 in the background, so the first change is quicker. */
@@ -97,8 +109,8 @@ export interface Desk {
   findClashes(plan1: Layout, changeList: Change[], o?: Options & { rain?: boolean }): Promise<Clash[]>;
   /** changesSoFar includes the change that clashed. Add the returned repair to the end of the list. */
   findRepair(plan1: Layout, changesSoFar: Change[], o?: Options): Promise<RepairAnswer>;
-  /** count: the largest crowd with no problem found, or null if there was none. */
-  safeNumber(plan: Layout, o?: Options): Promise<{ count: number | null; tested: number[]; fake?: true }>;
+  /** How many people this plan takes before it is clearly worse than planned. For words on screen, use crowdText from src/sim/crowd-number.ts. */
+  safeNumber(plan: Layout, o?: Options): Promise<CrowdNumber>;
 }
 
 /** Why a change cannot be made, in words that can go straight on screen. */
