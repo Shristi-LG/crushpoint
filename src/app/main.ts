@@ -2,7 +2,7 @@ import '@fontsource/barlow/latin-400.css'; import '@fontsource/barlow/latin-600.
 import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css';
 import './style.css';
 import type { Layout, Rect } from '../sim/types.ts';
-import { cleanLayout, problems, MAX_PEOPLE } from '../sim/check.ts';
+import { cleanLayout, problems, resize, MAX_PEOPLE } from '../sim/check.ts';
 import { closestOnWall } from '../sim/field.ts';
 import { VENUES } from './venues.ts';
 import { World } from './world.ts';
@@ -52,6 +52,11 @@ function headStart() {
 }
 function remember(s: string) { undo.push(s); if (undo.length > 60) undo.shift(); }
 function change(fn: (l: Layout) => void) { remember(JSON.stringify(layout)); const l = clone(layout); fn(l); setLayout(cleanLayout(l)!); }
+function size(w: number, h: number) {
+  const r = resize(layout, w, h);
+  if (r.width > w || r.height > h) note = `Things are drawn out to ${r.width > w ? `${r.width} m across` : `${r.height} m deep`}, so the venue cannot be smaller than that. Move or delete them first.`;
+  if (r.width === layout.width && r.height === layout.height) paint(); else change(l => { l.width = r.width; l.height = r.height; });
+}
 function setMode(m: typeof mode) {
   mode = m; picked = null; sel = null; intro = false;
   if (m === 'edit') { finder?.cancel(); finder = null; stopAhead(); }
@@ -169,7 +174,7 @@ function editPanel(p: DocumentFragment) {
   }
   const u = btn('Undo', 'quiet', goBack, 'undo'); u.disabled = !undo.length;
   p.append(el('div', 'row', '', u, btn('Clear all', 'quiet', () => { sel = null; change(l => { l.walls = []; l.exits = []; l.spawns = []; }); }, 'clear')),
-    el('div', 'stack', '', field('Width, m', number(layout.width, 10, 120, n => change(l => { l.width = n; })), 'vw'), field('Depth, m', number(layout.height, 10, 120, n => change(l => { l.height = n; })), 'vh')),
+    el('div', 'stack', '', field('Width, m', number(layout.width, 10, 120, n => size(n, layout.height)), 'vw'), field('Depth, m', number(layout.height, 10, 120, n => size(layout.width, n)), 'vh')),
     btn(image ? 'Remove floor plan' : 'Trace over a floor plan', 'quiet', () => { if (image) { image = null; paint(); } else pick('image/*', loadImage); }),
     el('p', 'small soft', 'The picture is stretched to the width and depth above, and stays on your device.'),
     el('div', 'row', '', btn('Save file', 'quiet', saveFile), btn('Open file', 'quiet', () => pick('.json', openFile))));

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanLayout, problems, MAX_PEOPLE } from '../src/sim/check.ts';
+import { cleanLayout, problems, resize, MAX_PEOPLE } from '../src/sim/check.ts';
 import { VENUES } from '../src/app/venues.ts';
 test('example venues survive cleaning unchanged', () => { for (const v of VENUES) assert.deepEqual(cleanLayout(JSON.parse(JSON.stringify(v.layout))), v.layout); });
 test('junk is rejected', () => { for (const j of [null, 5, 'x', {}, { walls: [] }]) assert.equal(cleanLayout(j), null); });
@@ -12,4 +12,15 @@ test('hostile values are clamped', () => {
 });
 test('problems are explained', () => {
   assert.equal(problems(100, 100, 0, 1).length, 0); assert.equal(problems(100, 80, 80, 1).length, 2); assert.match(problems(10, 10, 10, 0)[0], /exit/);
+});
+test('resizing never moves or squashes anything drawn', () => {
+  for (const { layout: l } of VENUES) for (const [w, h] of [[10, 10], [l.width - 5, l.height], [l.width, l.height - 5], [120, 120]]) {
+    const r = resize(l, w, h);
+    assert.deepEqual([r.walls, r.exits, r.spawns], [l.walls, l.exits, l.spawns]); assert.deepEqual(cleanLayout(r), r);
+  }
+});
+test('resizing shrinks to what is drawn, grows freely and keeps the size limits', () => {
+  const l = { width: 40, height: 30, walls: [{ x1: 2, y1: 2, x2: 20.5, y2: 12 }], exits: [], spawns: [] };
+  assert.equal(resize(l, 25, 30).width, 25); assert.equal(resize(l, 15, 30).width, 21); assert.equal(resize(l, 40, 5).height, 12);
+  assert.equal(resize(l, 60, 30).width, 60); assert.equal(resize(l, 999, 30).width, 120); assert.equal(resize({ ...l, walls: [] }, 1, 1).height, 10);
 });
