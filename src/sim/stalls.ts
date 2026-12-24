@@ -5,8 +5,11 @@ export function sides(s: Stall): Wall[] {
   const x2 = s.x + s.w, y2 = s.y + s.h, name = s.name ? { name: s.name } : {};
   return [{ x1: s.x, y1: y2, x2, y2, ...name }, { x1: s.x, y1: s.y, x2, y2: s.y, ...name }, { x1: s.x, y1: s.y, x2: s.x, y2, ...name }, { x1: x2, y1: s.y, x2, y2, ...name }];
 }
-/** Everything people cannot walk through: the walls, then the sides of every stall. */
-export const solid = (l: Layout): Wall[] => l.stalls?.length ? [...l.walls, ...l.stalls.flatMap(sides)] : l.walls;
+/** Everything people cannot walk through: the walls and shut gates, then the sides of every stall. */
+export function solid(l: Layout): Wall[] {
+  const walls = l.walls.some(w => w.open) ? l.walls.filter(w => !w.open) : l.walls;
+  return l.stalls?.length ? [...walls, ...l.stalls.flatMap(sides)] : walls;
+}
 export const inStall = (l: Layout, x: number, y: number) => !!l.stalls?.some(s => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
 
 /** Whether a stall would stand on a wall, barricade, gate or other stall. Touching is fine. */

@@ -66,10 +66,11 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
   for (const [i, b] of l.walls.entries()) {
     if (o.image) line(g, b, X, Y, '#0b1f17', (b.kind ? 6 : 3) * u + 4); // floor plans are often pale, so give every wall a dark edge
     if (b.kind === 'barricade') { line(g, b, X, Y, '#1c1c1c', 6 * u); line(g, b, X, Y, C.bar, 6 * u, [8 * u, 6 * u]); }
+    else if (b.open) line(g, b, X, Y, C.exit, 2 * u, [3 * u, 5 * u]);
     else if (b.kind === 'gate') { line(g, b, X, Y, C.exit, 5 * u); line(g, b, X, Y, C.ground, 1.6 * u, [4 * u, 4 * u]); }
     else line(g, b, X, Y, C.chalk, 3 * u);
     if (o.edit && o.sel?.kind === 'wall' && o.sel.i === i) { line(g, b, X, Y, '#fff', 2); for (const [x, y] of [[b.x1, b.y1], [b.x2, b.y2]]) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), 7, 0, 7); g.fill(); g.stroke(); } }
-    if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, ''), X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
+    if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, '') + (b.open ? ' open' : ''), X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
   }
   if (!o.edit && bd >= DENSE) tag(g, `${density(bd)} people per m²`, X(bx), Y(by) - 30, font(17, 700), C.hot, 'center', w);
   if (world.label) tag(g, world.label, 14, 22, font(18, 700), C.chalk, 'left', w);

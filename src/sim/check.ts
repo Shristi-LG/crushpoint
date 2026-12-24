@@ -2,6 +2,7 @@ import type { Layout, Rect, Stall, Wall } from './types.ts';
 export const MAX_PEOPLE = 2000, MAX_SIZE = 120;
 const num = (v: unknown, lo: number, hi: number, d: number) => typeof v === 'number' && Number.isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d;
 const list = (v: unknown, n: number): any[] => Array.isArray(v) ? v.slice(0, n).filter(q => q && typeof q === 'object') : [];
+const text = <K extends string>(o: any, k: K): { [P in K]?: string } => (typeof o[k] === 'string' ? { [k]: o[k].slice(0, 40) } : {}) as { [P in K]?: string };
 
 /** Turns untrusted data (shared link, imported file) into a layout that is safe to simulate, or null. */
 export function cleanLayout(raw: any): Layout | null {
@@ -10,9 +11,9 @@ export function cleanLayout(raw: any): Layout | null {
   const rect = (r: any, least = 1): Rect => { const x = num(r.x, 0, width - least, 0), y = num(r.y, 0, height - least, 0); return { x, y, w: num(r.w, least, width - x, least), h: num(r.h, least, height - y, least) }; };
   const walls = list(raw.walls, 300).map((w): Wall => ({
     x1: num(w.x1, 0, width, 0), y1: num(w.y1, 0, height, 0), x2: num(w.x2, 0, width, 0), y2: num(w.y2, 0, height, 0),
-    ...(w.kind === 'barricade' || w.kind === 'gate' ? { kind: w.kind as 'barricade' | 'gate' } : {}), ...(typeof w.name === 'string' ? { name: w.name.slice(0, 40) } : {}),
+    ...(w.kind === 'barricade' || w.kind === 'gate' ? { kind: w.kind as 'barricade' | 'gate' } : {}), ...text(w, 'name'), ...(w.kind === 'gate' && w.open === true ? { open: true } : {}), ...text(w, 'owner'),
   }));
-  const stalls = list(raw.stalls, 100).map((s): Stall => ({ ...rect(s, 0.5), ...(typeof s.name === 'string' ? { name: s.name.slice(0, 40) } : {}) }));
+  const stalls = list(raw.stalls, 100).map((s): Stall => ({ ...rect(s, 0.5), ...text(s, 'name'), ...text(s, 'owner') }));
   let room = MAX_PEOPLE;
   const spawns = list(raw.spawns, 30).map(s => { const count = Math.min(room, Math.round(num(s.count, 0, MAX_PEOPLE, 0))); room -= count; return { ...rect(s), count }; });
   return { width, height, walls, exits: list(raw.exits, 30).map(r => rect(r)), spawns, ...(stalls.length ? { stalls } : {}) };
