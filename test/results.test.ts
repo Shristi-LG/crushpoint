@@ -6,8 +6,11 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { worsePct, heldOn, summary, parseSeeds, saveNew, smallestUnder, gitState } from '../scripts/results-lib.ts';
-import { SETS, apply, venueLayout, boxWalls, scaled, sets, SLIDES } from '../scripts/result-sets.ts';
+import { SETS, apply, venueLayout, makeStall, scaled, sets, SLIDES, EXTRA_SLIDES } from '../scripts/result-sets.ts';
 import { chooseRepair } from '../scripts/results-all-lib.ts';
+import { casesUnder } from '../scripts/results-summary.ts';
+import { cleanLayout } from '../src/sim/check.ts';
+import { sides } from '../src/sim/stalls.ts';
 import { PARAMS } from '../src/sim/params.ts';
 
 test('% worse is measured against the approved plan', () => {
@@ -39,16 +42,18 @@ test('an old results file is never overwritten', () => {
     assert.equal(readFileSync(a, 'utf8'), 'new 1'); assert.equal(readFileSync(b, 'utf8'), 'new 2');
   } finally { rmSync(dir, { recursive: true }); }
 });
-test('temple layouts: the stall is a closed 1 x 2 m box and the gate stays closed', () => {
+test('temple layouts: the stall is the engine\'s own stall, and the gate stays closed', () => {
   const set = SETS.find(s => s.id === 'temple-clash')!, base = venueLayout('temple').layout;
-  const both = apply(base, set.layouts.find(l => l.id === 'both')!.changes), box = both.walls.filter(w => w.name === 'the new stall');
-  assert.equal(box.length, 4);
-  for (const [x, y] of [[27.5, 12], [28.5, 12], [28.5, 14], [27.5, 14]]) assert.equal(box.filter(w => (w.x1 === x && w.y1 === y) || (w.x2 === x && w.y2 === y)).length, 2);
+  const both = apply(base, set.layouts.find(l => l.id === 'both')!.changes);
+  assert.deepEqual(both.stalls, [{ x: 27.5, y: 12, w: 1, h: 2, name: 'the new stall' }]);
+  assert.equal(JSON.stringify(cleanLayout(both)), JSON.stringify(both)); // cleanLayout keeps it exactly as written
+  assert.equal(both.walls.length, 11); // no walls added for the stall
   const bar = both.walls.find(w => w.name === 'the shoe-stall barrier')!;
   assert.deepEqual([bar.x1, bar.x2], [26, 26]);
   for (const l of set.layouts) assert.equal(apply(base, l.changes).walls.filter(w => w.kind === 'gate' && w.name === 'the side lane gate').length, 1);
-  assert.equal(base.walls.length, 11); // the venue itself was not changed
+  assert.ok(!('stalls' in base) && base.walls.length === 11); // the venue itself was not changed
   assert.throws(() => apply(base, [{ kind: 'moveWall', name: 'no such wall', dx: 1, dy: 0 }]));
+  assert.throws(() => apply(base, [{ kind: 'addStall', stall: makeStall(23.5, 15, 1, 2, 'on the barrier') }]), /would stand on a wall/);
 });
 test('the same seeds give the same result, run after run', () => {
   const dir = mkdtempSync(join(tmpdir(), 'cp-'));
@@ -63,8 +68,11 @@ test('the same seeds give the same result, run after run', () => {
     assert.ok(a.variants[0].layouts[0].habits.shortestWay.scores[0] > 0);
   } finally { rmSync(dir, { recursive: true }); }
 });
-test('box walls are always written bottom, top, left, right', () => {
-  assert.deepEqual(boxWalls(1, 2, 3, 5, 'b').map(w => [w.x1, w.y1, w.x2, w.y2]), [[1, 3, 2, 3], [1, 5, 2, 5], [1, 3, 1, 5], [2, 3, 2, 5]]);
+test('a stall is made in one place with keys x, y, w, h, name; a fallen person is fixed walls, not a stall', () => {
+  assert.deepEqual(Object.keys(makeStall(1, 2, 3, 4, 'n')), ['x', 'y', 'w', 'h', 'name']);
+  const f = SETS.find(s => s.id === 'temple-fallen')!, lay = apply(venueLayout('temple').layout, f.layouts.find(l => l.id === 'fallen')!.changes);
+  assert.ok(!lay.stalls);
+  assert.deepEqual(lay.walls.slice(11), sides({ x: 23.75, y: 12.65, w: 0.5, h: 0.7, name: 'a fallen person' }));
 });
 test('settings test changes one setting at a time by 20%, and rain is v0 x 0.7 and l x 1.1', () => {
   const st = SETS.find(s => s.id === 'temple-settings')!;
@@ -76,15 +84,28 @@ test('settings test changes one setting at a time by 20%, and rain is v0 x 0.7 a
   const rain = scaled(PARAMS, SETS.find(s => s.id === 'temple-rain')!.variants[1].scale);
   assert.ok(Math.abs(rain.v0 - PARAMS.v0 * 0.7) < 1e-9 && Math.abs(rain.l - PARAMS.l * 1.1) < 1e-9 && rain.T === PARAMS.T);
 });
-test('the repair is the smallest slide under the line under both habits', () => {
+test('repair rule: under 12% first, else under 15% "close to the limit", else no repair found', () => {
   const o = [{ size: 2, worse: [5, 14] }, { size: 1, worse: [10, 16] }, { size: 3, worse: [1, 9] }];
   assert.equal(smallestUnder(o, 15)?.size, 2); assert.equal(smallestUnder(o, 12)?.size, 3); assert.equal(smallestUnder(o, 1), null);
   const file = (w: (s: number) => [number | null, number | null]) => ({ tag: 't', variants: [{ layouts: SLIDES.map(s => ({ id: `slide-${s}`, habits: { avoidQueues: { worsePctThanReference: w(s)[0] }, shortestWay: { worsePctThanReference: w(s)[1] } } })) }] });
-  const c = chooseRepair(file(s => [20 - s * 4, 30 - s * 5]));
-  assert.equal(c.under15!.size, 3.5); assert.equal(c.repair.slide, 3.5); assert.equal(c.under12!.size, 4);
-  const none = chooseRepair(file(s => [50, s === 4 ? 20 : null]));
-  assert.equal(none.under15, null); assert.equal(none.repair.slide, 4); assert.match(none.repair.label, /did NOT pass/);
-  assert.equal(sets(c.repair).find(s => s.id === 'temple-rain')!.layouts.find(l => l.id === 'repair')!.changes.length, 2);
+  // 1. under 12% in both habits: 2 m is under 15% only, 3 m is the first under 12%
+  const a = chooseRepair(file(s => [5, s < 2 ? 30 : s < 3 ? 14 : 11]));
+  assert.equal(a.repair.slide, 3); assert.equal(a.repair.status, 'under12'); assert.doesNotMatch(a.repair.label, /close/);
+  // 2. nothing under 12%, so the smallest under 15%, marked close to the limit
+  const b = chooseRepair(file(s => [5, s < 2.5 ? 20 : 13]));
+  assert.equal(b.repair.slide, 2.5); assert.equal(b.repair.status, 'close'); assert.match(b.repair.label, /close to the limit/);
+  // 3. nothing under 15% (a null in the file never counts as under)
+  const c = chooseRepair(file(s => [50, s === 4 ? null : 16]));
+  assert.equal(c.repair.slide, null); assert.equal(c.repair.status, 'none'); assert.equal(c.repair.label, 'No repair found');
+  // the settings set runs the repair plus 2.5, 3, 3.5 and 4 m, without repeating one
+  const ids = (r: typeof a.repair) => sets(r).find(s => s.id === 'temple-settings')!.layouts.map(l => l.id);
+  assert.deepEqual(ids(a.repair), ['approved', 'barrier', 'stall', 'both', 'repair', 'slide-2.5', 'slide-3.5', 'slide-4']);
+  assert.deepEqual(ids(c.repair), ['approved', 'barrier', 'stall', 'both', ...EXTRA_SLIDES.map(s => `slide-${s}`)]);
+});
+test('the summary counts settings cases that pass in both habits', () => {
+  const v = (label: string, scale: object, w: [number | null, number]) => ({ label, scale, layouts: [{ id: 'repair', habits: { avoidQueues: { worsePctThanReference: w[0] }, shortestWay: { worsePctThanReference: w[1] } } }] });
+  const r = casesUnder([v('base', {}, [99, 99]), v('A', { v0: 0.8 }, [5, 14.9]), v('B', { v0: 1.2 }, [5, 15]), v('C', { T: 0.8 }, [null, 1])], 'repair', 15);
+  assert.deepEqual(r, { passed: 1, of: 3, failedIn: ['B', 'C'] });
 });
 test('if git cannot be read, the commit and uncommitted changes are saved as unknown, never as "no changes"', () => {
   const broken = gitState(() => { throw new Error('git not found'); });

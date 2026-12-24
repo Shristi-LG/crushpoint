@@ -77,7 +77,7 @@ export async function runSet(set: ResultSet, o: RunOptions) {
     score: `Person-minutes spent at ${DENSE} or more people per m2 (assess() in src/sim/risk.ts). Lower is better.`,
     heldOnRule: `Number of crowds on which the layout scored more than ${CLASH_PCT}% worse than "${set.reference}" of the same case, on the same seed and habit.`,
     worsePctNote: 'worsePctThanReference compares the means with the same case\'s reference. null means the reference scored 0 and this layout did not.',
-    boxWalls: 'Box walls are written bottom (y1), top (y2), left (x1), right (x2).',
+    stalls: "Stalls are the engine's own solid stalls (Layout.stalls). A fallen person is four fixed walls drawn with the engine's sides(), because the engine has no type for it yet.",
     habitsMeaning: { avoidQueues: 'assess(..., adapt = true): people may switch to a less jammed exit', shortestWay: 'assess(..., adapt = false): everyone keeps the shortest route' },
     seeds: o.seeds, crowds: o.seeds.length, engineParams: PARAMS, maxTimeSec: 600,
     variants,
