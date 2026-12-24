@@ -88,7 +88,6 @@ The ten layouts and their pass rules were written before the first run, on 20 De
 - All venues are made up. No real place has been tested yet.
 - Above about 5 people per square metre it has not been checked, so the app only says "over 5".
 - How people choose a way out is an assumption, not measured.
-- 82 people per metre per minute is a careful UK planning limit. We use it to size a crowd, not to test the model.
 
 ## Run it yourself
 
