@@ -12,7 +12,9 @@
     "preview": "vite preview",
     "test": "node --test test/*.test.ts",
     "calibrate": "node scripts/calibrate.ts",
-    "validate": "node scripts/validate.ts"
+    "validate": "node scripts/validate.ts",
+    "results": "node scripts/results.ts",
+    "results:all": "node scripts/results-all.ts"
   },
   "devDependencies": {
     "typescript": "^7.1.2",
