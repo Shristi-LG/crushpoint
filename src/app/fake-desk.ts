@@ -48,8 +48,8 @@ export function fakeDesk(ms = 2000): Desk {
     },
     async safeNumber(p, o = {}) {
       await wait(o, ms);
-      const n = p.spawns.reduce((s, q) => s + q.count, 0), tested = [1, 1.2, 1.5].map(f => Math.round(n * f));
-      return { count: n ? tested[1] : null, tested, fake: true };
+      const n = p.spawns.reduce((s, q) => s + q.count, 0), tested = [1, 1.2, 1.25].map(f => Math.round(n * f)), result = { ...judge(runs(100, 20), runs(118, 20)), fake: true as const };
+      return { count: tested[1], planned: n, atLeast: false, tested, next: { count: tested[2], result }, fake: true };
     },
   };
 }
