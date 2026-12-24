@@ -36,3 +36,9 @@ This checks the app against **its own model** (the same crowd simulation with mo
 - If there are fewer than 30 real clashes, the number is reported as it is and called a small sample. No extra cases are picked by hand.
 - These rules are not changed after seeing results. Every case and both answers are saved.
 - Progress is saved after every case (one line per case), so a stopped run continues where it stopped.
+
+## Decision after the trial (made before seeing any answers; the trial prints only timing)
+
+- Trial on 24 Dec: 5 cases took 15.4 minutes on 2 workers while the scout used the other 10 cores, which is 6.14 worker-minutes a case.
+- Full run estimate, as the rule says: 300 cases x 6.14 / 10 workers = about 184 minutes, which is more than 2 hours.
+- So the run uses the **first 200 cases** of the list (cases 0 to 199). The real run may be faster (the trial includes one-time Plan 1 runs and shared the processor), but the rule is applied as written.
