@@ -22,7 +22,8 @@ export function fakeDesk(ms = 2000): Desk {
     return { ...judge(base, runs(v * wet, n), itemsOf(plan1, all), wet > 1 ? weatherOf(runs(100, n), base) : undefined), fake: true };
   };
   return {
-    async testChange(p, before, c, o = {}) { applyChanges(p, [...before, c]); await wait(o, ms); return answer(p, [...before, c], o); },
+    async prepare() {},
+    async testChange(p, before, c, o = {}) { applyChanges(p, [...before, c]); await wait(o, ms / 2); o.onQuick?.({ ...answer(p, [...before, c], o), quick: true }); await wait(o, ms / 2); return answer(p, [...before, c], o); },
     async findClashes(p, list, o = {}) {
       await wait(o, ms);
       const out = [], sky: Change[] = o.rain ? [{ id: 'rain', kind: 'rain', label: 'Rain' }] : [];

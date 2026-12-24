@@ -12,6 +12,17 @@ export function solid(l: Layout): Wall[] {
 }
 export const inStall = (l: Layout, x: number, y: number) => !!l.stalls?.some(s => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
 
+/** Whether the step or line a-b passes through a wall. Touching is fine. */
+export function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
+  const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
+  const p = wx * (ay - w.y1) - wy * (ax - w.x1), q = wx * (by - w.y1) - wy * (bx - w.x1);
+  if (p * q >= 0) return false;
+  const dx = bx - ax, dy = by - ay;
+  return (dx * (w.y1 - ay) - dy * (w.x1 - ax)) * (dx * (w.y2 - ay) - dy * (w.x2 - ax)) < 0;
+}
+/** Whether a barricade would go through another wall, gate, barricade or stall. Touching is fine. */
+export const goesThrough = (b: Wall, walls: Wall[], stalls: Stall[] = []) => walls.some(w => crosses(w, b.x1, b.y1, b.x2, b.y2)) || stalls.some(s => overlaps(s, [b], []));
+
 /** Whether a stall would stand on a wall, barricade, gate or other stall. Touching is fine. */
 export function overlaps(s: Stall, walls: Wall[], stalls: Stall[]): boolean {
   const e = 1e-6, x1 = s.x + e, x2 = s.x + s.w - e, y1 = s.y + e, y2 = s.y + s.h - e;

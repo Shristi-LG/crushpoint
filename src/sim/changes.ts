@@ -1,8 +1,7 @@
 // The shared shapes and rules for the change desk, clash finder and repair finder. No simulation runs here.
 // Call the functions themselves through `desk` in src/app/desk.ts.
 import type { Layout, Rect, Stall, Wall } from './types.ts';
-import { crosses } from './sim.ts';
-import { overlaps } from './stalls.ts';
+import { goesThrough, overlaps } from './stalls.ts';
 
 /** avoidQueues: people may switch to a less jammed exit. shortestWay: everyone keeps the shortest route. */
 export type Habit = 'avoidQueues' | 'shortestWay';
@@ -67,15 +66,24 @@ export interface TestResult {
   heldOn: { crowds: number; of: number };
   /** empty when no problem was found */
   itemsInvolved: Item[];
+  /** true: a first look at 5 crowds. The full answer follows and may differ. */
+  quick?: true;
   /** true: made-up numbers for building screens. Never show, save or quote them as results. */
   fake?: true;
 }
-export interface Options { crowds?: number; onProgress?: (done: number) => void; signal?: AbortSignal }
+export interface Options {
+  crowds?: number; onProgress?: (done: number) => void; signal?: AbortSignal;
+  /** testChange only: called once with a first answer from 5 crowds, well before the full one. Show it as "first look". */
+  onQuick?: (r: TestResult) => void;
+}
 export interface Clash { pair: [Change, Change]; alone: [TestResult, TestResult]; together: TestResult }
-/** closeToLimit: it passes, but only between 12% and 15% worse. Say so on screen. */
-export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean } | { none: true };
+/** closeToLimit: it passes, but only between 12% and 15% worse. Say so on screen.
+ *  roomier: the same move half a metre further, tested too, and only given when it fits and scores better: "3 m if you have space". */
+export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean; roomier?: { repair: Change; result: TestResult } } | { none: true };
 /** Every call rejects with ChangeError if a change cannot be made, and with an AbortError if cancelled. */
 export interface Desk {
+  /** Call when a plan is approved, without waiting for it. Tests Plan 1 in the background, so the first change is quicker. */
+  prepare(plan1: Layout): Promise<void>;
   /** The new change on top of all earlier ones, always compared with Plan 1.
    *  Once 'rain' is among the changes, both sides are run in rain, and result.weather says what the rain itself does.
    *  Testing 'rain' as the new change checks the site as it now stands against Plan 1 in rain. */
@@ -127,7 +135,7 @@ export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, item
   const crowds = each.filter(r => worst.verdict === 'noProblem' ? r === 0 : r >= RANK[worst.verdict]).length;
   return { verdict: worst.verdict, worst, habits, heldOn: { crowds, of: each.length }, itemsInvolved: worst.verdict === 'noProblem' ? [] : items, ...(weather ? { weather } : {}) };
 }
-const under = (r: TestResult, limit: number) => r.habits.every(h => h.stuck <= h.plan1Stuck && (h.score - h.plan1Score < TINY || (h.worsePct ?? Infinity) < limit));
+export const under = (r: TestResult, limit: number) => r.habits.every(h => h.stuck <= h.plan1Stuck && (h.score - h.plan1Score < TINY || (h.worsePct ?? Infinity) < limit));
 /** The smallest repair under 12% worse in both habits; if there is none, the smallest under 15%, marked as close. */
 export function pickRepair(tried: { repair: Change; size: number; result: TestResult }[]): RepairAnswer {
   const bySize = [...tried].sort((a, b) => a.size - b.size), good = bySize.find(t => under(t.result, MARGIN)), ok = good ?? bySize.find(t => under(t.result, BORDERLINE));
@@ -135,7 +143,7 @@ export function pickRepair(tried: { repair: Change; size: number; result: TestRe
 }
 
 type Named = Wall | Stall;
-const named = (l: Layout): Named[] => [...l.walls.filter(w => w.kind), ...(l.stalls ?? [])];
+export const named = (l: Layout): Named[] => [...l.walls.filter(w => w.kind), ...(l.stalls ?? [])];
 const kindOf = (i: Named) => 'kind' in i ? i.kind === 'gate' ? 'gate' : 'barricade' : 'stall';
 /** What must be fixed before a plan can be approved: every stall, gate and barricade needs its own name and an owner. */
 export function planProblems(l: Layout): string[] {
@@ -184,7 +192,7 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
       else if ('kind' in i) {
         i.x1 += c.dx; i.x2 += c.dx; i.y1 += c.dy; i.y2 += c.dy;
         if (![i.x1, i.x2].every(v => v >= 0 && v <= l.width) || ![i.y1, i.y2].every(v => v >= 0 && v <= l.height)) throw new ChangeError('That is outside the map.');
-        if (l.walls.some(w => w !== i && crosses(w, i.x1, i.y1, i.x2, i.y2)) || l.stalls?.some(s => overlaps(s, [i], []))) throw new ChangeError(`"${c.itemId}" would go through something else.`);
+        if (goesThrough(i, l.walls.filter(w => w !== i), l.stalls)) throw new ChangeError(`"${c.itemId}" would go through something else.`);
       } else { const s = i as Stall; s.x += c.dx; s.y += c.dy; standing(s); }
     }
   }
