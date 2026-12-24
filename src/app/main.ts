@@ -20,7 +20,8 @@ const clone = (l: Layout): Layout => structuredClone(l);
 
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
 let found: Found | null = null, picked: Result | null = null, finder: Finder | null = null, undo: string[] = [], image: HTMLImageElement | null = null, note = '';
-let applied: Applied | null = null, planning = false;
+let applied: Applied | null = null, planning = false, intro = false;
+const BLANK: Layout = { width: 40, height: 30, walls: [], exits: [], spawns: [] };
 let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
 
 // ---------- saving and sharing
@@ -38,7 +39,7 @@ function restart() {
   paint();
 }
 function setLayout(l: Layout, own = true) {
-  finder?.cancel(); finder = null; stopAhead(); layout = l; found = picked = null; applied = null;
+  finder?.cancel(); finder = null; stopAhead(); intro = false; layout = l; found = picked = null; applied = null;
   if (own) { save(); venue.value = 'own'; }
   restart(); headStart();
 }
@@ -52,7 +53,7 @@ function headStart() {
 function remember(s: string) { undo.push(s); if (undo.length > 60) undo.shift(); }
 function change(fn: (l: Layout) => void) { remember(JSON.stringify(layout)); const l = clone(layout); fn(l); setLayout(cleanLayout(l)!); }
 function setMode(m: typeof mode) {
-  mode = m; picked = null; sel = null;
+  mode = m; picked = null; sel = null; intro = false;
   if (m === 'edit') { finder?.cancel(); finder = null; stopAhead(); }
   $('m-run').setAttribute('aria-pressed', String(m === 'run')); $('m-edit').setAttribute('aria-pressed', String(m === 'edit'));
   $('tools').hidden = m !== 'edit'; $('bar').hidden = m === 'edit';
@@ -63,7 +64,7 @@ const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
 venue.onchange = () => {
   undo = []; image = null; sel = null;
-  if (venue.value === 'own') setLayout(stored() ?? clone(VENUES[0].layout));
+  if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
 };
 $('m-run').onclick = () => setMode('run');
@@ -107,14 +108,16 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       ...(small(picked) ? [el('p', 'warn', 'This gain is small and may be chance. Look for a bigger change.')] : []),
       el('div', 'row', '', btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
+    if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
+      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
-    p.append(el('h2', '', 'People packed dangerously tight right now'), n, list);
+    p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list);
   }
   if (finder) {
     const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = finder.progress; b.setAttribute('aria-label', 'Testing changes');
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
-  } else if (!found) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
+  } else if (!found && !intro) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
   if (found) {
     const v = verdict(found), lots = `Best of ${found.tried} changes tested, safest first`;
     if (v === 'calm') p.append(el('h3', '', 'Very little crowding found'), el('p', 'soft', 'Almost nobody was packed tight, whichever way people went, so there is nothing here worth changing. Try more people to see where it starts to fail.'));
@@ -130,7 +133,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     }
     if (ul.childElementCount) p.append(ul);
   }
-  const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; p.append(plan);
+  const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; if (!intro) p.append(plan);
   const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
@@ -195,6 +198,7 @@ function live() {
 }
 async function find() {
   clearTimeout(aheadTimer);
+  intro = false;
   const f = finder = ahead ?? new Finder(layout, FULL()); ahead = null; f.grow(FULL());
   f.onprogress = v => { const b = document.getElementById('prog') as HTMLProgressElement | null; if (b) b.value = v; };
   paint();
@@ -338,5 +342,5 @@ function frame(now: number) {
 }
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
-if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; if (hash) note = 'That link is damaged, so here is an example venue.'; }
+if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
 restart(); headStart(); requestAnimationFrame(frame);
