@@ -1,6 +1,7 @@
 // Small pure helpers for scripts/results.ts, kept apart so tests can use them without starting workers.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 
 /** More than this much worse than the reference on the same crowd counts as "held" (the brief's clash line). */
 export const CLASH_PCT = 30;
@@ -47,3 +48,21 @@ export function smallestUnder<T extends { size: number; worse: number[] }>(optio
 }
 /** JSON cannot hold Infinity; write it as null and say so in the file. */
 export const json = (o: unknown) => JSON.stringify(o, (_, v) => typeof v === 'number' && !Number.isFinite(v) ? null : v, 1) + '\n';
+
+/** Runs git and returns its output; throws if git cannot be run or fails. */
+export type Git = (...args: string[]) => string;
+export const runGit: Git = (...args) => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+/** What code a result came from. If git cannot be read, says "unknown" instead of guessing "no changes". */
+export function gitState(git: Git = runGit) {
+  const read = (...a: string[]) => { try { return git(...a); } catch { return null; } };
+  const commit = read('rev-parse', 'HEAD')?.trim() || null, branch = read('rev-parse', '--abbrev-ref', 'HEAD')?.trim() || null;
+  // results/ is left out: a new results file that is not committed yet does not change what was run.
+  const status = commit ? read('status', '--porcelain', '--', '.', ':(exclude)results') : null;
+  const files = status === null ? [] : status.split('\n').map(l => l.trimEnd()).filter(Boolean);
+  const unknown = commit === null || status === null;
+  return {
+    commit: commit ?? 'unknown', branch: branch ?? 'unknown',
+    uncommittedChanges: unknown ? 'unknown' as const : files.length > 0, uncommittedFiles: files,
+    warning: unknown ? 'Git could not be read, so the commit and whether there were uncommitted changes are UNKNOWN. Do not quote this file.' : null,
+  };
+}

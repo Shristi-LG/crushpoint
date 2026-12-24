@@ -1,7 +1,6 @@
 // Runs one result set on worker threads and saves it to a new dated file. Used by results.ts and results-all.ts.
 // This same file is the worker: in a worker thread it only answers jobs.
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
-import { execFileSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { assess, DENSE, type Risk } from '../src/sim/risk.ts';
@@ -9,15 +8,13 @@ import { PARAMS } from '../src/sim/params.ts';
 import { cleanLayout } from '../src/sim/check.ts';
 import type { Layout, Params } from '../src/sim/types.ts';
 import { apply, describe, describeScale, scaled, venueLayout, type ResultSet } from './result-sets.ts';
-import { CLASH_PCT, heldOn, json, saveNew, stamp, summary, worsePct } from './results-lib.ts';
+import { CLASH_PCT, gitState, heldOn, json, saveNew, stamp, summary, worsePct } from './results-lib.ts';
 
 export const HABITS = { avoidQueues: true, shortestWay: false } as const;
 export type Habit = keyof typeof HABITS;
 interface Job { k: string; layout: Layout; params: Params; seed: number; adapt: boolean }
 
 if (!isMainThread) parentPort!.on('message', (j: Job) => parentPort!.postMessage({ k: j.k, risk: assess(j.layout, j.params, j.seed, j.adapt) }));
-
-const git = (...a: string[]) => { try { return execFileSync('git', a, { encoding: 'utf8' }).trim(); } catch { return null; } };
 
 export interface RunOptions { seeds: number[]; habits: Habit[]; tag?: string; note?: string; workers?: number; out: string }
 export async function runSet(set: ResultSet, o: RunOptions) {
@@ -29,8 +26,8 @@ export async function runSet(set: ResultSet, o: RunOptions) {
   });
   const ref = set.layouts.findIndex(l => l.id === set.reference);
   if (ref < 0) throw new Error(`Reference "${set.reference}" is not in set "${set.id}"`);
-  // results/ is left out: a new results file that is not committed yet does not change what was run.
-  const dirtyFiles = (git('status', '--porcelain', '--', '.', ':(exclude)results') ?? '').split('\n').filter(Boolean);
+  const git = gitState();
+  if (git.warning) console.warn(`WARNING: ${git.warning}`);
 
   const key = (vi: number, li: number, h: Habit, s: number) => `${vi}|${li}|${h}|${s}`;
   const params = set.variants.map(v => scaled(PARAMS, v.scale));
@@ -74,7 +71,7 @@ export async function runSet(set: ResultSet, o: RunOptions) {
     what: 'CrushPoint results: one venue, several layouts, the same crowds for every layout.', format: 2,
     tag: o.tag ?? null, note: o.note ?? null,
     createdAt: started.toISOString(), createdLocal: started.toString(), durationSec: Math.round((Date.now() - t0) / 1000),
-    git: { commit: git('rev-parse', 'HEAD'), branch: git('rev-parse', '--abbrev-ref', 'HEAD'), uncommittedChanges: dirtyFiles.length > 0, uncommittedFiles: dirtyFiles },
+    git,
     node: process.version, workers: W,
     set: set.id, venue: { id: set.venue, name: venue.name }, notes: set.notes, reference: set.reference,
     score: `Person-minutes spent at ${DENSE} or more people per m2 (assess() in src/sim/risk.ts). Lower is better.`,
@@ -93,7 +90,8 @@ export async function runSet(set: ResultSet, o: RunOptions) {
     const q = l.habits[h];
     return [[`${short[h]} mean`, f(q.mean)], [`${short[h]} range`, `${f(q.lowest)}-${f(q.highest)}`], [`${short[h]} vs ref`, pct(q.worsePctThanReference)], [`${short[h]} held`, `${q.heldOn}/${q.of}`], [`${short[h]} left`, q.crowdsWithPeopleLeft]];
   }))]))));
-  if (dirtyFiles.length) console.log(`Warning: uncommitted changes (${dirtyFiles.join(', ')}). The file says so.`);
+  if (git.warning) console.warn(`WARNING: ${git.warning}`);
+  else if (git.uncommittedChanges) console.log(`Warning: uncommitted changes (${git.uncommittedFiles.join(', ')}). The file says so.`);
   console.log(`Saved ${path}`);
   return { path, file };
 }

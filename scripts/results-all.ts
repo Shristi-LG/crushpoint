@@ -7,7 +7,7 @@
 import { parseArgs } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { sets } from './result-sets.ts';
-import { json, parseSeeds, saveNew, stamp } from './results-lib.ts';
+import { gitState, json, parseSeeds, saveNew, stamp } from './results-lib.ts';
 import { runSet, type Habit } from './results-run.ts';
 import { chooseRepair, BORDERLINE, MARGIN } from './results-all-lib.ts';
 
@@ -35,7 +35,7 @@ all = sets(pick.repair);
 for (const id of ['temple-settings', 'temple-rain', 'temple-fallen']) { const s = byId(all, id); files.push({ set: id, path: (await runSet(s, opts(s.firstSeed))).path }); }
 
 const index = saveNew(o.out!, ['all', o.tag, stamp(started)].join('-'), json({
-  what: 'Index of one results-all run.', tag: o.tag, note: o.note ?? null, createdAt: started.toISOString(), crowds: n,
+  what: 'Index of one results-all run.', git: gitState(), tag: o.tag, note: o.note ?? null, createdAt: started.toISOString(), crowds: n,
   repairRule: `Smallest slide less than ${BORDERLINE}% worse than the approved plan under both habits, from temple-clash-b.`,
   repair: pick.repair, smallestUnder15: pick.under15, smallestUnder12: pick.under12, slides: pick.options, files,
 }));

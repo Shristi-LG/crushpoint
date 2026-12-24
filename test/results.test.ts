@@ -2,9 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, readdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { worsePct, heldOn, summary, parseSeeds, saveNew, smallestUnder } from '../scripts/results-lib.ts';
+import { worsePct, heldOn, summary, parseSeeds, saveNew, smallestUnder, gitState } from '../scripts/results-lib.ts';
 import { SETS, apply, venueLayout, boxWalls, scaled, sets, SLIDES } from '../scripts/result-sets.ts';
 import { chooseRepair } from '../scripts/results-all-lib.ts';
 import { PARAMS } from '../src/sim/params.ts';
@@ -84,4 +85,24 @@ test('the repair is the smallest slide under the line under both habits', () => 
   const none = chooseRepair(file(s => [50, s === 4 ? 20 : null]));
   assert.equal(none.under15, null); assert.equal(none.repair.slide, 4); assert.match(none.repair.label, /did NOT pass/);
   assert.equal(sets(c.repair).find(s => s.id === 'temple-rain')!.layouts.find(l => l.id === 'repair')!.changes.length, 2);
+});
+test('if git cannot be read, the commit and uncommitted changes are saved as unknown, never as "no changes"', () => {
+  const broken = gitState(() => { throw new Error('git not found'); });
+  assert.equal(broken.commit, 'unknown'); assert.equal(broken.uncommittedChanges, 'unknown'); assert.ok(broken.warning);
+  const noStatus = gitState((...a) => { if (a[0] === 'status') throw new Error('fails'); return 'abc123\n'; });
+  assert.equal(noStatus.commit, 'abc123'); assert.equal(noStatus.uncommittedChanges, 'unknown'); assert.ok(noStatus.warning);
+  const clean = gitState(a => a === 'status' ? '' : 'abc123\n');
+  assert.equal(clean.uncommittedChanges, false); assert.equal(clean.warning, null);
+  const dirty = gitState(a => a === 'status' ? ' M scripts/x.ts\n?? y.ts\n' : 'abc123\n');
+  assert.equal(dirty.uncommittedChanges, true); assert.deepEqual(dirty.uncommittedFiles, [' M scripts/x.ts', '?? y.ts']);
+});
+test('run outside any git repository, the results file says unknown', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'cp-')), script = join(dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'results.ts');
+  try {
+    const err = execFileSync(process.execPath, [script, 'temple-clash', '--seeds', '401', '--habit', 'avoidQueues', '--workers', '4', '--out', dir],
+      { cwd: dir, env: { ...process.env, GIT_CEILING_DIRECTORIES: dirname(dir) }, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+    const f = JSON.parse(readFileSync(join(dir, readdirSync(dir)[0]), 'utf8'));
+    assert.equal(f.git.commit, 'unknown'); assert.equal(f.git.uncommittedChanges, 'unknown');
+    assert.match(String(err), /Saved/);
+  } finally { rmSync(dir, { recursive: true }); }
 });
