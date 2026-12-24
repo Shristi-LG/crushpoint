@@ -10,7 +10,7 @@ A planning aid, not a safety certificate. When CrushPoint finds nothing, we say 
 
 ## The problem
 
-An event layout gets approved. Then, on the day, different people make small changes: a vendor adds a stall, a policeman moves a barrier, someone keeps a gate locked. Each change looks fine on its own. Nobody checks them together. India's National Disaster Management Authority lists locked exits, temporary structures, crowds meeting and agencies not coordinating among the repeated causes of crowd disasters. *(Source link to be added after we re-read the NDMA guide on managing crowds.)*
+An event layout gets approved. Then, on the day, different people make small changes: a vendor adds a stall, a policeman moves a barrier, someone keeps a gate locked. Each change looks fine on its own. Nobody checks them together.
 
 ## What CrushPoint does
 
@@ -63,16 +63,17 @@ Each change alone stays under 15% worse. Together they are more than 30% worse o
 - **The approved plan already has packed areas.** Its crowding score is about 206 (avoid queues) and 218 (shortest way). So we only say a change is "no worse than the approved plan" in our tests.
 - **A fallen person** (a fixed block, 0.5 m by 0.7 m, in the narrow gap) makes the approved plan 103.9% and 114.4% worse (`results/temple-fallen-after-engine-fixes-20261224-205036.json`). It is a fixed obstacle in one spot; we do not model people helping, tripping or falling, so the real danger can be higher.
 
-### Against real crowds
+### Against real crowds: being measured again
 
-Tuned on gaps of 0.9, 1.4 and 2.0 m, then checked on seven other widths from the same experiment: 4.8% average error for how fast people get through, and 4.8% for how tightly they pack (`data/validation.json`, measured before the engine fixes).
+The model was tuned on recordings of real people walking through gaps of 3 widths, then checked on 7 other widths from the same experiment (Jülich). That check was made before the engine fixes of 24 December, so it is being measured again on the fixed model, with 20 crowds. Known weak point from the first check: at the narrowest gap (0.9 m) the model let fewer people through than in reality.
 
-### Ten layouts we did not design it around
+### Ten layouts we did not design it around: being measured again
 
-Written, with fixed pass rules, before the first run, and before we had the idea of clashes. It recommended a fix in seven; **five held up on six fresh crowds and two did not** (`data/challenge.json`, measured before the engine fixes).
+The ten layouts and their pass rules were written before the first run, on 20 December, before we had the idea of clashes. The first run was made before the engine fixes, so it is being measured again on the fixed model, with 20 crowds. Known failures from the first run: two of the seven recommended fixes did not hold up (Exhibition stalls and Market street); both were small gains, so the app now marks gains that small as possibly chance.
 
 ### To be added
 
+- Real-crowd check and ten-layout test on the fixed model, 20 crowds: *being measured again*.
 - Clash search on every example venue and test layout: *to be added*.
 - How often the app says "no problem found" when there is a real problem (its answer against the same case on 50 more crowds): *to be added*.
 - A real place, measured and traced: *to be added*.
@@ -97,11 +98,11 @@ Node 24 or later (Node 22.19 also works for us). `npm install`, then `npm run de
 |---|---|
 | `npm test` | Automated checks |
 | `npm run build` | Static site in `dist` |
-| `npm run validate` | Compare with real crowd recordings; writes `data/validation.json` |
+| `npm run validate` | Compare with real crowd recordings; writes `data/validation.json` (add `-- --crowds 20 --tag <name>` to save a dated file in `results/` instead, once `c/remeasure` is merged) |
 | `npm run results:all -- --tag <name>` | Re-run every Temple lane result set on 20 crowds and save dated files in `results/` |
 | `node scripts/results.ts <set>` | Re-run one result set (sets are listed in `scripts/result-sets.ts`) |
 | `node scripts/summarise.ts --tag <name>` | Make the small summary file the evidence page reads |
-| `node scripts/challenge.ts` | Test on ten layouts; writes `data/challenge.json` |
+| `node scripts/challenge.ts` | Test on ten layouts; writes `data/challenge.json` (same `--crowds` and `--tag` options) |
 
 Result files are never overwritten; each records the code version and whether there were uncommitted changes.
 
