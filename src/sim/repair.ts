@@ -13,11 +13,11 @@ export const STEP = 0.5, FURTHEST = 4, NARROW = 0.9;
 const ONE_CROWD = 27, FEW_CROWDS = 19, LIKELY = 14, MOST_FULL_TESTS = 8;
 /** loose: it stood against something and now stands free, such as a stall pulled out into the middle of a lane. */
 interface Try { repair: Change; size: number; layout: Layout; loose: boolean }
-const WAYS: [number, number, string][] = [[1, 0, 'right'], [-1, 0, 'left'], [0, 1, 'down'], [0, -1, 'up']];
-const box = (i: Wall | Stall): Rect => 'x1' in i ? { x: Math.min(i.x1, i.x2), y: Math.min(i.y1, i.y2), w: Math.abs(i.x2 - i.x1), h: Math.abs(i.y2 - i.y1) } : i;
+export const WAYS: [number, number, string][] = [[1, 0, 'right'], [-1, 0, 'left'], [0, 1, 'down'], [0, -1, 'up']];
+export const box = (i: Wall | Stall): Rect => 'x1' in i ? { x: Math.min(i.x1, i.x2), y: Math.min(i.y1, i.y2), w: Math.abs(i.x2 - i.x1), h: Math.abs(i.y2 - i.y1) } : i;
 const meets = (a: Rect, b: Rect) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-/** Items standing in a crowd area or an exit. A repair may not add one. */
-const inTheWay = (l: Layout, id: string) => { const b = box(get(l, id)); return [...l.exits, ...l.spawns].filter(r => meets(b, r)).length; };
+/** How many crowd areas and exits an item stands in. Nothing we suggest may add one. */
+export const inTheWay = (l: Layout, id: string) => { const b = box(get(l, id)); return [...l.exits, ...l.spawns].filter(r => meets(b, r)).length; };
 
 const get = (l: Layout, id: string) => named(l).find(i => i.name === id)!;
 /** How far this item is from every wall and other item. */
@@ -30,7 +30,7 @@ function gaps(l: Layout, id: string): number[] {
 const squeezes = (l: Layout, id: string) => gaps(l, id).filter(d => d > 1e-6 && d < NARROW - 1e-6).length;
 const touches = (l: Layout, id: string) => gaps(l, id).some(d => d <= 1e-6);
 /** Whether carrying the item there would mean lifting it over a wall or shut gate. */
-function overFence(l: Layout, id: string, dx: number, dy: number): boolean {
+export function overFence(l: Layout, id: string, dx: number, dy: number): boolean {
   const b = box(get(l, id)), x = b.x + b.w / 2, y = b.y + b.h / 2;
   return l.walls.some(w => w.kind !== 'barricade' && !w.open && crosses(w, x, y, x + dx, y + dy));
 }
