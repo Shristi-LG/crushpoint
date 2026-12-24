@@ -112,7 +112,7 @@ async function results() {
       el('p', `In the Temple lane, a vendor adds a small stall (1 m by 2 m) and the police move a barrier 3 m. We tested each change on its own and both together, on ${b.crowds} random crowds, with two ways of walking: people who avoid queues, and people who take the shortest way.`),
       el('div', '', 'scroll'),
       el('p', aloneFine
-        ? `Each change on its own stays under 15% worse, so the app says “no problem found” for each. Together they are ${worse(bo.habits.avoidQueues.worsePct)} and ${worse(bo.habits.shortestWay.worsePct)}, more than 30% worse ${heldText(bo.habits.avoidQueues)} and ${heldText(bo.habits.shortestWay)}. Two people each made a small change, and together they trap the crowd.`
+        ? `Each change on its own stays under 15% worse, so the app says “no problem found” for each. Together they are ${worse(bo.habits.avoidQueues.worsePct)} and ${worse(bo.habits.shortestWay.worsePct)}, more than 30% worse ${heldText(bo.habits.avoidQueues)} and ${heldText(bo.habits.shortestWay)}. Two people each made a small change, and together they pack the crowd much tighter. Everyone still gets out.`
         : 'At least one change on its own is already 15% worse or more, so this is not a clean example of two harmless changes.'),
       file(b.file));
     slot('clash').children[1].append(habitTable([['Barrier moved 3 m', ba], ['Stall added', st], ['Both together', bo]], `Compared with the approved plan, ${b.crowds} crowds each`));
@@ -155,7 +155,7 @@ async function results() {
   // the approved plan
   if (b && ap) slot('plan1').replaceChildren(
     el('p', `Even the approved Temple lane plan has a crowding score of ${r0(ap.habits.avoidQueues.mean)} when people avoid queues and ${r0(ap.habits.shortestWay.mean)} when they take the shortest way. So the approved plan already has packed areas.`),
-    el('p', 'That is why we never call a plan safe. We only say a change is “no worse than the approved plan” in our tests.'), file(b.file));
+    el('p', 'We only say “no problem found”, which means no more than 15% worse in our tests.'), file(b.file));
   else untested('plan1', why);
 
   // rain
