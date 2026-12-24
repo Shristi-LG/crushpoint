@@ -5,8 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { worsePct, heldOn, summary, parseSeeds, saveNew, gitState } from '../scripts/results-lib.ts';
-import { SETS, apply, venueLayout } from '../scripts/result-sets.ts';
+import { worsePct, heldOn, summary, parseSeeds, saveNew, smallestUnder, gitState } from '../scripts/results-lib.ts';
+import { SETS, apply, venueLayout, boxWalls, scaled, sets, SLIDES } from '../scripts/result-sets.ts';
+import { chooseRepair } from '../scripts/results-all-lib.ts';
+import { PARAMS } from '../src/sim/params.ts';
 
 test('% worse is measured against the approved plan', () => {
   assert.equal(worsePct(260, 200), 30);
@@ -57,9 +59,32 @@ test('the same seeds give the same result, run after run', () => {
     assert.equal(files.length, 2);
     const [a, b] = files.map(f => JSON.parse(readFileSync(join(dir, f), 'utf8')));
     assert.deepEqual(a.seeds, [401]);
-    assert.deepEqual(a.layouts.map((l: any) => l.habits.shortestWay.scores), b.layouts.map((l: any) => l.habits.shortestWay.scores));
-    assert.ok(a.layouts[0].habits.shortestWay.scores[0] > 0);
+    assert.deepEqual(a.variants[0].layouts.map((l: any) => l.habits.shortestWay.scores), b.variants[0].layouts.map((l: any) => l.habits.shortestWay.scores));
+    assert.ok(a.variants[0].layouts[0].habits.shortestWay.scores[0] > 0);
   } finally { rmSync(dir, { recursive: true }); }
+});
+test('box walls are always written bottom, top, left, right', () => {
+  assert.deepEqual(boxWalls(1, 2, 3, 5, 'b').map(w => [w.x1, w.y1, w.x2, w.y2]), [[1, 3, 2, 3], [1, 5, 2, 5], [1, 3, 1, 5], [2, 3, 2, 5]]);
+});
+test('settings test changes one setting at a time by 20%, and rain is v0 x 0.7 and l x 1.1', () => {
+  const st = SETS.find(s => s.id === 'temple-settings')!;
+  assert.equal(st.variants.length, 13); // the engine as it is, plus 12 cases
+  for (const v of st.variants.slice(1)) {
+    const p = scaled(PARAMS, v.scale), diff = (Object.keys(PARAMS) as (keyof typeof PARAMS)[]).filter(k => p[k] !== PARAMS[k]);
+    assert.equal(diff.length, 1); assert.ok(Math.abs(Math.abs(p[diff[0]] / PARAMS[diff[0]] - 1) - 0.2) < 1e-9);
+  }
+  const rain = scaled(PARAMS, SETS.find(s => s.id === 'temple-rain')!.variants[1].scale);
+  assert.ok(Math.abs(rain.v0 - PARAMS.v0 * 0.7) < 1e-9 && Math.abs(rain.l - PARAMS.l * 1.1) < 1e-9 && rain.T === PARAMS.T);
+});
+test('the repair is the smallest slide under the line under both habits', () => {
+  const o = [{ size: 2, worse: [5, 14] }, { size: 1, worse: [10, 16] }, { size: 3, worse: [1, 9] }];
+  assert.equal(smallestUnder(o, 15)?.size, 2); assert.equal(smallestUnder(o, 12)?.size, 3); assert.equal(smallestUnder(o, 1), null);
+  const file = (w: (s: number) => [number | null, number | null]) => ({ tag: 't', variants: [{ layouts: SLIDES.map(s => ({ id: `slide-${s}`, habits: { avoidQueues: { worsePctThanReference: w(s)[0] }, shortestWay: { worsePctThanReference: w(s)[1] } } })) }] });
+  const c = chooseRepair(file(s => [20 - s * 4, 30 - s * 5]));
+  assert.equal(c.under15!.size, 3.5); assert.equal(c.repair.slide, 3.5); assert.equal(c.under12!.size, 4);
+  const none = chooseRepair(file(s => [50, s === 4 ? 20 : null]));
+  assert.equal(none.under15, null); assert.equal(none.repair.slide, 4); assert.match(none.repair.label, /did NOT pass/);
+  assert.equal(sets(c.repair).find(s => s.id === 'temple-rain')!.layouts.find(l => l.id === 'repair')!.changes.length, 2);
 });
 test('if git cannot be read, the commit and uncommitted changes are saved as unknown, never as "no changes"', () => {
   const broken = gitState(() => { throw new Error('git not found'); });

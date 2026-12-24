@@ -42,6 +42,10 @@ export function saveNew(dir: string, base: string, text: string): string {
     catch (e: any) { if (e.code !== 'EEXIST') throw e; }
   }
 }
+/** Smallest option whose worse % is below the line under every habit, or null. Options are tried smallest first. */
+export function smallestUnder<T extends { size: number; worse: number[] }>(options: T[], line: number): T | null {
+  return [...options].sort((a, b) => a.size - b.size).find(o => o.worse.every(w => w < line)) ?? null;
+}
 /** JSON cannot hold Infinity; write it as null and say so in the file. */
 export const json = (o: unknown) => JSON.stringify(o, (_, v) => typeof v === 'number' && !Number.isFinite(v) ? null : v, 1) + '\n';
 
