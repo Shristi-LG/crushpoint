@@ -1,6 +1,8 @@
 // Ten layouts the tool was not designed around. Pass rules were fixed before the first run:
 //  finishes - everyone reaches an exit in every unchanged run
 //  holds    - the recommended fix beats no change on all fresh crowds (6 unless --crowds is given)
+//  Also saved for each layout: wonOn (crowds where the fix beat no change, out of `of`) and averageChangePct.
+//  The rule for the re-run after the engine fixes is written in docs/ten-layout-rule.md.
 //  best     - no other shortlisted fix is more than 5% better on the fresh crowds
 // Usage: node scripts/challenge.ts [from] [to] [--crowds 6] [--tag after-engine-fixes]
 //   Without --tag it writes data/challenge.json as before (only when all ten ran). With --tag it saves a new dated file in
@@ -26,7 +28,9 @@ if (isMainThread) {
     const of = (id: number) => FRESH.map(s => r.find(q => q.id === id && q.seed === s)!.risk), avg = (id: number) => of(id).reduce((s, q) => s + q.exposure, 0) / FRESH.length;
     const means = opts.map((_, i) => avg(i)), base = of(0), pick = f.best.length ? of(1) : null;
     out.push({ k, layout: t.name, people: base[0].placed, tried: f.tried, finishes: base.every(b => b.left === 0), before: Math.round(means[0]), fix: f.best[0]?.fix.label ?? '(none helps)', after: pick ? Math.round(means[1]) : null,
-      change: pick ? Math.round((means[1] / means[0] - 1) * 100) + '%' : null, ifUnguided: f.best[0] ? Math.round(f.best[0].unguided * 100) + '%' : null, holds: pick ? pick.every((p, i) => p.left <= base[i].left && p.exposure < base[i].exposure) : null, best: pick ? Math.min(...means.slice(1)) >= means[1] * 0.95 : null });
+      change: pick ? Math.round((means[1] / means[0] - 1) * 100) + '%' : null, ifUnguided: f.best[0] ? Math.round(f.best[0].unguided * 100) + '%' : null, holds: pick ? pick.every((p, i) => p.left <= base[i].left && p.exposure < base[i].exposure) : null,
+      // how close it came: crowds where the fix beat no change, and the average change, so a near miss is clear
+      wonOn: pick ? pick.filter((p, i) => p.left <= base[i].left && p.exposure < base[i].exposure).length : null, of: FRESH.length, averageChangePct: pick && means[0] > 0 ? +((means[1] / means[0] - 1) * 100).toFixed(1) : null, best: pick ? Math.min(...means.slice(1)) >= means[1] * 0.95 : null });
   }));
   out.sort((a, b) => a.k - b.k); for (const o of out) delete o.k;
   console.table(out); console.log(((Date.now() - t0) / 1000).toFixed(0) + ' s'); pool.forEach(w => w.terminate());
