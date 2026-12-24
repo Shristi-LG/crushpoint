@@ -19,6 +19,8 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { assess, type Risk } from '../src/sim/risk.ts';
 import { Sim } from '../src/sim/sim.ts';
 import { PARAMS } from '../src/sim/params.ts';
@@ -65,8 +67,9 @@ if (!isMainThread) {
 } else {
   const { values: o } = parseArgs({ options: {
     estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1' }, tag: { type: 'string' }, note: { type: 'string' },
-    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' },
+    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' },
   } });
+  if (o.resume && !/^\d{8}-\d{6}$/.test(o.resume)) { console.error('--resume takes the run id printed at the start, like 20261224-230000'); process.exit(1); }
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
   const K = +o.stalls, SPACING = +o.spacing, W = o.workers ? +o.workers : availableParallelism() - 1;
   const SCREEN = [5001, 5002, 5003], CONFIRM = Array.from({ length: 20 }, (_, i) => 6001 + i), TRAFFIC_SEED = 4999, TOP = 5;
@@ -192,6 +195,8 @@ if (!isMainThread) {
   }
 
   const t0 = Date.now(), started = new Date(), git = gitState();
+  // One id for the whole run: every venue file carries it, so --resume <id> skips the venues already saved.
+  const runId = o.resume ?? stamp(started);
   if (git.warning) console.warn(`WARNING: ${git.warning}`);
   const pickingHistory = 'Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that "20% of the crowd passes" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.';
   const rules = { ...RULES, spotSpacing: SPACING, pickingHistory, repairUnderPct: MARGIN, repairCloseUnderPct: BORDERLINE, stallPositionsPerDirection: K, screenSeeds: SCREEN, confirmSeeds: CONFIRM, trafficSeed: TRAFFIC_SEED, topPerVenue: TOP, repairSteps: STEPS,
@@ -229,7 +234,11 @@ if (!isMainThread) {
   }
 
   const results: any[] = [];
+  console.log(`Run id ${runId}. If this stops, start it again with the same options and --resume ${runId}`);
+  const slugOf = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fileOf = (name: string) => join(o.out!, `${['scout', o.tag, slugOf(name), runId].filter(Boolean).join('-')}.json`);
   for (const v of chosen) {
+    if (existsSync(fileOf(v.name))) { results.push(JSON.parse(readFileSync(fileOf(v.name), 'utf8')).venue); console.log(`${v.name}: already saved in this run, skipped`); continue; }
     const vt = Date.now(), L = v.layout, s = await singlesFor(v), mods = s.mods;
     console.log(`${v.name}: ${s.singles.filter(x => x.kept).length}/${mods.length} single changes kept, ${s.pairs.length} pairs`);
     // pairs
@@ -276,14 +285,13 @@ if (!isMainThread) {
       rechecks: rechecks.map(({ a, b, ...r }) => r), allCandidates: cands.map(({ a, b, ...r }) => r), blocked: blocked.map(({ a, b, ...r }) => r),
     };
     results.push(out);
-    const slug = v.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-    const path = saveNew(o.out!, ['scout', o.tag, slug, stamp(started)].filter(Boolean).join('-'), json(header({ venue: out })));
+    const path = saveNew(o.out!, ['scout', o.tag, slugOf(v.name), runId].filter(Boolean).join('-'), json(header({ venue: out, runId })));
     const best = out.rechecks.find(r => r.confirmed);
     console.log(`${v.name}: ${out.pairsTested} pairs, ${out.candidates} candidates, ${out.blockedPairs} blocked, ${out.confirmedClashes} confirmed${best ? `; best: ${best.changes.join(' + ')} ${pct(best.pair.avoidQueues.worsePct)} / ${pct(best.pair.shortestWay.worsePct)}, ${best.distanceM} m apart; repair: ${best.repair.label}` : ''}. Saved ${path} (${out.minutes} min)`);
   }
   pool.forEach(w => w.terminate());
   if (chosen.length > 1) {
-    const path = saveNew(o.out!, ['scout', o.tag, stamp(started)].filter(Boolean).join('-'), json(header({ durationMin: +((Date.now() - t0) / 60000).toFixed(1), cpuMin: +(cpuMs / 60000).toFixed(1), venues: results })));
+    const path = saveNew(o.out!, ['scout', o.tag, runId].filter(Boolean).join('-'), json(header({ runId, durationMin: +((Date.now() - t0) / 60000).toFixed(1), cpuMin: +(cpuMs / 60000).toFixed(1), venues: results })));
     console.log(`Saved ${path}`);
   }
   console.table(results.map(v => {
