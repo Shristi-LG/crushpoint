@@ -40,7 +40,7 @@ Fitted on gaps of 0.9, 1.4 and 2.0 m, then tested on seven other widths from the
 The layouts in `data/test-layouts.ts` and the pass rules were written before the first run. Re-run with `node scripts/challenge.ts` (about 2 minutes).
 
 - Everyone got out in all ten; nobody got stuck.
-- It recommended a fix in seven. **Five held up on six fresh random crowds; two did not.** Both failures were gains under 10%, so the app now marks small gains as possibly chance.
+- It recommended a fix in seven. **Five held up on six fresh random crowds; two did not.** Both failures were gains under 10%, so the app now marks small gains as possibly chance. When crowding is under 5 person-minutes (our own cut-off, not a safety limit) it shows no percentages, so for Subway corner it now suggests volunteers instead of its small fix.
 - In three layouts it said nothing helps, including one with no crowding and one with nothing movable.
 
 This test also exposed a flaw that we fixed: everyone took the shortest way out, so 1,177 of 1,200 people squeezed into a newly opened side lane. People now move away from slow queues, and every shortlisted fix is tested both ways. In that layout, opening the lane cuts crowding by about 10% if volunteers send people both ways, and makes it about 150% worse if nobody does. Fixes are ranked by the worse case.

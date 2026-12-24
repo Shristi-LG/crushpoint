@@ -10,7 +10,7 @@ import { density, draw, fit, type Sel, type View } from './render.ts';
 import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finder.ts';
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
-import { nextName } from './verdict.ts';
+import { nextName, small, verdict } from './verdict.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
@@ -87,8 +87,6 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', 
 function btn(text: string, cls: string, on: () => void, id = '') { const b = el('button', cls, text); b.onclick = on; if (id) b.id = id; return b; }
 const mins = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const pct = (r: Result) => `${Math.round(r.change * 100)}%`.replace('-', '−');
-// In our ten-layout test, the only fixes that failed to hold up were gains under 10%.
-const small = (r: Result) => r.change > -0.1;
 const GUIDE = 'This only works if volunteers send people both ways.';
 const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n, s.stranded, layout.exits.length); };
 
@@ -118,15 +116,19 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
   } else if (!found) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
   if (found) {
-    p.append(el('h3', '', found.best.length ? `Best of ${found.tried} changes tested, safest first` : `None of the ${found.tried} changes tested helps`));
-    if (!found.best.length) p.append(el('p', 'soft', found.tried ? 'Every single change left the crowd as packed, or more. Try a bigger redesign in Edit layout, or fewer people.' : 'Add barricades or closed gates in Edit layout, so there is something to change.'));
+    const v = verdict(found), lots = `Best of ${found.tried} changes tested, safest first`;
+    if (v === 'calm') p.append(el('h3', '', 'Very little crowding found'), el('p', 'soft', 'Almost nobody was packed tight, whichever way people went, so there is nothing here worth changing. Try more people to see where it starts to fail.'));
+    else if (v === 'spread') p.append(el('h3', '', 'Little crowding, if people spread out'), el('p', 'warn', `If everyone takes the shortest way instead, people spend ${Math.round(found.base.shortest)} person-minutes packed tight. Put volunteers where people choose a way out, and send them every way.`));
+    else p.append(el('h3', '', v === 'none' ? `None of the ${found.tried} changes tested helps` : v === 'weak' ? 'No single change helps much here' : lots));
+    if (v === 'weak') p.append(el('p', 'soft', `${lots}. Click one to see it. A bigger redesign, or fewer people, may be needed.`));
+    if (v === 'none') p.append(el('p', 'soft', found.tried ? 'Every single change left the crowd as packed, or more. Try a bigger redesign in Edit layout, or fewer people.' : 'Add barricades or closed gates in Edit layout, so there is something to change.'));
     const ul = el('ul', 'fixes');
-    for (const r of found.best) {
+    if (v === 'weak' || v === 'good') for (const r of found.best) {
       const b = btn('', '', () => { picked = r; restart(); });
-      b.append(el('span', '', r.fix.label), el('b', '', pct(r)), el('small', '', `Crowd out in ${mins(r.clearTime)}${needsGuiding(r) ? '. Needs people directing the crowd' : ''}${small(r) ? '. Small gain, may be chance' : ''}`));
+      b.append(el('span', '', r.fix.label), el('b', '', pct(r)), el('small', '', `Crowd out in ${mins(r.clearTime)}${needsGuiding(r) ? r.unguided > 0.05 ? `. Only with volunteers: about ${Math.round(r.unguided * 100)}% worse without` : '. Needs people directing the crowd' : ''}${small(r) ? '. Small gain, may be chance' : ''}`));
       b.setAttribute('aria-pressed', String(picked === r)); ul.append(el('li', '', '', b));
     }
-    p.append(ul);
+    if (ul.childElementCount) p.append(ul);
   }
   const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; p.append(plan);
   const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
@@ -199,7 +201,7 @@ async function find() {
   try {
     const r = await f.result;
     if (finder !== f) return;
-    finder = null; found = r; picked = r.best[0] ?? null;
+    finder = null; found = r; picked = verdict(r) === 'good' ? r.best[0] : null;
     if (picked) restart(); else paint();
   } catch (e) {
     if (finder === f) finder = null;
