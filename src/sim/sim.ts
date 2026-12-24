@@ -146,6 +146,8 @@ export class Sim {
         const [px, py] = closestOnWall(w, X, Y), rx = X - px, ry = Y - py, s = Math.hypot(rx, ry);
         if (s < p.wallGap && s > 1e-9) { X = px + rx / s * p.wallGap; Y = py + ry / s * p.wallGap; }
       }
+      // The edge of the map holds people in like a fence: off the map there are no routes, so nobody would find the way back.
+      X = Math.max(p.wallGap, Math.min(this.lay.width - p.wallGap, X)); Y = Math.max(p.wallGap, Math.min(this.lay.height - p.wallGap, Y));
       if (separated(walls, xi, yi, X, Y)) { X = xi; Y = yi; }
       this.nxp[i] = X; this.nyp[i] = Y;
     }
