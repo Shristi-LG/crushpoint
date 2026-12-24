@@ -103,8 +103,11 @@ function five(r: Repair): LayoutSpec[] {
     { id: 'stall', label: 'Stall added', changes: [stall(B.stallX)] },
     { id: 'both', label: 'Both', changes: [B.barrier, stall(B.stallX)] },
     { id: 'repair', label: r.label, changes: [B.barrier, stall(B.stallX + r.slide)] },
+    // Bigger slides too, to see which one stays under 15% in every settings case (the 2 m repair did not).
+    ...EXTRA_SLIDES.filter(s => s !== r.slide).map(s => ({ id: `slide-${s}`, label: `Both, stall slid ${s} m along`, changes: [B.barrier, stall(B.stallX + s)] })),
   ];
 }
+export const EXTRA_SLIDES = [2.5, 3];
 const PCT = [-20, 20], SETTINGS = ['v0', 'T', 'l', 'a', 'D', 'tau'] as const;
 /** A fallen person: 0.5 m along the lane, 0.7 m across, in the middle of the 2 m gap beside the barrier (y 12 to 14) in the approved plan. */
 const fallen: Change = { kind: 'addBox', name: 'a fallen person', x1: 23.75, x2: 24.25, y1: 12.65, y2: 13.35 };
