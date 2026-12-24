@@ -7,6 +7,7 @@ Runs entirely in the browser. Nothing you draw or upload leaves your device.
 - **Watch crowd:** a live simulation showing where people get packed tight.
 - **Find a fix:** tests every single barricade move, removal and gate opening, re-tests the best five on new random crowds, with and without people being directed, and shows before and after side by side.
 - **Printable plan:** one A4 page for volunteers with the map, the change to make, the spots to watch and when, and what to do.
+- **Does it work?** A page showing the results against real crowds and all ten test layouts, including the two failures.
 - **Edit layout:** draw walls, barricades, closed gates, exits and crowds, or trace over a floor plan. Save to a file or share a link.
 
 The example venues are fictional.

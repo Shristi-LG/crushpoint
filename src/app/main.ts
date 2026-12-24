@@ -128,11 +128,13 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     p.append(ul);
   }
   const plan = btn(planning ? 'Preparing the plan…' : 'Printable plan for volunteers', 'quiet', openPlan, 'plan'); plan.disabled = bad || planning || !!finder; p.append(plan);
+  const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
     el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 4.8% on average.'),
     el('p', 'small', 'People here move away from slow queues when another way looks quicker, but they guess the wait too low. Every fix is also tested with everyone taking the shortest way.'),
     el('p', 'small', 'Those crowds were calm and about 180 strong. Pushing, falling and panic are not modelled, so real danger can be higher. This is a planning aid, not a safety certificate. Have a qualified person check your plan.'),
+    el('p', 'small', '', proof),
     el('p', 'small soft', 'Crowd data: Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2. Example venues are fictional.')));
 }
 function field(label: string, input: HTMLInputElement, id: string) { input.id = id; return el('label', 'field', label, input); }

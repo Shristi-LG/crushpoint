@@ -13,7 +13,8 @@ button{cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:
 button.quiet{background:none;color:var(--ink)}
 button:disabled{opacity:.5;cursor:default}
 :is(button,select,input,canvas,summary):focus-visible{outline:3px solid #2b7cff;outline-offset:2px}
-header button.quiet{margin-left:auto;color:#fff;border-color:#ffffff66}
+header a{margin-left:auto;color:#fff;min-height:44px;display:inline-flex;align-items:center}
+header button.quiet{color:#fff;border-color:#ffffff66}
 select,input{border:1.5px solid var(--soft);background:#fff;color:var(--ink);padding:0 10px;max-width:100%}
 label{display:inline-flex;align-items:center;gap:8px}
 .seg{display:flex}
@@ -51,12 +52,13 @@ progress{width:100%;height:12px;accent-color:var(--good)}
 .field{display:grid;grid-template-columns:1fr 150px;align-items:center}
 details{border-top:1px solid var(--rule);padding-top:12px}
 summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
+#panel a{color:var(--good);font-weight:600}
 @media(max-width:860px){
   html,body{height:auto}
   main{grid-template-columns:minmax(0,1fr)}
   #stage{height:62vh;min-height:380px}
   h2{font-size:28px}.big{font-size:68px}
-  header{padding-inline:16px}header button.quiet{margin-left:0}
+  header{padding-inline:16px}header a{margin-left:0}
   #panel{padding:20px 16px}
 }
 #sheet{position:fixed;inset:0;z-index:5;overflow:auto;background:#5d6f66;padding:0 16px 32px}
@@ -83,3 +85,19 @@ summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
   .page .blank input{min-height:24px}
 }
 @media print{:focus-visible{outline:none!important}}
+#evidence{display:block;width:100%;max-width:820px;min-height:auto;margin:0 auto;padding:36px 20px 56px;flex:none}
+#evidence h2{font-size:52px}#evidence h3{font-size:30px;margin-bottom:10px}
+#evidence section{margin-top:44px}#evidence p{margin:10px 0;max-width:68ch}#evidence .lead{font-size:20px}
+#evidence ul{padding-left:20px;display:grid;gap:8px;max-width:68ch}
+#evidence figure{margin:22px 0}figcaption{font-weight:600}
+#key{display:flex;flex-wrap:wrap;gap:4px 20px;margin:8px 0;font-size:14px}#key span{display:inline-flex;align-items:center;gap:6px}
+#chart{position:relative}#chart svg{display:block}#chart text{font-size:14px;fill:var(--soft)}
+.grid{stroke:var(--rule)}.range{stroke:#1f6fd1;stroke-width:2}
+.sim{fill:#1f6fd1;stroke:#fff;stroke-width:2}.sim.tuned{fill:#fff;stroke:#1f6fd1}.real{fill:#d9691e;stroke:#fff;stroke-width:1.5}
+.tip{position:absolute;top:0;width:210px;background:var(--ink);color:#fff;padding:8px 10px;border-radius:6px;font-size:14px;pointer-events:none}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+caption{text-align:left;color:var(--soft);font-size:14px;padding:6px 0}
+th,td{text-align:left;padding:9px 14px 9px 0;border-top:1px solid var(--rule);vertical-align:top}tbody th{font-weight:600}
+td.bad{color:var(--hot);font-weight:600}
+@media(max-width:860px){#evidence h2{font-size:40px}#ten table{min-width:620px}#fit-table table{min-width:560px}}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Does CrushPoint work?</title>
+<meta name="description" content="How CrushPoint compares with recordings of real crowds, how its fixes held up on ten layouts, and what it cannot tell you.">
+<meta name="theme-color" content="#0f3a2b">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317503d'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff5436'/%3E%3C/svg%3E">
+</head>
+<body>
+<header><h1>CrushPoint</h1><a href="./">Open the planner</a></header>
+<main id="evidence">
+  <h2>Does it work?</h2>
+  <p class="lead">We checked it in two ways: against recordings of real people, and on ten layouts it was not designed around. Two of its seven recommendations failed. They are shown below too.</p>
+
+  <section>
+    <h3>Against real crowds</h3>
+    <p id="fit"></p>
+    <figure>
+      <figcaption>People per second getting through a gap</figcaption>
+      <div id="key"></div>
+      <div id="chart"></div>
+    </figure>
+    <details><summary>See the numbers, with crowd density</summary><div class="scroll" id="fit-table"></div></details>
+    <p class="soft">The weakest point is the narrowest gap, 0.9 m, where the simulation lets through about <span id="narrow"></span> fewer people than in reality. That width was used for tuning, so it is not part of the average above.</p>
+  </section>
+
+  <section>
+    <h3>On ten new layouts</h3>
+    <p>We wrote the layouts and the pass rules before the first run. A fix holds up only if it beats no change on all six fresh random crowds.</p>
+    <p id="score"></p>
+    <div class="scroll" id="ten"></div>
+    <p class="soft">Crowding is person-minutes spent at 4 or more people per square metre. Both failures were gains under 10%, so the app now marks gains that small as possibly chance. Subway corner had so little crowding that the app now suggests volunteers there instead of that move. We improved the tool after the first run, so this is not a fully blind test.</p>
+  </section>
+
+  <section>
+    <h3>The mistake this test caught</h3>
+    <p>At first, everyone took the shortest way out. When a side lane opened on Market street, 1,177 of 1,200 people squeezed into it. People now move away from slow queues, and every shortlisted fix is also tested with everyone taking the shortest way. That is how the app can warn you when a fix only works with volunteers.</p>
+  </section>
+
+  <section>
+    <h3>What it cannot tell you</h3>
+    <ul>
+      <li>The real data covers about 180 people (soldiers) walking calmly through one gap. Larger crowds go beyond what we checked.</li>
+      <li>Pushing, falling, panic and people walking in opposite directions are not modelled, so real danger can be higher.</li>
+      <li>Above about 5 people per square metre it has not been checked, so the app only says “over 5”.</li>
+      <li>How people choose a way out is an assumption, not measured. In our check they guessed the wait at about half its real length.</li>
+      <li>It is a planning aid, not a safety certificate. Agree your plan with security staff or the police.</li>
+    </ul>
+  </section>
+
+  <p class="small soft">Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1). Crowd model: Tordeux, Chraibi and Seyfried (2016). All layouts are fictional.</p>
+</main>
+<script type="module" src="/src/app/evidence.ts"></script>
+</body>
+</html>
