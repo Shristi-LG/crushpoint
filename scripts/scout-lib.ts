@@ -41,7 +41,10 @@ export function segHitsBox(s: Seg, b0: Box, pad = 0): boolean {
   return edges.some(e => segsClash(s, e));
 }
 export const rectBox = (r: Rect): Box => ({ x1: r.x, x2: r.x + r.w, y1: r.y, y2: r.y + r.h });
-export const boxesOverlap = (a: Box, b: Box, pad = 0) => a.x1 < b.x2 + pad && b.x1 < a.x2 + pad && a.y1 < b.y2 + pad && b.y1 < a.y2 + pad;
+/** Same tolerance as the engine's overlaps(): touching, or off by a rounding error, is not overlapping. */
+export const TOUCH = 1e-6;
+export const boxesOverlap = (a: Box, b: Box, pad = 0) => a.x1 < b.x2 + pad - TOUCH && b.x1 < a.x2 + pad - TOUCH && a.y1 < b.y2 + pad - TOUCH && b.y1 < a.y2 + pad - TOUCH;
+const shrink = (b: Box): Box => ({ x1: b.x1 + TOUCH, x2: b.x2 - TOUCH, y1: b.y1 + TOUCH, y2: b.y2 - TOUCH });
 const segInBounds = (s: Seg, L: Layout) => [s.x1, s.x2].every(v => v >= 0 && v <= L.width) && [s.y1, s.y2].every(v => v >= 0 && v <= L.height);
 
 /** Why a moved barrier is not allowed, or null. */
@@ -50,8 +53,8 @@ export function moveProblem(L: Layout, i: number, dx: number, dy: number): strin
   if (!segInBounds(s, L)) return 'outside the map';
   if (L.walls.some((q, k) => k !== i && segsClash(s, q))) return 'overlaps a wall';
   if ((L.stalls ?? []).some(st => overlaps(st, [s], []))) return 'overlaps a stall';
-  if (L.exits.some(e => segHitsBox(s, rectBox(e)))) return 'overlaps an exit';
-  if (L.spawns.some(p => segHitsBox(s, rectBox(p)))) return 'overlaps the crowd area';
+  if (L.exits.some(e => segHitsBox(s, shrink(rectBox(e))))) return 'overlaps an exit';
+  if (L.spawns.some(p => segHitsBox(s, shrink(rectBox(p))))) return 'overlaps the crowd area';
   return null;
 }
 const asStall = (b: Box) => makeStall(b.x1, b.y1, +(b.x2 - b.x1).toFixed(3), +(b.y2 - b.y1).toFixed(3), 'scout stall');
@@ -92,7 +95,9 @@ export function applyMods(L: Layout, mods: Mod[]): Layout {
 /** The scout's rules, fixed before the run. */
 export const RULES = {
   singleUnderPct: 12, clashOverPct: 30, clashMinPersonMinutes: 30, confirmAloneUnderPct: 15,
-  minPassShare: 0.2, stallSpacing: 3,
+  minPassShare: 0.2,
+  /** A stall moved as a repair must stay where at least this share of the crowd walks (so it is not pushed outside). */
+  repairMinPassShare: 0.01,
 };
 export interface Stats { mean: number[]; ref: number[]; left: number }
 const worse = (m: number, r: number) => r > 0 ? (m - r) / r * 100 : (m > 0 ? Infinity : 0);
@@ -101,3 +106,25 @@ export const fineAlone = (s: Stats, line: number) => s.left === 0 && s.mean.ever
 /** A clash: more than 30% AND at least 30 person-minutes worse in every habit. */
 export const isClash = (s: Stats) => s.mean.every((m, h) => worse(m, s.ref[h]) > RULES.clashOverPct && m - s.ref[h] >= RULES.clashMinPersonMinutes);
 export const worsePcts = (s: Stats) => s.mean.map((m, h) => worse(m, s.ref[h]));
+
+// ---------- stall spots
+export interface Spot { box: Box; pass: number; atWall: boolean; fine: boolean }
+/** Whether a stall stands right against a wall or stall (touching it), as real stalls often do. */
+export function touchesWall(L: Layout, b: Box): boolean {
+  const g = 0.05, grown = { x1: b.x1 - g, x2: b.x2 + g, y1: b.y1 - g, y2: b.y2 + g };
+  return !overlaps(asStall(b), solid(L), L.stalls ?? []) && overlaps(asStall(grown), solid(L), L.stalls ?? []);
+}
+/** Picks the stall spots to pair up, after every spot has been tested alone:
+ *  only spots that were fine alone; half against a wall and half in the open (one group fills in if the other runs
+ *  short); busiest first, ties by position; at least `spacing` metres apart (centre to centre). */
+export function pickSpots(spots: Spot[], k: number, spacing: number): Spot[] {
+  const order = (a: Spot, b: Spot) => b.pass - a.pass || a.box.x1 - b.box.x1 || a.box.y1 - b.box.y1;
+  const fine = spots.filter(s => s.fine).sort(order), picked: Spot[] = [];
+  const c = (s: Spot) => [(s.box.x1 + s.box.x2) / 2, (s.box.y1 + s.box.y2) / 2];
+  const far = (s: Spot) => picked.every(q => { const [ax, ay] = c(s), [bx, by] = c(q); return Math.hypot(ax - bx, ay - by) >= spacing - TOUCH; });
+  const take = (pool: Spot[], upTo: number) => { for (const s of pool) { if (picked.length >= upTo) break; if (!picked.includes(s) && far(s)) picked.push(s); } };
+  const wall = fine.filter(s => s.atWall), open = fine.filter(s => !s.atWall);
+  take(wall, Math.ceil(k / 2)); take(open, k); take(wall, k);
+  return picked;
+}
+

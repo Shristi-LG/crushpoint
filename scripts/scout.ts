@@ -25,28 +25,36 @@ import { PARAMS } from '../src/sim/params.ts';
 import type { Layout } from '../src/sim/types.ts';
 import { VENUES } from '../src/app/venues.ts';
 import { TEN } from '../data/test-layouts.ts';
-import { RULES, applyMods, boxProblem, moveProblem, pairOk, fineAlone, isClash, worsePcts, type Box, type Mod, type Stats } from './scout-lib.ts';
+import { RULES, applyMods, boxProblem, moveProblem, pairOk, fineAlone, isClash, worsePcts, pickSpots, touchesWall, type Box, type Mod, type Stats } from './scout-lib.ts';
 import { gitState, heldOn, json, saveNew, stamp, summary } from './results-lib.ts';
 import { BORDERLINE, MARGIN } from './results-all-lib.ts';
 
 const G = 0.5; // traffic grid, m
 type Job = { k: string; layout: Layout; seed: number; adapt: boolean; traffic?: boolean };
-type Reply = { k: string; ms: number; risk?: Risk; stranded?: number; counts?: Int32Array; placed?: number };
+type Reply = { k: string; ms: number; risk?: Risk; stranded?: number; across?: Float32Array; along?: Float32Array; placed?: number };
 
 if (!isMainThread) {
   parentPort!.on('message', (j: Job) => {
     const t = performance.now();
     if (j.traffic) {
-      const s = new Sim(j.layout, PARAMS, j.seed, { adapt: j.adapt }), nx = Math.ceil(j.layout.width / G), ny = Math.ceil(j.layout.height / G);
-      const counts = new Int32Array(nx * ny), last = new Int32Array(s.n).fill(-1);
+      // Which 0.5 m squares each person walked through; then, for every 1 x 2 m spot (both ways round), the share of
+      // the crowd that walked through any part of it.
+      const s = new Sim(j.layout, PARAMS, j.seed, { adapt: j.adapt }), nx = Math.ceil(j.layout.width / G), ny = Math.ceil(j.layout.height / G), cells = nx * ny;
+      const seen = new Uint8Array(s.n * cells);
       while (s.exited < s.n && s.time < 600) {
         s.step();
-        for (let i = 0; i < s.n; i++) if (s.alive[i]) {
-          const c = Math.min(ny - 1, Math.max(0, Math.floor(s.y[i] / G))) * nx + Math.min(nx - 1, Math.max(0, Math.floor(s.x[i] / G)));
-          if (c !== last[i]) { counts[c]++; last[i] = c; }
-        }
+        for (let i = 0; i < s.n; i++) if (s.alive[i]) seen[i * cells + Math.min(ny - 1, Math.max(0, Math.floor(s.y[i] / G))) * nx + Math.min(nx - 1, Math.max(0, Math.floor(s.x[i] / G)))] = 1;
       }
-      parentPort!.postMessage({ k: j.k, ms: performance.now() - t, counts, placed: s.n });
+      const share = (cw: number, ch: number) => {
+        const out = new Float32Array(cells);
+        for (let j0 = 0; j0 + ch <= ny; j0++) for (let i0 = 0; i0 + cw <= nx; i0++) {
+          let n = 0;
+          for (let p = 0; p < s.n; p++) { const b = p * cells; let hit = 0; for (let jj = j0; jj < j0 + ch && !hit; jj++) for (let ii = i0; ii < i0 + cw; ii++) if (seen[b + jj * nx + ii]) { hit = 1; break; } n += hit; }
+          out[j0 * nx + i0] = n / Math.max(1, s.n);
+        }
+        return out;
+      };
+      parentPort!.postMessage({ k: j.k, ms: performance.now() - t, across: share(1 / G, 2 / G), along: share(2 / G, 1 / G), placed: s.n });
       return;
     }
     // People with no way out at all: report at once instead of simulating ten minutes of a stuck crowd.
@@ -56,11 +64,11 @@ if (!isMainThread) {
   });
 } else {
   const { values: o } = parseArgs({ options: {
-    estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, tag: { type: 'string' }, note: { type: 'string' },
+    estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1.5' }, tag: { type: 'string' }, note: { type: 'string' },
     workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' },
   } });
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
-  const K = +o.stalls, W = o.workers ? +o.workers : availableParallelism() - 1;
+  const K = +o.stalls, SPACING = +o.spacing, W = o.workers ? +o.workers : availableParallelism() - 1;
   const SCREEN = [5001, 5002, 5003], CONFIRM = Array.from({ length: 20 }, (_, i) => 6001 + i), TRAFFIC_SEED = 4999, TOP = 5;
   const HABITS = [true, false], HN = ['avoidQueues', 'shortestWay'] as const, STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4], REPAIR_CHECKS = 3;
 
@@ -103,11 +111,12 @@ if (!isMainThread) {
   const dist = (a: Mod, b: Mod) => +Math.hypot(a.point[0] - b.point[0], a.point[1] - b.point[1]).toFixed(1);
   const pct = (n: number | null) => n === null || !Number.isFinite(n) ? 'n/a' : `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
 
-  // ---------- the single changes for one venue
-  async function singlesFor(v: (typeof venues)[number]) {
+  // ---------- the plan for one venue: walkways, the non-stall changes, and every stall spot in a walkway
+  async function planFor(v: (typeof venues)[number]) {
     const L = v.layout, mods: Mod[] = [], skipped: Record<string, number> = {};
     const skip = (why: string, n = 1) => { skipped[why] = (skipped[why] ?? 0) + n; };
     const traffic = await run(HABITS.map(a => ({ k: `t|${a}`, layout: L, seed: TRAFFIC_SEED, adapt: a, traffic: true })), `${v.name}: walkways`);
+    const msTraffic = [...traffic.values()].reduce((a, q) => a + q.ms, 0) / traffic.size;
     L.walls.forEach((w, i) => {
       const name = w.name ?? `barrier ${i + 1}`, mid = (dx = 0, dy = 0): [number, number] => [(w.x1 + w.x2) / 2 + dx, (w.y1 + w.y2) / 2 + dy];
       if (w.kind === 'gate' && !w.open) mods.push({ item: `wall:${i}`, kind: 'open', label: `Open ${name}`, point: mid(), wall: i });
@@ -118,40 +127,49 @@ if (!isMainThread) {
       }
     });
     if (L.exits.length > 1) L.exits.forEach((e, k) => mods.push({ item: `exit:${k}`, kind: 'lock', label: `Lock exit ${k + 1} (x ${e.x} to ${e.x + e.w}, y ${e.y} to ${e.y + e.h})`, point: [e.x + e.w / 2, e.y + e.h / 2], exit: k }));
-    // stalls where at least 20% of the crowd passes in either habit, the busiest first, at least 3 m apart
-    const nx = Math.ceil(L.width / G), ny = Math.ceil(L.height / G), share = new Float32Array(nx * ny);
-    for (const a of HABITS) { const t = traffic.get(`t|${a}`)!; for (let c = 0; c < share.length; c++) share[c] = Math.max(share[c], t.counts![c] / Math.max(1, t.placed!)); }
-    for (const [bw, bh, way] of [[1, 2, 'across'], [2, 1, 'along']] as [number, number, string][]) {
-      const spots: { box: Box; pass: number }[] = [];
+    // every spot on a 0.5 m grid where at least 20% of the crowd passes in either habit, touching walls allowed
+    const nx = Math.ceil(L.width / G), ny = Math.ceil(L.height / G), passOf = (way: 'across' | 'along', x1: number, y1: number) => {
+      const i = Math.round(x1 / G), j = Math.round(y1 / G);
+      return i < 0 || j < 0 || i >= nx || j >= ny ? 0 : Math.max(...HABITS.map(a => traffic.get(`t|${a}`)![way]![j * nx + i]));
+    };
+    const spots: { way: string; bw: number; bh: number; box: Box; pass: number; atWall: boolean; mod: Mod }[] = [];
+    for (const [bw, bh, way] of [[1, 2, 'across'], [2, 1, 'along']] as [number, number, 'across' | 'along'][]) {
       for (let x1 = 0; x1 + bw <= L.width; x1 += 0.5) for (let y1 = 0; y1 + bh <= L.height; y1 += 0.5) {
-        const box = { x1, x2: x1 + bw, y1, y2: y1 + bh };
-        let pass = 0;
-        for (let j = Math.floor(y1 / G); j < Math.ceil(box.y2 / G); j++) for (let i = Math.floor(x1 / G); i < Math.ceil(box.x2 / G); i++) pass = Math.max(pass, share[j * nx + i]);
+        const box = { x1, x2: x1 + bw, y1, y2: y1 + bh }, pass = passOf(way, x1, y1);
         if (pass < RULES.minPassShare) continue;
         const p = boxProblem(L, box);
         if (p) { skip(`stall ${p}`); continue; }
-        spots.push({ box, pass });
+        const atWall = touchesWall(L, box);
+        spots.push({ way, bw, bh, box, pass, atWall, mod: { item: `stall:${x1},${y1},${way}`, kind: 'stall', label: `Stall ${bw} x ${bh} m at x ${x1} to ${box.x2}, y ${y1} to ${box.y2}${atWall ? ' (against a wall)' : ''}`, point: [(x1 + box.x2) / 2, (y1 + box.y2) / 2], box } });
       }
-      spots.sort((a, b) => b.pass - a.pass);
-      const picked: typeof spots = [];
-      for (const s of spots) {
-        if (picked.length >= K) break;
-        const c = [(s.box.x1 + s.box.x2) / 2, (s.box.y1 + s.box.y2) / 2];
-        if (picked.every(q => Math.hypot((q.box.x1 + q.box.x2) / 2 - c[0], (q.box.y1 + q.box.y2) / 2 - c[1]) >= RULES.stallSpacing)) picked.push(s);
-      }
-      skip(`stall spots in walkways not used (3 m spacing, or the limit of ${K} each way)`, spots.length - picked.length);
-      for (const s of picked) mods.push({ item: `stall:${s.box.x1},${s.box.y1},${way}`, kind: 'stall', label: `Stall ${bw} x ${bh} m at x ${s.box.x1} to ${s.box.x2}, y ${s.box.y1} to ${s.box.y2}`, point: [(s.box.x1 + s.box.x2) / 2, (s.box.y1 + s.box.y2) / 2], box: s.box });
     }
-    const A = await run([...jobsFor('ref', L, SCREEN), ...mods.flatMap((m, mi) => jobsFor(`s${mi}`, applyMods(L, [m]), SCREEN))], `${v.name}: single changes`);
-    const ref = collect(A, 'ref', SCREEN), msPer = [...A.values()].filter(q => q.risk).reduce((s, q) => s + q.ms, 0) / Math.max(1, [...A.values()].filter(q => q.risk).length);
-    const singles = mods.map((m, mi) => { const c = collect(A, `s${mi}`, SCREEN), st: Stats = { mean: c.mean, ref: ref.mean, left: c.left }; return { m, mi, c, worse: c.stranded ? null : worsePcts(st), kept: !c.stranded && fineAlone(st, RULES.singleUnderPct) }; });
-    const kept = singles.filter(s => s.kept), pairs: [number, number][] = [];
-    for (let a = 0; a < kept.length; a++) for (let b = a + 1; b < kept.length; b++) if (pairOk(L, kept[a].m, kept[b].m)) pairs.push([kept[a].mi, kept[b].mi]);
-    return { mods, skipped, ref, singles, pairs, msPer };
+    return { L, mods, spots, skipped, msTraffic, passOf };
+  }
+
+  // ---------- test every change and every stall spot alone, then pick the stall spots to pair up
+  async function singlesFor(v: (typeof venues)[number]) {
+    const { L, mods: fixed, spots, skipped, passOf } = await planFor(v);
+    const all = [...fixed, ...spots.map(s => s.mod)];
+    const A = await run([...jobsFor('ref', L, SCREEN), ...all.map((m, mi) => jobsFor(`s${mi}`, applyMods(L, [m]), SCREEN)).flat()], `${v.name}: single changes and stall spots`);
+    const ref = collect(A, 'ref', SCREEN), timed = [...A.values()].filter(q => q.risk), msPer = timed.reduce((a, q) => a + q.ms, 0) / Math.max(1, timed.length);
+    const tested = all.map((m, mi) => { const c = collect(A, `s${mi}`, SCREEN), st: Stats = { mean: c.mean, ref: ref.mean, left: c.left }; return { m, c, worse: c.stranded ? null : worsePcts(st), fine: !c.stranded && fineAlone(st, RULES.singleUnderPct) }; });
+    const spotTests = tested.slice(fixed.length);
+    const picked = new Set<Mod>();
+    for (const way of ['across', 'along']) {
+      const mine = spots.map((s, i) => ({ s, t: spotTests[i] })).filter(q => q.s.way === way);
+      for (const p of pickSpots(mine.map(q => ({ box: q.s.box, pass: q.s.pass, atWall: q.s.atWall, fine: q.t.fine })), K, SPACING)) picked.add(mine.find(q => q.s.box === p.box)!.s.mod);
+    }
+    const stallSpots = { tested: spots.length, fineAlone: spotTests.filter(t => t.fine).length, againstWall: spots.filter(s => s.atWall).length, picked: picked.size };
+    // the changes that go on to pairs: every non-stall change, and the picked stall spots (all with their single result)
+    const singles = tested.filter((t, i) => i < fixed.length || picked.has(t.m)).map(t => ({ ...t, kept: t.fine }));
+    const mods = singles.map(t => t.m);
+    const keptIdx = singles.map((t, i) => t.kept ? i : -1).filter(i => i >= 0), pairs: [number, number][] = [];
+    for (let a = 0; a < keptIdx.length; a++) for (let b = a + 1; b < keptIdx.length; b++) if (pairOk(L, mods[keptIdx[a]], mods[keptIdx[b]])) pairs.push([keptIdx[a], keptIdx[b]]);
+    return { mods, skipped, ref, singles, pairs, msPer, stallSpots, passOf };
   }
 
   // ---------- repair candidates for one confirmed pair: small moves of a stall or a moved barrier in it
-  function repairsFor(L: Layout, mods: Mod[], a: number, b: number) {
+  function repairsFor(L: Layout, mods: Mod[], a: number, b: number, passOf: (way: 'across' | 'along', x1: number, y1: number) => number) {
     const out: { size: number; label: string; mods: Mod[] }[] = [];
     for (const [mine, other] of [[a, b], [b, a]]) {
       const m = mods[mine], o2 = mods[other];
@@ -159,7 +177,8 @@ if (!isMainThread) {
         let n: Mod | null = null;
         if (m.kind === 'stall') {
           const box = { x1: m.box!.x1 + ux * d, x2: m.box!.x2 + ux * d, y1: m.box!.y1 + uy * d, y2: m.box!.y2 + uy * d };
-          if (!boxProblem(L, box)) n = { ...m, box, point: [m.point[0] + ux * d, m.point[1] + uy * d], label: `${m.label}, then slid ${d} m ${way}` };
+          const orient = box.x2 - box.x1 < box.y2 - box.y1 ? 'across' : 'along';
+          if (!boxProblem(L, box) && passOf(orient, box.x1, box.y1) >= RULES.repairMinPassShare) n = { ...m, box, point: [m.point[0] + ux * d, m.point[1] + uy * d], label: `${m.label}, then slid ${d} m ${way}` };
         } else if (m.kind === 'move') {
           const dx = m.dx! + ux * d, dy = m.dy! + uy * d;
           if ((dx || dy) && !moveProblem(L, m.wall!, dx, dy)) n = { ...m, dx, dy, point: [m.point[0] + ux * d, m.point[1] + uy * d], label: `${m.label}, then ${d} m more ${way}` };
@@ -174,15 +193,17 @@ if (!isMainThread) {
 
   const t0 = Date.now(), started = new Date(), git = gitState();
   if (git.warning) console.warn(`WARNING: ${git.warning}`);
-  const rules = { ...RULES, repairUnderPct: MARGIN, repairCloseUnderPct: BORDERLINE, stallPositionsPerDirection: K, screenSeeds: SCREEN, confirmSeeds: CONFIRM, trafficSeed: TRAFFIC_SEED, topPerVenue: TOP, repairSteps: STEPS,
+  const pickingHistory = 'Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that "20% of the crowd passes" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.';
+  const rules = { ...RULES, spotSpacing: SPACING, pickingHistory, repairUnderPct: MARGIN, repairCloseUnderPct: BORDERLINE, stallPositionsPerDirection: K, screenSeeds: SCREEN, confirmSeeds: CONFIRM, trafficSeed: TRAFFIC_SEED, topPerVenue: TOP, repairSteps: STEPS,
     inWords: [
-      `Single changes: 1 x 2 m stalls (engine stalls) both ways round where at least 20% of the crowd passes (at most ${K} spots each way, at least 3 m apart, busiest first), each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another.`,
+      `Single changes: each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another, and 1 x 2 m stalls (engine stalls, both ways round).`,
+      `Stall spots: every spot on a 0.5 m grid where at least 20% of the crowd passes is tested alone first. Then, among spots that are fine alone, up to ${K} each way are picked, half against a wall and half in the open, busiest first, at least ${SPACING} m apart.`,
       'Skipped: changes that stand on a wall, a stall, an exit, the starting crowd area, or (in pairs) the other item. Touching is allowed, as in the engine.',
       'Kept alone: less than 12% worse than the approved plan in both habits on 3 crowds, nobody left inside.',
       'Pairs: only two different items. Candidate: more than 30% AND at least 30 person-minutes worse in both habits on 3 crowds.',
       'Blocked: a pair that leaves people inside (or with no way out at all). Listed apart, not re-tested.',
       'Confirmed: on 20 new crowds the pair is still more than 30% and at least 30 person-minutes worse in both habits, nobody left inside, and each change alone is less than 15% worse in both habits.',
-      `Repair: slide a stall of the pair, or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the ${REPAIR_CHECKS} smallest that pass checked on the same 20 crowds. Smallest under ${MARGIN}% in both habits; else under ${BORDERLINE}% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.`,
+      `Repair: slide a stall of the pair (it must stay where at least 1% of the crowd walks, so it is not pushed outside), or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the ${REPAIR_CHECKS} smallest that pass checked on the same 20 crowds. Smallest under ${MARGIN}% in both habits; else under ${BORDERLINE}% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.`,
       'Locking an exit removes it as a destination; the opening itself stays in the map. Opening a gate uses the engine\'s "open" flag.',
       'Distance: metres between the two items (stall centre, moved barrier middle, gate middle, exit centre).',
     ] };
@@ -192,16 +213,18 @@ if (!isMainThread) {
     score: 'Person-minutes spent at 4 or more people per m2. Lower is better.', ...extra,
   });
 
-  // ---------- estimate only: walkways and single changes for every venue, then the time the pairs would take
+  // ---------- estimate only: walkways and counts for every venue, timed from the walkway runs. No single changes run.
+  // Pairs are counted as if every change were kept, so this is the longest it could take.
   if (o.estimate) {
-    const rows: any[] = [];
+    const rows: any[] = []; let total = 0;
     for (const v of chosen) {
-      const s = await singlesFor(v);
-      const pairsMin = s.pairs.length * SCREEN.length * HABITS.length * s.msPer / W / 60000, confirmMin = (1 + TOP * 3) * CONFIRM.length * HABITS.length * s.msPer / W / 60000;
-      rows.push({ venue: v.name, people: v.layout.spawns.reduce((a, q) => a + q.count, 0), singles: s.mods.length, stalls: s.mods.filter(m => m.kind === 'stall').length, kept: s.singles.filter(x => x.kept).length, pairs: s.pairs.length, 'sec/run': +(s.msPer / 1000).toFixed(2), 'pairs min': +pairsMin.toFixed(1), 'retest max min': +confirmMin.toFixed(1) });
+      const p = await planFor(v), n = p.mods.length + Math.min(p.spots.length, 2 * K), ms = p.msTraffic;
+      const runs = { singles: (1 + p.mods.length + p.spots.length) * 6, pairs: n * (n - 1) / 2 * 6, retest: (1 + TOP * 3) * 40, repairs: TOP * (2 * STEPS.length * 4 * 6 + REPAIR_CHECKS * 40) };
+      const min = (r: number) => r * ms / W / 60000, all = Object.values(runs).reduce((a, r) => a + min(r), 0); total += all;
+      rows.push({ venue: v.name, people: v.layout.spawns.reduce((a, q) => a + q.count, 0), changes: p.mods.length, 'stall spots': p.spots.length, 'at wall': p.spots.filter(s => s.atWall).length, 'sec/run': +(ms / 1000).toFixed(2), 'singles min': +min(runs.singles).toFixed(1), 'pairs min (max)': +min(runs.pairs).toFixed(1), 'total min (max)': +all.toFixed(1) });
     }
     console.table(rows);
-    console.log(`Singles took ${((Date.now() - t0) / 60000).toFixed(1)} min. Pairs about ${rows.reduce((a, r) => a + r['pairs min'], 0).toFixed(0)} min, re-tests at most ${rows.reduce((a, r) => a + r['retest max min'], 0).toFixed(0)} min, plus singles again, on ${W} workers.`);
+    console.log(`Longest it could take: about ${(total / 60).toFixed(1)} h on ${W} workers (${K} stall spots each way, ${SPACING} m apart). This estimate took ${((Date.now() - t0) / 60000).toFixed(1)} min.`);
     pool.forEach(w => w.terminate()); process.exit(0);
   }
 
@@ -231,7 +254,7 @@ if (!isMainThread) {
     });
     // smallest repair for each confirmed clash
     for (const r of rechecks.filter(q => q.confirmed)) {
-      const opts = repairsFor(L, mods, r.a, r.b);
+      const opts = repairsFor(L, mods, r.a, r.b, s.passOf);
       if (!opts.length) { r.repair = { status: 'none', label: 'No repair found', why: 'neither change can be moved a little (a gate or an exit)', tried: 0 }; continue; }
       const R = await run([...jobsFor('ref', L, SCREEN), ...opts.flatMap((p, i) => jobsFor(`r${i}`, applyMods(L, p.mods), SCREEN))], `${v.name}: repairs`);
       const rref = collect(R, 'ref', SCREEN), screened = opts.map((p, i) => { const g = collect(R, `r${i}`, SCREEN); return { ...p, i, g, worse: g.stranded || g.left ? null : worsePcts({ mean: g.mean, ref: rref.mean, left: 0 }) }; });
@@ -247,7 +270,7 @@ if (!isMainThread) {
     const out = {
       venue: v.name, testLayout: v.testLayout, people: L.spawns.reduce((a, q) => a + q.count, 0), minutes: +((Date.now() - vt) / 60000).toFixed(1),
       approved: { screenMean: Object.fromEntries(HN.map((h, hi) => [h, s.ref.mean[hi]])), confirmMean: ref ? Object.fromEntries(HN.map((h, hi) => [h, ref.mean[hi]])) : null },
-      singlesTested: mods.length, singlesKept: s.singles.filter(x => x.kept).length, skipped: s.skipped,
+      singlesTested: mods.length, singlesKept: s.singles.filter(x => x.kept).length, stallSpots: s.stallSpots, skipped: s.skipped,
       singles: s.singles.map(x => ({ change: x.m.label, item: x.m.item, kept: x.kept, worsePct: x.worse, peopleLeft: x.c.left, noWayOut: x.c.stranded })),
       pairsTested: s.pairs.length, candidates: cands.length, blockedPairs: blocked.length, confirmedClashes: rechecks.filter(r => r.confirmed).length,
       rechecks: rechecks.map(({ a, b, ...r }) => r), allCandidates: cands.map(({ a, b, ...r }) => r), blocked: blocked.map(({ a, b, ...r }) => r),
