@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyChanges, itemsOf, judge, pickRepair, planProblems, ChangeError, type Change, type Runs, type TestResult } from '../src/sim/changes.ts';
+import { applyChanges, itemsOf, judge, pickRepair, planProblems, weatherOf, weatherText, ChangeError, type Change, type Runs, type TestResult } from '../src/sim/changes.ts';
 import { cleanLayout } from '../src/sim/check.ts';
 import { candidates } from '../src/sim/fixes.ts';
 import { assess } from '../src/sim/risk.ts';
@@ -58,9 +58,24 @@ test('a plan needs a unique name and an owner on every item', () => {
 test('the people to talk to come from the change, the plan, or the stall added earlier', () => {
   assert.deepEqual(itemsOf(plan, [move(3), add(), move(1, 0, 'flower stall')]).map(i => i.owner), ['traffic police', 'Meena', 'Meena']);
 });
+test('rain is reported on its own and nobody is blamed for it', async () => {
+  // Dry 100, rain 119, and a stall that adds 9% in rain: 30% worse than dry, but only 9% is the stall.
+  const dry = base, wet = runs([119, 119], [110, 110]), w = weatherOf(dry, wet), r = judge(wet, runs([129.7, 129.7], [112, 112]), [], w);
+  assert.equal(w.habit, 'avoidQueues'); assert.equal(Math.round(w.worsePct!), 19); assert.match(weatherText(w), /about 19% worse/);
+  assert.equal(r.verdict, 'noProblem'); assert.equal(Math.round(r.worst.worsePct!), 9); assert.equal(r.weather, w);
+  assert.match(weatherText(weatherOf(dry, runs([119, 119], [110, 110], [0, 2]))), /do not get out/); assert.match(weatherText(weatherOf(runs([1, 1]), runs([3, 3]))), /little difference/);
+  const rain: Change = { id: 'r', kind: 'rain', label: 'Rain' };
+  assert.deepEqual(itemsOf(plan, [rain, move(3)]).map(i => i.itemId), [SHOE]);
+  const d = fakeDesk(0), only = await d.testChange(plan, [], rain); assert.equal(only.verdict, 'noProblem'); assert.ok(only.weather);
+  assert.equal((await d.testChange(plan, [], move(3))).weather, undefined);
+  assert.equal((await d.findClashes(plan, [move(3), add()], { rain: true }))[0].together.weather!.worsePct, 20);
+});
+test('many tiny rises still add up, because each is compared with Plan 1', () => {
+  assert.deepEqual([24, 28, 32].map(s => judge(runs([20, 20]), runs([s, s])).verdict), ['noProblem', 'clash', 'clash']);
+});
 test('the stand-in desk gives every kind of answer, marked as fake', async () => {
   const d = fakeDesk(0), v = async (before: Change[], c: Change) => { const r: TestResult = await d.testChange(plan, before, c); assert.equal(r.fake, true); return r; };
-  assert.equal((await v([], move(3))).verdict, 'noProblem'); assert.equal((await v([], { id: 'r', kind: 'rain', label: 'Rain' })).verdict, 'borderline');
+  assert.equal((await v([], move(3))).verdict, 'noProblem'); assert.equal((await v([], { id: 'g', kind: 'lockGate', itemId: GATE, label: 'Gate locked' })).verdict, 'borderline');
   const bad = await v([move(3)], add()); assert.equal(bad.verdict, 'clash'); assert.deepEqual(bad.itemsInvolved.map(i => i.owner), ['traffic police', 'Meena']);
   const fix = await d.findRepair(plan, [move(3), add()]); assert.ok('repair' in fix && fix.result.verdict === 'noProblem');
   assert.ok('none' in await d.findRepair(plan, [{ id: 'c', kind: 'collapse', at: { x: 30, y: 13, w: 2, h: 2 }, label: 'Collapse' }]));

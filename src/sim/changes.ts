@@ -43,6 +43,16 @@ export interface HabitResult {
   stuck: number; plan1Stuck: number;
   verdict: Verdict;
 }
+/** What rain alone does to Plan 1. Kept apart from the verdict, so nobody is blamed for the weather. */
+export interface Weather {
+  /** the habit that rain makes worse */
+  habit: Habit;
+  dryScore: number; rainScore: number;
+  /** null when dry Plan 1 had no crowding at all */
+  worsePct: number | null;
+  /** more people are stuck in rain than when dry, even with no changes */
+  moreStuck: boolean;
+}
 export interface Item { itemId: string; owner?: string; label: string }
 export interface TestResult {
   /** the worse of the two walking habits */
@@ -51,6 +61,8 @@ export interface TestResult {
   worst: HabitResult;
   /** always both habits */
   habits: HabitResult[];
+  /** only when it is raining: show it separately from the verdict */
+  weather?: Weather;
   /** in the worse habit, how many crowds on their own reach the same verdict line */
   heldOn: { crowds: number; of: number };
   /** empty when no problem was found */
@@ -64,9 +76,12 @@ export interface Clash { pair: [Change, Change]; alone: [TestResult, TestResult]
 export type RepairAnswer = { repair: Change; result: TestResult; closeToLimit: boolean } | { none: true };
 /** Every call rejects with ChangeError if a change cannot be made, and with an AbortError if cancelled. */
 export interface Desk {
-  /** The new change on top of all earlier ones, always compared with Plan 1. */
+  /** The new change on top of all earlier ones, always compared with Plan 1.
+   *  Once 'rain' is among the changes, both sides are run in rain, and result.weather says what the rain itself does.
+   *  Testing 'rain' as the new change checks the site as it now stands against Plan 1 in rain. */
   testChange(plan1: Layout, changesSoFar: Change[], newChange: Change, o?: Options): Promise<TestResult>;
-  findClashes(plan1: Layout, changeList: Change[], o?: Options): Promise<Clash[]>;
+  /** o.rain: search with everyone walking in rain, compared with Plan 1 in rain. 'rain' in the list itself is skipped. */
+  findClashes(plan1: Layout, changeList: Change[], o?: Options & { rain?: boolean }): Promise<Clash[]>;
   /** changesSoFar includes the change that clashed. Add the returned repair to the end of the list. */
   findRepair(plan1: Layout, changesSoFar: Change[], o?: Options): Promise<RepairAnswer>;
   /** count: the largest crowd with no problem found, or null if there was none. */
@@ -87,8 +102,20 @@ const line = (score: number, base: number, moreStuck: boolean): Verdict => {
   return p > CLASH ? 'clash' : p > BORDERLINE ? 'borderline' : 'noProblem';
 };
 const RANK: Record<Verdict, number> = { noProblem: 0, borderline: 1, clash: 2 };
-/** Turns raw scores into a verdict. The worse habit decides. */
-export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, items: Item[] = []): TestResult {
+/** Compares Plan 1 in rain with Plan 1 when dry. One extra set of runs, and it can be kept for the whole day. */
+export function weatherOf(dry: Record<Habit, Runs>, rain: Record<Habit, Runs>): Weather {
+  const all = HABITS.map((habit): Weather => { const d = mean(dry[habit].score), r = mean(rain[habit].score); return { habit, dryScore: d, rainScore: r, worsePct: pct(r, d), moreStuck: false }; });
+  const worst = all.reduce((a, b) => (b.worsePct ?? Infinity) > (a.worsePct ?? Infinity) ? b : a);
+  return { ...worst, moreStuck: HABITS.some(h => mean(rain[h].stuck) > mean(dry[h].stuck)) };
+}
+/** One line for the screen. */
+export function weatherText(w: Weather): string {
+  if (w.moreStuck) return 'In rain, some people do not get out even with no changes. Follow the rain rule.';
+  if (w.rainScore - w.dryScore < TINY) return 'Rain makes little difference to this plan in our tests.';
+  return `${w.worsePct === null ? 'Rain brings crowding to this plan' : `Rain makes this plan about ${Math.round(w.worsePct)}% worse`}. Follow the rain rule.`;
+}
+/** Turns raw scores into a verdict. The worse habit decides. Both sides must have the same weather. */
+export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, items: Item[] = [], weather?: Weather): TestResult {
   const habits = HABITS.map((habit): HabitResult => {
     const a = plan1[habit], b = now[habit];
     if (!a.score.length || a.score.length !== b.score.length) throw new Error('Both sides must use the same crowds');
@@ -98,7 +125,7 @@ export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, item
   const worst = habits.reduce((a, b) => (RANK[b.verdict] - RANK[a.verdict] || (b.worsePct ?? Infinity) - (a.worsePct ?? Infinity)) > 0 ? b : a);
   const a = plan1[worst.habit], b = now[worst.habit], each = b.score.map((s, i) => RANK[line(s, a.score[i], b.stuck[i] > a.stuck[i])]);
   const crowds = each.filter(r => worst.verdict === 'noProblem' ? r === 0 : r >= RANK[worst.verdict]).length;
-  return { verdict: worst.verdict, worst, habits, heldOn: { crowds, of: each.length }, itemsInvolved: worst.verdict === 'noProblem' ? [] : items };
+  return { verdict: worst.verdict, worst, habits, heldOn: { crowds, of: each.length }, itemsInvolved: worst.verdict === 'noProblem' ? [] : items, ...(weather ? { weather } : {}) };
 }
 const under = (r: TestResult, limit: number) => r.habits.every(h => h.stuck <= h.plan1Stuck && (h.score - h.plan1Score < TINY || (h.worsePct ?? Infinity) < limit));
 /** The smallest repair under 12% worse in both habits; if there is none, the smallest under 15%, marked as close. */
@@ -120,9 +147,9 @@ export function planProblems(l: Layout): string[] {
   }
   return out;
 }
-/** Who to talk to about these changes. */
+/** Who to talk to about these changes. Rain is left out: it is nobody's doing. */
 export function itemsOf(plan1: Layout, changes: Change[]): Item[] {
-  return changes.map(c => {
+  return changes.filter(c => c.kind !== 'rain').map(c => {
     const itemId = c.kind === 'addStall' ? c.stall.name : 'itemId' in c ? c.itemId : c.id;
     // A stall added earlier today is not on Plan 1, so look at the change that added it too.
     const added = changes.find(q => q.kind === 'addStall' && q.stall.name === itemId);
