@@ -64,7 +64,7 @@ if (!isMainThread) {
   });
 } else {
   const { values: o } = parseArgs({ options: {
-    estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1.5' }, tag: { type: 'string' }, note: { type: 'string' },
+    estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1' }, tag: { type: 'string' }, note: { type: 'string' },
     workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' },
   } });
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
