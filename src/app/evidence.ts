@@ -1,8 +1,6 @@
 import '@fontsource/barlow/latin-400.css'; import '@fontsource/barlow/latin-600.css';
 import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css';
 import './style.css';
-import fit from '../../data/validation.json';
-import ten from '../../data/challenge.json';
 // Everything here is read from the saved results, so the page cannot drift from the tests.
 const $ = (id: string) => document.getElementById(id)!;
 function table(head: string[], rows: string[][], caption: string) {
@@ -12,7 +10,8 @@ function table(head: string[], rows: string[][], caption: string) {
   for (const r of rows) { const tr = b.insertRow(); r.forEach((x, i) => { const d = document.createElement(i ? 'td' : 'th'); if (!i) (d as HTMLTableCellElement).scope = 'row'; d.textContent = x; tr.append(d); }); }
   return t;
 }
-const { rows, summary } = fit, held = rows.filter(r => r.heldOut), tuned = rows.filter(r => !r.heldOut);
+function showFit(fit: any) {
+const { rows, summary } = fit as { rows: any[]; summary: any }, held = rows.filter(r => r.heldOut), tuned = rows.filter(r => !r.heldOut);
 $('fit').textContent = `We tuned the simulation on ${tuned.length} gap widths, then checked it on ${held.length} others from the same experiment. On those ${held.length}, it was off by ${summary.heldOutFlowErrorPct}% on average for how fast people get through, and ${summary.heldOutDensityErrorPct}% for how tightly they pack.`;
 const first = rows[0]; $('narrow').textContent = `${Math.round((1 - first.simFlow / first.realFlow) * 100)}%`;
 $('fit-table').append(table(['Gap', 'Used for', 'Real, people/s', 'Simulated, people/s', 'Real, people/m²', 'Simulated, people/m²'],
@@ -43,13 +42,28 @@ for (const [c, t] of [['real', 'Real people'], ['sim', 'Simulated, not tuned on'
   i.append(c === 'real' ? svg('path', { d: 'M8 2l6 6l-6 6l-6 -6z', class: c }) : svg('circle', { cx: 8, cy: 8, r: 6, class: c })); k.append(i, t); $('key').append(k);
 }
 let was = 0; new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.width); if (w && w !== was) chart(was = w); }).observe($('chart'));
-
+}
 // ---------- ten layouts
+function showTen(ten: any[]) {
 const tips = ten.filter(t => t.holds !== null), good = tips.filter(t => t.holds).length;
 $('score').textContent = `Everyone got out in ${ten.every(t => t.finishes) ? 'all ten' : `${ten.filter(t => t.finishes).length} of ten`}. It recommended a fix in ${tips.length}: ${good} held up and ${tips.length - good} did not. In the other ${ten.length - tips.length}, it said nothing helps.`;
 $('ten').append(table(['Layout', 'People', 'Crowding before', 'Recommended change', 'Crowding after', 'Held up?'],
   ten.map(t => [t.layout, t.people.toLocaleString('en'), String(t.before), t.holds === null ? 'None helps' : t.fix, t.after === null ? '–' : `${t.after} (${t.change!.replace('-', '−')})`, t.holds === null ? '–' : t.holds ? '✓ Yes' : '✗ No']), 'Averages of six fresh random crowds'));
 for (const td of $('ten').querySelectorAll('td:last-child')) if (td.textContent!.includes('No')) td.classList.add('bad');
+}
+
+// ---------- real crowds and ten layouts: only results measured again after the engine fixes, on 20 crowds or more,
+// with a clean commit. Until then the page says "being measured again" and keeps the known failures in words.
+const fitFiles = import.meta.glob('../../results/validation-after-engine-fixes-*.json', { import: 'default' });
+const tenFiles = import.meta.glob('../../results/challenge-after-engine-fixes-*.json', { import: 'default' });
+const usable = (f: any) => f && f.tag === 'after-engine-fixes' && f.crowds >= 20 && f.git?.uncommittedChanges === false;
+async function remeasured() {
+  const fk = Object.keys(fitFiles).sort().at(-1), tk = Object.keys(tenFiles).sort().at(-1);
+  const f = fk ? await fitFiles[fk]() as any : null, t = tk ? await tenFiles[tk]() as any : null;
+  if (usable(f)) { $('fit-wait').hidden = true; $('fit-results').hidden = false; $('fit-file').textContent = `From results/${fk!.split('/').pop()}`; showFit(f); }
+  if (usable(t)) { $('ten-wait').hidden = true; $('ten-results').hidden = false; $('ten-file').textContent = `From results/${tk!.split('/').pop()}`; showTen(t.layouts); }
+}
+remeasured();
 
 // ---------- results after the engine fixes, read from the newest small summary file
 // Only files tagged after-engine-fixes are looked at; anything else shows "Not tested yet".

@@ -27,31 +27,43 @@
 
   <section>
     <h3>Against real crowds</h3>
-    <p class="soft small">Measured on 20 December, before the engine fixes of 24 December.</p>
-    <p id="fit"></p>
-    <figure>
-      <figcaption>People per second getting through a gap</figcaption>
-      <div id="key"></div>
-      <div id="chart"></div>
-    </figure>
-    <details><summary>See the numbers, with crowd density</summary><div class="scroll" id="fit-table"></div></details>
-    <p class="soft">The weakest point is the narrowest gap, 0.9 m, where the simulation lets through about <span id="narrow"></span> fewer people than in reality. That width was used for tuning, so it is not part of the average above.</p>
-    <p class="file small soft">From data/validation.json</p>
+    <div id="fit-wait">
+      <p class="untested">Being measured again.</p>
+      <p>We tuned the model on recordings of real people walking through gaps of 3 widths, then checked it on 7 other widths from the same experiment. That check was made before the engine fixes of 24 December, so we are running it again on the fixed model, with 20 crowds.</p>
+      <p class="soft">Known weak point from the first check: at the narrowest gap, 0.9 m, the model let fewer people through than in reality.</p>
+    </div>
+    <div id="fit-results" hidden>
+      <p id="fit"></p>
+      <figure>
+        <figcaption>People per second getting through a gap</figcaption>
+        <div id="key"></div>
+        <div id="chart"></div>
+      </figure>
+      <details><summary>See the numbers, with crowd density</summary><div class="scroll" id="fit-table"></div></details>
+      <p class="soft">The weakest point is the narrowest gap, 0.9 m, where the simulation lets through about <span id="narrow"></span> fewer people than in reality. That width was used for tuning, so it is not part of the average above.</p>
+      <p class="file small soft" id="fit-file"></p>
+    </div>
   </section>
 
   <section>
     <h3>On ten new layouts</h3>
-    <p class="soft small">Measured on 20 December, before the engine fixes of 24 December. These ten layouts were drawn on 20 December, before we had the idea of clashes, so they were not made to suit it.</p>
-    <p>We wrote the layouts and the pass rules before the first run. A fix holds up only if it beats no change on all six fresh random crowds.</p>
-    <p id="score"></p>
-    <div class="scroll" id="ten"></div>
-    <p class="soft">Crowding is person-minutes spent at 4 or more people per square metre. Both failures were gains under 10%, so the app now marks gains that small as possibly chance. Subway corner had so little crowding that the app now suggests volunteers there instead of that move. We improved the tool after the first run, so this is not a fully blind test.</p>
-    <p class="file small soft">From data/challenge.json</p>
+    <p>These ten layouts were drawn on 20 December, before we had the idea of clashes, so they were not made to suit it. We wrote the layouts and the pass rules before the first run. A fix holds up only if it beats no change on every fresh random crowd.</p>
+    <div id="ten-wait">
+      <p class="untested">Being measured again.</p>
+      <p>The first run was made before the engine fixes of 24 December, so we are running it again on the fixed model, with 20 crowds.</p>
+      <p class="soft">Known failures from the first run: two of the seven recommended fixes did not hold up, on Exhibition stalls and on Market street. Both were small gains, so the app now marks gains that small as possibly chance. We improved the tool after that first run, so it is not a fully blind test.</p>
+    </div>
+    <div id="ten-results" hidden>
+      <p id="score"></p>
+      <div class="scroll" id="ten"></div>
+      <p class="soft">Crowding is person-minutes spent at 4 or more people per square metre. We improved the tool after the first run, so this is not a fully blind test.</p>
+      <p class="file small soft" id="ten-file"></p>
+    </div>
   </section>
 
   <section>
     <h3>The mistake this test caught</h3>
-    <p>At first, everyone took the shortest way out. When a side lane opened on Market street, 1,177 of 1,200 people squeezed into it. People now move away from slow queues, and every shortlisted fix is also tested with everyone taking the shortest way. That is how the app can warn you when a fix only works with volunteers.</p>
+    <p>At first, everyone took the shortest way out. When a side lane opened on Market street, almost everyone squeezed into it. People now move away from slow queues, and every shortlisted fix is also tested with everyone taking the shortest way. That is how the app can warn you when a fix only works with volunteers.</p>
   </section>
 
   <section id="repair">
@@ -106,7 +118,7 @@
       <li>There are no stairs, slopes or fire in the model.</li>
       <li>All venues are made up. No real place has been tested yet.</li>
       <li>Above about 5 people per square metre it has not been checked, so the app only says “over 5”.</li>
-      <li>How people choose a way out is an assumption, not measured. In our check they guessed the wait at about half its real length.</li>
+      <li>How people choose a way out is an assumption, not measured. In our check they guessed the wait to be shorter than it really was.</li>
       <li>“82 people per metre per minute” is a careful planning limit from UK guidance. We use it to size a crowd, not to test the model.</li>
     </ul>
   </section>
