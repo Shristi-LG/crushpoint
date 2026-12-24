@@ -67,7 +67,7 @@ if (!isMainThread) {
 } else {
   const { values: o } = parseArgs({ options: {
     estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1' }, tag: { type: 'string' }, note: { type: 'string' },
-    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' },
+    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' }, first: { type: 'string' },
   } });
   if (o.resume && !/^\d{8}-\d{6}$/.test(o.resume)) { console.error('--resume takes the run id printed at the start, like 20261224-230000'); process.exit(1); }
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
@@ -83,7 +83,10 @@ if (!isMainThread) {
     seen.add(key);
     venues.push(v);
   }
-  const chosen = o.only ? venues.filter(v => v.name === o.only) : venues;
+  // --first puts one venue at the front, so it finishes (and can be checked) before the others
+  const ordered = o.first ? [...venues.filter(v => v.name === o.first), ...venues.filter(v => v.name !== o.first)] : venues;
+  if (o.first && !venues.some(v => v.name === o.first)) { console.error(`No venue "${o.first}"`); process.exit(1); }
+  const chosen = o.only ? ordered.filter(v => v.name === o.only) : ordered;
   if (!chosen.length) { console.error(`No venue "${o.only}". Known: ${venues.map(v => v.name).join(', ')}`); process.exit(1); }
 
   // ---------- worker pool
