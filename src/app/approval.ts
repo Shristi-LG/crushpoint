@@ -68,3 +68,33 @@ export function parse(raw: unknown): Approved | null {
 }
 export function load(): Approved | null { try { return parse(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return null; } }
 export function store(a: Approved | null) { try { if (a) localStorage.setItem(KEY, JSON.stringify(a)); else localStorage.removeItem(KEY); } catch { /* storage off: the app still works */ } }
+
+/** The day file: Plan 1, every accepted change with its time, and the measurements, so the day can carry on
+ *  on another computer if this browser is cleared. `summary` is for people reading the file, not for the app. */
+export interface DayFile extends Approved { app: 'crushpoint'; kind: 'day'; format: 1; savedAt: string; plan: number; summary: string[] }
+const clock = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+export function dayFile(a: Approved, now = new Date()): DayFile {
+  const summary = [`Plan 1 approved ${clock(a.at)}`, ...a.changes.map((c, i) => `Plan ${i + 2}, ${clock(c.at)}: ${c.change.label}${c.repairs ? ' (repair)' : ''}`)];
+  return { app: 'crushpoint', kind: 'day', format: 1, savedAt: now.toISOString(), plan: version(a), summary, ...structuredClone(a) };
+}
+/** Reads a day file back, with the same checks as the browser copy. */
+export function readDayFile(raw: unknown): Approved | null {
+  const d = raw as Partial<DayFile>;
+  return d && typeof d === 'object' && d.app === 'crushpoint' && d.kind === 'day' ? parse(d) : null;
+}
+const two = (n: number) => String(n).padStart(2, '0');
+export const dayFileName = (a: Approved, now = new Date()) =>
+  `crushpoint-day-plan${version(a)}-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}.json`;
+
+/** When the day file was last saved, so the screen can say if the newest plan is not in a file yet. */
+export interface Saved { plan: number; at: string; approvedAt: string }
+export const SAVED_KEY = 'crushpoint-day-saved';
+export function loadSaved(): Saved | null { try { const s = JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null'); return s && typeof s.plan === 'number' && typeof s.at === 'string' ? s : null; } catch { return null; } }
+export function storeSaved(s: Saved | null) { try { if (s) localStorage.setItem(SAVED_KEY, JSON.stringify(s)); else localStorage.removeItem(SAVED_KEY); } catch { /* storage off */ } }
+/** Words for the screen. Saved belongs to this approval only if it was approved at the same moment. */
+export function savedLine(a: Approved, s: Saved | null): { text: string; behind: boolean } {
+  if (!s || s.approvedAt !== a.at) return { text: 'No day file saved yet. Save one, so the day is not lost if this browser is cleared.', behind: true };
+  const t = new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  return s.plan === version(a) ? { text: `Day file saved at ${t}, with Plan ${s.plan}.`, behind: false }
+    : { text: `The last day file (${t}) has Plan ${s.plan}. Plan ${version(a)} is not in a file yet.`, behind: true };
+}

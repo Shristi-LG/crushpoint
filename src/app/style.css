@@ -129,3 +129,4 @@ td.bad{color:var(--hot);font-weight:600}
 .repair{background:#f2f6f0;border-radius:6px;padding:10px 12px}
 .log{padding-left:20px;margin:8px 0}
 .log li{padding:4px 0}
+.dayfile{gap:8px}

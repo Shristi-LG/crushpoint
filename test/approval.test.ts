@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse } from '../src/app/approval.ts';
+import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse, dayFile, readDayFile, dayFileName, savedLine } from '../src/app/approval.ts';
 import { VENUES } from '../src/app/venues.ts';
 const fest = structuredClone(VENUES[0].layout);
 const owned = () => { const l = structuredClone(fest); for (const w of l.walls) if (w.kind) w.owner = 'Ravi'; return l; };
@@ -45,4 +45,22 @@ test('undo takes back a repair together with the change it repaired', () => {
   assert.deepEqual(b.changes.map(c => c.change.id), ['m']);
   assert.equal(version(undoLast(b)), 1);
   assert.deepEqual(parse(JSON.parse(JSON.stringify(a)))!.changes[2].repairs, 's');
+});
+test('a day file carries the whole day and reads back the same', () => {
+  const l = owned(), gate = l.walls.find(w => w.kind === 'gate')!.name!;
+  const a = accept(approve(l, [{ item: 'Wall 1', drawn: 28, real: 28 }]), { id: 'g', kind: 'openGate', itemId: gate, label: `${gate} opened` });
+  const d = JSON.parse(JSON.stringify(dayFile(a)));
+  assert.equal(d.plan, 2); assert.equal(d.summary.length, 2); assert.match(d.summary[1], /opened/);
+  assert.deepEqual(readDayFile(d), a);
+  assert.equal(readDayFile(l), null, 'a layout file is not a day file');
+  assert.equal(readDayFile({ ...d, app: 'other' }), null);
+  assert.match(dayFileName(a, new Date(2026, 11, 26, 9, 5)), /^crushpoint-day-plan2-20261226-0905\.json$/);
+});
+test('the screen says when the newest plan is not in a day file yet', () => {
+  const a = approve(owned(), []);
+  assert.equal(savedLine(a, null).behind, true);
+  assert.equal(savedLine(a, { plan: 1, at: new Date().toISOString(), approvedAt: a.at }).behind, false);
+  const b = accept(a, { id: 'r', kind: 'rain', label: 'Rain' });
+  assert.match(savedLine(b, { plan: 1, at: new Date().toISOString(), approvedAt: a.at }).text, /Plan 2 is not in a file yet/);
+  assert.equal(savedLine(b, { plan: 2, at: '', approvedAt: 'another day' }).behind, true, 'a file from another approval does not count');
 });

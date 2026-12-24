@@ -12,6 +12,7 @@ import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
 import { deskBox, resetDesk } from './desk-panel.ts';
+import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -232,11 +233,14 @@ function approvalBox(): HTMLElement {
     box.append(el('h3', '', `Plan ${n} approved`), el('p', 'soft', `Plan 1 approved ${when(approved.at)}. ${n > 1 ? `${n - 1} change${n > 2 ? 's' : ''} accepted since.` : 'No changes since.'} Every change is compared with Plan 1.`));
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
+    const s = savedLine(approved, loadSaved());
+    box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
     box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a))); }, paint));
     return box;
   }
   if (!approving) {
-    box.append(el('h3', '', 'Happy with this layout?'), el('p', 'soft', 'Approve it as Plan 1. Every change on the day is then compared with it.'), btn('Approve this plan', '', () => { approving = true; paint(); }, 'approve'));
+    box.append(el('h3', '', 'Happy with this layout?'), el('p', 'soft', 'Approve it as Plan 1. Every change on the day is then compared with it.'), btn('Approve this plan', '', () => { approving = true; paint(); }, 'approve'),
+      el('p', 'small soft', 'Carrying on from another computer?'), btn('Open a day file', 'quiet', () => pick('.json', openDay), 'open-day'));
     return box;
   }
   const need = approvalProblems(layout), opts = measurable(layout);
@@ -276,9 +280,26 @@ function saveFile() {
   a.download = 'crushpoint-layout.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 async function openFile(f: File) {
-  let l: Layout | null = null;
-  try { l = cleanLayout(JSON.parse(await f.text())); } catch { /* reported below */ }
-  if (l) { remember(JSON.stringify(layout)); sel = null; setLayout(l); } else { note = 'That is not a CrushPoint layout file.'; paint(); }
+  let l: Layout | null = null, raw: any = null;
+  try { raw = JSON.parse(await f.text()); l = cleanLayout(raw); } catch { /* reported below */ }
+  if (l) { remember(JSON.stringify(layout)); sel = null; setLayout(l); }
+  else { note = raw?.kind === 'day' ? 'That is a day file. Open it with "Open a day file" in Watch crowd.' : 'That is not a CrushPoint layout file.'; paint(); }
+}
+/** Downloads Plan 1 and every accepted change, so the day can carry on elsewhere. */
+function saveDay() {
+  if (!approved || !okToShare('day file')) return;
+  const now = new Date(), a = el('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(dayFile(approved, now), null, 1)], { type: 'application/json' }));
+  a.download = dayFileName(approved, now); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  storeSaved({ plan: version(approved), at: now.toISOString(), approvedAt: approved.at }); paint();
+}
+async function openDay(f: File) {
+  let a: Approved | null = null;
+  try { a = readDayFile(JSON.parse(await f.text())); } catch { /* reported below */ }
+  if (!a) { note = 'That is not a CrushPoint day file, or it is damaged.'; paint(); return; }
+  resetDesk(); approved = a; store(a); approving = false; undo = [];
+  storeSaved({ plan: version(a), at: new Date().toISOString(), approvedAt: a.at }); // the file just opened holds this plan
+  setLayout(clone(current(a))); note = `Day file opened: Plan ${version(a)}, first approved ${when(a.at)}.`; paint();
 }
 function pick(accept: string, on: (f: File) => void) { const f = $<HTMLInputElement>('file'); f.accept = accept; f.value = ''; f.onchange = () => { if (f.files?.[0]) on(f.files[0]); }; f.click(); }
 function live() {
