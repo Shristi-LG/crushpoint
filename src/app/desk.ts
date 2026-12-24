@@ -1,4 +1,6 @@
 import type { Desk } from '../sim/changes.ts';
+import { changeTester } from '../sim/test-change.ts';
 import { fakeDesk } from './fake-desk.ts';
-/** Screens import this and nothing else. Person A will swap the fake for the real one here. */
-export const desk: Desk = fakeDesk();
+import { runJobs } from './run-jobs.ts';
+/** Screens import this and nothing else. testChange is real; the others are still made up and say fake: true. */
+export const desk: Desk = { ...fakeDesk(), testChange: changeTester(runJobs) };
