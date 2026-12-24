@@ -1,0 +1,730 @@
+{
+ "what": "CrushPoint results: one venue, several layouts, the same crowds for every layout.",
+ "tag": "check-before-engine-fixes",
+ "note": "Check against the brief's section 9 numbers. Engine BEFORE Person A's fixes (main at aec3bfb). Do not quote in the video or on the trust page.",
+ "createdAt": "2026-12-24T13:32:39.401Z",
+ "createdLocal": "Thu Dec 24 2026 19:02:39 GMT+0530 (India Standard Time)",
+ "durationSec": 9,
+ "git": {
+  "commit": "8d09a19e08b4134c34fdaf8a531b13579d947e75",
+  "branch": "c/results-script",
+  "uncommittedChanges": false,
+  "uncommittedFiles": []
+ },
+ "node": "v22.19.0",
+ "workers": 11,
+ "set": "temple-clash",
+ "venue": {
+  "id": "temple",
+  "name": "Temple lane"
+ },
+ "notes": [
+  "The side lane gate stays closed in every layout, as in the venue.",
+  "The stall is a box of four walls: 1 m along the lane (x), 2 m across it (y)."
+ ],
+ "reference": "approved",
+ "score": "Person-minutes spent at 4 or more people per m2 (assess() in src/sim/risk.ts). Lower is better.",
+ "heldOnRule": "Number of crowds on which the layout scored more than 30% worse than \"approved\" on the same seed and habit.",
+ "worsePctNote": "worsePctThanReference compares the means. null means the reference scored 0 and this layout did not.",
+ "habitsMeaning": {
+  "avoidQueues": "assess(..., adapt = true): people may switch to a less jammed exit",
+  "shortestWay": "assess(..., adapt = false): everyone keeps the shortest route"
+ },
+ "seeds": [
+  401,
+  402,
+  403,
+  404,
+  405
+ ],
+ "crowds": 5,
+ "params": {
+  "v0": 1.34,
+  "v0sd": 0.2,
+  "T": 0.632,
+  "l": 0.314,
+  "a": 5.004,
+  "D": 0.14,
+  "wallGap": 0.115,
+  "tau": 0.273
+ },
+ "maxTimeSec": 600,
+ "layouts": [
+  {
+   "id": "approved",
+   "label": "Approved plan",
+   "changes": [],
+   "changeData": [],
+   "habits": {
+    "avoidQueues": {
+     "scores": [
+      207.54999999997557,
+      207.24999999997584,
+      206.67499999997636,
+      207.60833333330885,
+      208.4666666666414
+     ],
+     "mean": 207.5099999999756,
+     "lowest": 206.67499999997636,
+     "highest": 208.4666666666414,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      117.49999999999547,
+      120.04999999999532,
+      120.4999999999953,
+      118.94999999999538,
+      119.44999999999536
+     ],
+     "peakDensity": [
+      8,
+      7.55555534362793,
+      7.55555534362793,
+      8,
+      7.55555534362793
+     ],
+     "worsePctThanReference": 0,
+     "worsePctPerCrowd": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "heldOn": 0,
+     "of": 5
+    },
+    "shortestWay": {
+     "scores": [
+      214.14166666663624,
+      224.5833333332934,
+      213.79166666663656,
+      216.93333333330037,
+      213.23333333330373
+     ],
+     "mean": 216.53666666663406,
+     "lowest": 213.23333333330373,
+     "highest": 224.5833333332934,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      123.69999999999511,
+      123.24999999999514,
+      121.44999999999524,
+      123.64999999999512,
+      120.4499999999953
+     ],
+     "peakDensity": [
+      8.44444465637207,
+      8,
+      8,
+      8,
+      7.55555534362793
+     ],
+     "worsePctThanReference": 0,
+     "worsePctPerCrowd": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "heldOn": 0,
+     "of": 5
+    }
+   }
+  },
+  {
+   "id": "barrier",
+   "label": "Barrier moved",
+   "changes": [
+    "the shoe-stall barrier moved +2 m in x"
+   ],
+   "changeData": [
+    {
+     "kind": "moveWall",
+     "name": "the shoe-stall barrier",
+     "dx": 2,
+     "dy": 0
+    }
+   ],
+   "habits": {
+    "avoidQueues": {
+     "scores": [
+      203.66666666664577,
+      205.43333333331083,
+      206.73333333330964,
+      203.40833333331267,
+      205.5249999999774
+     ],
+     "mean": 204.95333333331124,
+     "lowest": 203.40833333331267,
+     "highest": 206.73333333330964,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      117.04999999999549,
+      118.14999999999543,
+      118.7499999999954,
+      118.7499999999954,
+      119.89999999999533
+     ],
+     "peakDensity": [
+      8,
+      8,
+      8,
+      8,
+      8
+     ],
+     "worsePctThanReference": -1.2320691372293722,
+     "worsePctPerCrowd": [
+      -1.8710350919442347,
+      -0.8765581021303867,
+      0.028224668360124328,
+      -2.0230401798241924,
+      -1.411096897984177
+     ],
+     "heldOn": 0,
+     "of": 5
+    },
+    "shortestWay": {
+     "scores": [
+      217.4583333332999,
+      220.31666666663062,
+      209.33333333330728,
+      222.78333333329505,
+      211.23333333330555
+     ],
+     "mean": 216.2249999999677,
+     "lowest": 209.33333333330728,
+     "highest": 222.78333333329505,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      120.79999999999528,
+      122.1999999999952,
+      118.84999999999539,
+      122.69999999999517,
+      119.84999999999533
+     ],
+     "peakDensity": [
+      8.44444465637207,
+      8.44444465637207,
+      8.88888931274414,
+      8.44444465637207,
+      8
+     ],
+     "worsePctThanReference": -0.143932513354044,
+     "worsePctPerCrowd": [
+      1.548818928278377,
+      -1.8998144712416527,
+      -2.085363476903484,
+      2.696681007988123,
+      -0.9379396592145343
+     ],
+     "heldOn": 0,
+     "of": 5
+    }
+   }
+  },
+  {
+   "id": "stall",
+   "label": "Stall added",
+   "changes": [
+    "the new stall added: box from x 27.5 to 28.5, y 12 to 14 (1 m by 2 m)"
+   ],
+   "changeData": [
+    {
+     "kind": "addBox",
+     "name": "the new stall",
+     "x1": 27.5,
+     "x2": 28.5,
+     "y1": 12,
+     "y2": 14
+    }
+   ],
+   "habits": {
+    "avoidQueues": {
+     "scores": [
+      211.6083333333052,
+      221.22499999996313,
+      209.7249999999736,
+      222.3499999999621,
+      218.61666666663217
+     ],
+     "mean": 216.70499999996727,
+     "lowest": 209.7249999999736,
+     "highest": 222.3499999999621,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      124.14999999999509,
+      126.64999999999495,
+      123.8999999999951,
+      127.64999999999489,
+      123.8999999999951
+     ],
+     "peakDensity": [
+      8,
+      8,
+      8.44444465637207,
+      8.44444465637207,
+      8
+     ],
+     "worsePctThanReference": 4.431111753646931,
+     "worsePctPerCrowd": [
+      1.9553521239846396,
+      6.743063932443387,
+      1.4757469456865004,
+      7.100710472438484,
+      4.868883914291013
+     ],
+     "heldOn": 0,
+     "of": 5
+    },
+    "shortestWay": {
+     "scores": [
+      251.8916666666019,
+      243.19999999994315,
+      241.2749999999449,
+      254.04999999993328,
+      250.9499999999361
+     ],
+     "mean": 248.27333333327186,
+     "lowest": 241.2749999999449,
+     "highest": 254.04999999993328,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      134.09999999999624,
+      131.44999999999564,
+      133.049999999996,
+      133.4999999999961,
+      131.84999999999573
+     ],
+     "peakDensity": [
+      8.44444465637207,
+      8.88888931274414,
+      8.44444465637207,
+      8.44444465637207,
+      8.44444465637207
+     ],
+     "worsePctThanReference": 14.656486199400831,
+     "worsePctPerCrowd": [
+      17.628516947490073,
+      8.289424860847367,
+      12.855193919304092,
+      17.10971112475655,
+      17.68797874002076
+     ],
+     "heldOn": 0,
+     "of": 5
+    }
+   }
+  },
+  {
+   "id": "both",
+   "label": "Both",
+   "changes": [
+    "the shoe-stall barrier moved +2 m in x",
+    "the new stall added: box from x 27.5 to 28.5, y 12 to 14 (1 m by 2 m)"
+   ],
+   "changeData": [
+    {
+     "kind": "moveWall",
+     "name": "the shoe-stall barrier",
+     "dx": 2,
+     "dy": 0
+    },
+    {
+     "kind": "addBox",
+     "name": "the new stall",
+     "x1": 27.5,
+     "x2": 28.5,
+     "y1": 12,
+     "y2": 14
+    }
+   ],
+   "habits": {
+    "avoidQueues": {
+     "scores": [
+      401.71666666646564,
+      386.9083333331458,
+      389.2833333331436,
+      391.5749999998082,
+      390.59166666647576
+     ],
+     "mean": 392.0149999998078,
+     "lowest": 386.9083333331458,
+     "highest": 401.71666666646564,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      179.75000000000662,
+      174.8000000000055,
+      177.15000000000603,
+      178.65000000000637,
+      177.75000000000617
+     ],
+     "peakDensity": [
+      9.333333015441895,
+      9.333333015441895,
+      9.777777671813965,
+      8.88888931274414,
+      9.333333015441895
+     ],
+     "worsePctThanReference": 88.91378728728924,
+     "worsePctPerCrowd": [
+      93.55175459721173,
+      86.68677121022479,
+      88.35530825362919,
+      88.61237105118823,
+      87.36408698426116
+     ],
+     "heldOn": 5,
+     "of": 5
+    },
+    "shortestWay": {
+     "scores": [
+      434.16666666643613,
+      439.7583333330977,
+      429.89166666644,
+      431.8583333331049,
+      419.93333333311574
+     ],
+     "mean": 431.1216666664389,
+     "lowest": 419.93333333311574,
+     "highest": 439.7583333330977,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      185.05000000000783,
+      186.35000000000812,
+      185.70000000000798,
+      184.80000000000777,
+      183.40000000000745
+     ],
+     "peakDensity": [
+      9.777777671813965,
+      9.777777671813965,
+      9.777777671813965,
+      9.777777671813965,
+      9.777777671813965
+     ],
+     "worsePctThanReference": 99.09868998314549,
+     "worsePctPerCrowd": [
+      102.74740242043717,
+      95.81076066783342,
+      101.07971155712363,
+      99.07421634903373,
+      96.93606377982212
+     ],
+     "heldOn": 5,
+     "of": 5
+    }
+   }
+  },
+  {
+   "id": "both-slid",
+   "label": "Both, stall slid 2 m along",
+   "changes": [
+    "the shoe-stall barrier moved +2 m in x",
+    "the new stall added: box from x 29.5 to 30.5, y 12 to 14 (1 m by 2 m)"
+   ],
+   "changeData": [
+    {
+     "kind": "moveWall",
+     "name": "the shoe-stall barrier",
+     "dx": 2,
+     "dy": 0
+    },
+    {
+     "kind": "addBox",
+     "name": "the new stall",
+     "x1": 29.5,
+     "x2": 30.5,
+     "y1": 12,
+     "y2": 14
+    }
+   ],
+   "habits": {
+    "avoidQueues": {
+     "scores": [
+      227.89166666662373,
+      221.09166666662992,
+      212.45833333330444,
+      220.61666666663035,
+      224.55833333329343
+     ],
+     "mean": 221.32333333329638,
+     "lowest": 212.45833333330444,
+     "highest": 227.89166666662373,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      125.599999999995,
+      126.69999999999494,
+      121.39999999999525,
+      125.749999999995,
+      126.14999999999498
+     ],
+     "peakDensity": [
+      8.44444465637207,
+      8.44444465637207,
+      8,
+      8.44444465637207,
+      8.44444465637207
+     ],
+     "worsePctThanReference": 6.656707307273092,
+     "worsePctPerCrowd": [
+      9.800851200506171,
+      6.678729392837486,
+      2.798274263132326,
+      6.265805001399929,
+      7.719059801720809
+     ],
+     "heldOn": 0,
+     "of": 5
+    },
+    "shortestWay": {
+     "scores": [
+      245.27499999994126,
+      240.71666666661207,
+      251.19999999993587,
+      260.79999999992714,
+      254.23333333326644
+     ],
+     "mean": 250.44499999993658,
+     "lowest": 240.71666666661207,
+     "highest": 260.79999999992714,
+     "peopleLeftInside": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "crowdsWithPeopleLeft": 0,
+     "placed": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "requested": [
+      450,
+      450,
+      450,
+      450,
+      450
+     ],
+     "clearTime95": [
+      131.14999999999557,
+      130.8499999999955,
+      131.2999999999956,
+      133.09999999999602,
+      132.69999999999592
+     ],
+     "peakDensity": [
+      8.88888931274414,
+      8.44444465637207,
+      8.44444465637207,
+      9.333333015441895,
+      8.88888931274414
+     ],
+     "worsePctThanReference": 15.659395637370558,
+     "worsePctPerCrowd": [
+      14.53866210062316,
+      7.183673469382498,
+      17.497563827700446,
+      20.221266133973618,
+      19.227763013897953
+     ],
+     "heldOn": 0,
+     "of": 5
+    }
+   }
+  }
+ ]
+}
