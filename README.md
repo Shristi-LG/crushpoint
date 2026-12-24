@@ -1,6 +1,6 @@
 # CrushPoint
 
-**Two people each move one thing, and each thing is fine. Together they trap a crowd.** CrushPoint is a crowd simulation for event planners. It tests changes to an approved event layout, alone and together, and shows when two harmless-looking changes add up to a dangerous squeeze.
+**Two people each move one thing, and each thing is fine. Together they pack the crowd much tighter.** CrushPoint is a crowd simulation for event planners. It tests changes to an approved event layout, alone and together, and shows when two harmless-looking changes add up to a dangerous squeeze.
 
 Try it: **https://crushpoint.pages.dev**
 
@@ -60,7 +60,7 @@ Each change alone stays under 15% worse. Together they are more than 30% worse o
 
 - **The repair is close to its limit.** When the model's numbers were changed, the 2.5 m repair stayed under 15% in only 9 of 12 cases (it failed with faster walking, more space per person, and a shorter push range). Slides of 3, 3.5 and 4 m passed 11 of 12. No slide we tried passed all 12.
 - **More space per person.** If each person takes up 20% more space, the stall alone is already 19.6% worse when people take the shortest way, so it is no longer fine on its own.
-- **The approved plan already has packed areas.** Its crowding score is about 206 (avoid queues) and 218 (shortest way). So we only say a change is "no worse than the approved plan" in our tests.
+- **The approved plan already has packed areas.** Its crowding score is about 206 (avoid queues) and 218 (shortest way). We only say "no problem found", which means no more than 15% worse in our tests.
 - **A fallen person** (a fixed block, 0.5 m by 0.7 m, in the narrow gap) makes the approved plan 103.9% and 114.4% worse (`results/temple-fallen-after-engine-fixes-20261224-205036.json`). It is a fixed obstacle in one spot; we do not model people helping, tripping or falling, so the real danger can be higher.
 
 ### Against real crowds: being measured again
