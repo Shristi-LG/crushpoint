@@ -1,18 +1,11 @@
 import type { Layout, Params, Wall } from './types.ts';
 import { Field, closestOnWall } from './field.ts';
 import { rng, normal } from './rng.ts';
-import { inStall, solid } from './stalls.ts';
+import { crosses, inStall, solid } from './stalls.ts';
 
 const REROUTE = 2; // seconds between people reconsidering their route
 const CELL = 1.0; // neighbour cell size, m. Interactions reach no further than this.
 
-export function crosses(w: Wall, ax: number, ay: number, bx: number, by: number): boolean {
-  const wx = w.x2 - w.x1, wy = w.y2 - w.y1;
-  const p = wx * (ay - w.y1) - wy * (ax - w.x1), q = wx * (by - w.y1) - wy * (bx - w.x1);
-  if (p * q >= 0) return false;
-  const dx = bx - ax, dy = by - ay;
-  return (dx * (w.y1 - ay) - dy * (w.x1 - ax)) * (dx * (w.y2 - ay) - dy * (w.x2 - ax)) < 0;
-}
 function separated(walls: Wall[], ax: number, ay: number, bx: number, by: number): boolean {
   for (let i = 0; i < walls.length; i++) if (crosses(walls[i], ax, ay, bx, by)) return true;
   return false;

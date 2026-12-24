@@ -1,8 +1,7 @@
 // The shared shapes and rules for the change desk, clash finder and repair finder. No simulation runs here.
 // Call the functions themselves through `desk` in src/app/desk.ts.
 import type { Layout, Rect, Stall, Wall } from './types.ts';
-import { crosses } from './sim.ts';
-import { overlaps } from './stalls.ts';
+import { goesThrough, overlaps } from './stalls.ts';
 
 /** avoidQueues: people may switch to a less jammed exit. shortestWay: everyone keeps the shortest route. */
 export type Habit = 'avoidQueues' | 'shortestWay';
@@ -184,7 +183,7 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
       else if ('kind' in i) {
         i.x1 += c.dx; i.x2 += c.dx; i.y1 += c.dy; i.y2 += c.dy;
         if (![i.x1, i.x2].every(v => v >= 0 && v <= l.width) || ![i.y1, i.y2].every(v => v >= 0 && v <= l.height)) throw new ChangeError('That is outside the map.');
-        if (l.walls.some(w => w !== i && crosses(w, i.x1, i.y1, i.x2, i.y2)) || l.stalls?.some(s => overlaps(s, [i], []))) throw new ChangeError(`"${c.itemId}" would go through something else.`);
+        if (goesThrough(i, l.walls.filter(w => w !== i), l.stalls)) throw new ChangeError(`"${c.itemId}" would go through something else.`);
       } else { const s = i as Stall; s.x += c.dx; s.y += c.dy; standing(s); }
     }
   }
