@@ -1,6 +1,7 @@
 // Geometry and rules for scripts/scout.ts, kept apart so tests can check them.
 import type { Layout, Rect } from '../src/sim/types.ts';
-import { boxWalls } from './result-sets.ts';
+import { makeStall } from './result-sets.ts';
+import { overlaps, solid } from '../src/sim/stalls.ts';
 
 export interface Box { x1: number; x2: number; y1: number; y2: number }
 /** One realistic single change to one item. Two changes form a pair only if their items differ. */
@@ -48,14 +49,17 @@ export function moveProblem(L: Layout, i: number, dx: number, dy: number): strin
   const w = L.walls[i], s = { x1: w.x1 + dx, y1: w.y1 + dy, x2: w.x2 + dx, y2: w.y2 + dy };
   if (!segInBounds(s, L)) return 'outside the map';
   if (L.walls.some((q, k) => k !== i && segsClash(s, q))) return 'overlaps a wall';
+  if ((L.stalls ?? []).some(st => overlaps(st, [s], []))) return 'overlaps a stall';
   if (L.exits.some(e => segHitsBox(s, rectBox(e)))) return 'overlaps an exit';
   if (L.spawns.some(p => segHitsBox(s, rectBox(p)))) return 'overlaps the crowd area';
   return null;
 }
-/** Why a stall box is not allowed, or null. A stall must not touch any wall, exit or the crowd area. */
+const asStall = (b: Box) => makeStall(b.x1, b.y1, +(b.x2 - b.x1).toFixed(3), +(b.y2 - b.y1).toFixed(3), 'scout stall');
+/** Why a stall box is not allowed, or null. Uses the engine's own rule: it may touch a wall but not stand on one.
+ *  It must not overlap an exit or the crowd area either. */
 export function boxProblem(L: Layout, b: Box): string | null {
   if (b.x1 < 0 || b.y1 < 0 || b.x2 > L.width || b.y2 > L.height) return 'outside the map';
-  if (L.walls.some(w => segHitsBox(w, b, 0.05))) return 'overlaps a wall';
+  if (overlaps(asStall(b), solid(L), L.stalls ?? [])) return 'overlaps a wall or stall';
   if (L.exits.some(e => boxesOverlap(b, rectBox(e)))) return 'overlaps an exit';
   if (L.spawns.some(p => boxesOverlap(b, rectBox(p)))) return 'overlaps the crowd area';
   return null;
@@ -64,23 +68,24 @@ const movedSeg = (L: Layout, m: Mod): Seg => { const w = L.walls[m.wall!]; retur
 /** Two changes can be tested together only if they are different items and do not overlap each other. */
 export function pairOk(L: Layout, a: Mod, b: Mod): boolean {
   if (a.item === b.item) return false;
-  if (a.kind === 'stall' && b.kind === 'stall') return !boxesOverlap(a.box!, b.box!, 0.05);
+  if (a.kind === 'stall' && b.kind === 'stall') return !overlaps(asStall(a.box!), [], [asStall(b.box!)]);
   for (const [s, m] of [[a, b], [b, a]] as [Mod, Mod][]) {
-    if (s.kind === 'stall' && m.kind === 'move' && segHitsBox(movedSeg(L, m), s.box!, 0.05)) return false;
+    if (s.kind === 'stall' && m.kind === 'move' && overlaps(asStall(s.box!), [movedSeg(L, m)], [])) return false;
   }
   if (a.kind === 'move' && b.kind === 'move' && segsClash(movedSeg(L, a), movedSeg(L, b))) return false;
   return true;
 }
 export function applyMods(L: Layout, mods: Mod[]): Layout {
-  const out: Layout = structuredClone(L), dropWall = new Set<number>(), dropExit = new Set<number>();
+  const out: Layout = structuredClone(L), dropExit = new Set<number>();
   for (const m of mods) {
     if (m.kind === 'move') { const w = out.walls[m.wall!]; w.x1 += m.dx!; w.x2 += m.dx!; w.y1 += m.dy!; w.y2 += m.dy!; }
-    else if (m.kind === 'open') dropWall.add(m.wall!);
+    else if (m.kind === 'open') out.walls[m.wall!].open = true; // the engine's own "gate standing open"
     else if (m.kind === 'lock') dropExit.add(m.exit!);
   }
-  out.walls = out.walls.filter((_, k) => !dropWall.has(k));
   out.exits = out.exits.filter((_, k) => !dropExit.has(k));
-  for (const m of mods) if (m.kind === 'stall') out.walls.push(...boxWalls(m.box!.x1, m.box!.x2, m.box!.y1, m.box!.y2, 'scout stall'));
+  // Stalls go into the engine's stalls list, in the order the changes are given (pairs are always given in one order).
+  const stalls = mods.filter(m => m.kind === 'stall').map(m => asStall(m.box!));
+  if (stalls.length) out.stalls = [...(out.stalls ?? []), ...stalls];
   return out;
 }
 
