@@ -1,6 +1,7 @@
 import type { Layout, Params, Wall } from './types.ts';
 import { Field, closestOnWall } from './field.ts';
 import { rng, normal } from './rng.ts';
+import { inStall, solid } from './stalls.ts';
 
 const REROUTE = 2; // seconds between people reconsidering their route
 const CELL = 1.0; // neighbour cell size, m. Interactions reach no further than this.
@@ -34,7 +35,7 @@ export class Sim {
     this.field = new Field(lay, opt.h ?? 0.2, p.wallGap);
     this.gx = Math.ceil(lay.width / CELL) + 1; this.gy = Math.ceil(lay.height / CELL) + 1;
     this.near = Array.from({ length: this.gx * this.gy }, () => []);
-    for (const w of lay.walls) for (let j = 0; j < this.gy; j++) for (let i = 0; i < this.gx; i++) {
+    for (const w of solid(lay)) for (let j = 0; j < this.gy; j++) for (let i = 0; i < this.gx; i++) {
       const cx = (i + 0.5) * CELL, cy = (j + 0.5) * CELL, [px, py] = closestOnWall(w, cx, cy);
       if (Math.hypot(cx - px, cy - py) < CELL * 1.8) this.near[j * this.gx + i].push(w);
     }
@@ -57,7 +58,7 @@ export class Sim {
         for (let r = 0, y = s.y + g / 4; y < s.y + s.h; y += g * 0.866, r++)
           for (let x = s.x + (r & 1 ? g * 0.75 : g / 4); x < s.x + s.w; x += g) {
             const j = 0.12 * g, X = x + (rand() * 2 - 1) * j, Y = y + (rand() * 2 - 1) * j;
-            if (this.wallsAt(X, Y).every(w => { const [a, b] = closestOnWall(w, X, Y); return Math.hypot(X - a, Y - b) >= p.wallGap; })) spots.push([X, Y]);
+            if (!inStall(lay, X, Y) && this.wallsAt(X, Y).every(w => { const [a, b] = closestOnWall(w, X, Y); return Math.hypot(X - a, Y - b) >= p.wallGap; })) spots.push([X, Y]);
           }
       }
       for (let i = spots.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [spots[i], spots[j]] = [spots[j], spots[i]]; }

@@ -1,0 +1,24 @@
+import type { Layout, Stall, Wall } from './types.ts';
+/** The four sides of a stall, always bottom, top, left, right (bottom is the larger y, as drawn).
+ *  Keep this order: adding forces in another order changes rounding, and with it the score, by up to about 2%. */
+export function sides(s: Stall): Wall[] {
+  const x2 = s.x + s.w, y2 = s.y + s.h, name = s.name ? { name: s.name } : {};
+  return [{ x1: s.x, y1: y2, x2, y2, ...name }, { x1: s.x, y1: s.y, x2, y2: s.y, ...name }, { x1: s.x, y1: s.y, x2: s.x, y2, ...name }, { x1: x2, y1: s.y, x2, y2, ...name }];
+}
+/** Everything people cannot walk through: the walls, then the sides of every stall. */
+export const solid = (l: Layout): Wall[] => l.stalls?.length ? [...l.walls, ...l.stalls.flatMap(sides)] : l.walls;
+export const inStall = (l: Layout, x: number, y: number) => !!l.stalls?.some(s => x > s.x && x < s.x + s.w && y > s.y && y < s.y + s.h);
+
+/** Whether a stall would stand on a wall, barricade, gate or other stall. Touching is fine. */
+export function overlaps(s: Stall, walls: Wall[], stalls: Stall[]): boolean {
+  const e = 1e-6, x1 = s.x + e, x2 = s.x + s.w - e, y1 = s.y + e, y2 = s.y + s.h - e;
+  if (stalls.some(q => q.x < x2 && q.x + q.w > x1 && q.y < y2 && q.y + q.h > y1)) return true;
+  return walls.some(w => { // clip the wall to the box; anything left is inside it
+    let a = 0, b = 1;
+    for (const [from, d, lo, hi] of [[w.x1, w.x2 - w.x1, x1, x2], [w.y1, w.y2 - w.y1, y1, y2]]) {
+      if (!d) { if (from < lo || from > hi) return false; continue; }
+      const p = (lo - from) / d, q = (hi - from) / d; a = Math.max(a, Math.min(p, q)); b = Math.min(b, Math.max(p, q));
+    }
+    return a <= b;
+  });
+}
