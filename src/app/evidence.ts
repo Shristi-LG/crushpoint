@@ -47,8 +47,9 @@ let was = 0; new ResizeObserver(([e]) => { const w = Math.round(e.contentRect.wi
 function showTen(ten: any[]) {
 const tips = ten.filter(t => t.holds !== null), good = tips.filter(t => t.holds).length;
 $('score').textContent = `Everyone got out in ${ten.every(t => t.finishes) ? 'all ten' : `${ten.filter(t => t.finishes).length} of ten`}. It recommended a fix in ${tips.length}: ${good} held up and ${tips.length - good} did not. In the other ${ten.length - tips.length}, it said nothing helps.`;
-$('ten').append(table(['Layout', 'People', 'Crowding before', 'Recommended change', 'Crowding after', 'Held up?'],
-  ten.map(t => [t.layout, t.people.toLocaleString('en'), String(t.before), t.holds === null ? 'None helps' : t.fix, t.after === null ? '–' : `${t.after} (${t.change!.replace('-', '−')})`, t.holds === null ? '–' : t.holds ? '✓ Yes' : '✗ No']), 'Averages of six fresh random crowds'));
+const n = ten.find((t: any) => t.of)?.of;
+$('ten').append(table(['Layout', 'People', 'Crowding before', 'Recommended change', 'Crowding after', ...(n ? ['Fix won on'] : []), 'Held up?'],
+  ten.map((t: any) => [t.layout, t.people.toLocaleString('en'), String(t.before), t.holds === null ? 'None helps' : t.fix, t.after === null ? '–' : `${t.after} (${t.averageChangePct != null ? `${t.averageChangePct}%` : t.change})`.replace('-', '−'), ...(n ? [t.wonOn === null ? '–' : `${t.wonOn} of ${t.of} crowds`] : []), t.holds === null ? '–' : t.holds ? '✓ Yes' : '✗ No']), n ? `Averages of ${n} fresh random crowds. A fix holds up only if it wins on every crowd.` : 'Averages of six fresh random crowds'));
 for (const td of $('ten').querySelectorAll('td:last-child')) if (td.textContent!.includes('No')) td.classList.add('bad');
 }
 
