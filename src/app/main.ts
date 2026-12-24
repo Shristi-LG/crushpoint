@@ -2,7 +2,7 @@ import '@fontsource/barlow/latin-400.css'; import '@fontsource/barlow/latin-600.
 import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css';
 import './style.css';
 import type { Layout, Rect } from '../sim/types.ts';
-import { cleanLayout, problems, MAX_PEOPLE } from '../sim/check.ts';
+import { cleanLayout, problems, resize, MAX_PEOPLE } from '../sim/check.ts';
 import { closestOnWall } from '../sim/field.ts';
 import { VENUES } from './venues.ts';
 import { World } from './world.ts';
@@ -14,8 +14,8 @@ import { nextName, small, verdict } from './verdict.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
-type Tool = 'select' | 'wall' | 'barricade' | 'gate' | 'exit' | 'crowd';
-const TOOLS: [Tool, string][] = [['select', 'Select'], ['wall', 'Wall'], ['barricade', 'Barricade'], ['gate', 'Closed gate'], ['exit', 'Exit'], ['crowd', 'Crowd']];
+type Tool = 'select' | 'wall' | 'barricade' | 'gate' | 'stall' | 'exit' | 'crowd';
+const TOOLS: [Tool, string][] = [['select', 'Select'], ['wall', 'Wall'], ['barricade', 'Barricade'], ['gate', 'Closed gate'], ['stall', 'Stall'], ['exit', 'Exit'], ['crowd', 'Crowd']];
 const clone = (l: Layout): Layout => structuredClone(l);
 
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
@@ -52,6 +52,11 @@ function headStart() {
 }
 function remember(s: string) { undo.push(s); if (undo.length > 60) undo.shift(); }
 function change(fn: (l: Layout) => void) { remember(JSON.stringify(layout)); const l = clone(layout); fn(l); setLayout(cleanLayout(l)!); }
+function size(w: number, h: number) {
+  const r = resize(layout, w, h);
+  if (r.width > w || r.height > h) note = `Things are drawn out to ${r.width > w ? `${r.width} m across` : `${r.height} m deep`}, so the venue cannot be smaller than that. Move or delete them first.`;
+  if (r.width === layout.width && r.height === layout.height) paint(); else change(l => { l.width = r.width; l.height = r.height; });
+}
 function setMode(m: typeof mode) {
   mode = m; picked = null; sel = null; intro = false;
   if (m === 'edit') { finder?.cancel(); finder = null; stopAhead(); }
@@ -124,7 +129,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     else if (v === 'spread') p.append(el('h3', '', 'Little crowding, if people spread out'), el('p', 'warn', `If everyone takes the shortest way instead, people spend ${Math.round(found.base.shortest)} person-minutes packed tight. Put volunteers where people choose a way out, and send them every way.`));
     else p.append(el('h3', '', v === 'none' ? `None of the ${found.tried} changes tested helps` : v === 'weak' ? 'No single change helps much here' : lots));
     if (v === 'weak') p.append(el('p', 'soft', `${lots}. Click one to see it. A bigger redesign, or fewer people, may be needed.`));
-    if (v === 'none') p.append(el('p', 'soft', found.tried ? 'Every single change left the crowd as packed, or more. Try a bigger redesign in Edit layout, or fewer people.' : 'Add barricades or closed gates in Edit layout, so there is something to change.'));
+    if (v === 'none') p.append(el('p', 'soft', found.tried ? 'Every single change left the crowd as packed, or more. Try a bigger redesign in Edit layout, or fewer people.' : 'Add barricades, stalls or closed gates in Edit layout, so there is something to change.'));
     const ul = el('ul', 'fixes');
     if (v === 'weak' || v === 'good') for (const r of found.best) {
       const b = btn('', '', () => { picked = r; restart(); });
@@ -152,6 +157,7 @@ function number(v: number, lo: number, hi: number, on: (n: number) => void) {
 const HELP: Record<Tool, string> = {
   select: 'Click something to move it, rename it or delete it.', wall: 'Drag to draw a wall or fence that cannot move.',
   barricade: 'Drag to draw a barricade. The fix finder may move or remove it.', gate: 'Drag to draw a closed gate. The fix finder may open it.',
+  stall: 'Drag a box for a stall, at its real size. The fix finder may move or remove it.',
   exit: 'Drag a box where people leave.', crowd: 'Drag a box where people start.',
 };
 function editPanel(p: DocumentFragment) {
@@ -163,13 +169,18 @@ function editPanel(p: DocumentFragment) {
       box.append(el('h3', '', w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? 'Closed gate' : 'Wall'), el('p', 'soft', `${Math.hypot(w.x2 - w.x1, w.y2 - w.y1).toFixed(1)} m long`));
       if (w.kind) { const i = el('input'); i.maxLength = 40; i.value = w.name ?? ''; i.onchange = () => change(l => { const k = l.walls[s.i].kind === 'gate' ? 'gate' : 'barricade'; l.walls[s.i].name = undefined; l.walls[s.i].name = i.value.trim() || nextName(l.walls, k); }); box.append(field('Name', i, 'name')); }
     }
+    if (s.kind === 'stall') {
+      const q = layout.stalls![s.i], i = el('input'); i.maxLength = 40; i.value = q.name ?? '';
+      i.onchange = () => change(l => { const t = l.stalls![s.i]; t.name = undefined; t.name = i.value.trim() || nextName(l.stalls!, 'stall'); });
+      box.append(el('h3', '', 'Stall'), el('p', 'soft', `${q.w.toFixed(1)} m by ${q.h.toFixed(1)} m`), field('Name', i, 'name'));
+    }
     if (s.kind === 'exit') box.append(el('h3', '', 'Exit'));
     if (s.kind === 'spawn') box.append(el('h3', '', 'Crowd'), field('People', number(layout.spawns[s.i].count, 1, MAX_PEOPLE, n => change(l => { l.spawns[s.i].count = Math.round(n); })), 'count'));
     box.append(btn('Delete', 'quiet', remove)); p.append(box);
   }
   const u = btn('Undo', 'quiet', goBack, 'undo'); u.disabled = !undo.length;
-  p.append(el('div', 'row', '', u, btn('Clear all', 'quiet', () => { sel = null; change(l => { l.walls = []; l.exits = []; l.spawns = []; }); }, 'clear')),
-    el('div', 'stack', '', field('Width, m', number(layout.width, 10, 120, n => change(l => { l.width = n; })), 'vw'), field('Depth, m', number(layout.height, 10, 120, n => change(l => { l.height = n; })), 'vh')),
+  p.append(el('div', 'row', '', u, btn('Clear all', 'quiet', () => { sel = null; change(l => { l.walls = []; l.stalls = []; l.exits = []; l.spawns = []; }); }, 'clear')),
+    el('div', 'stack', '', field('Width, m', number(layout.width, 10, 120, n => size(n, layout.height)), 'vw'), field('Depth, m', number(layout.height, 10, 120, n => size(layout.width, n)), 'vh')),
     btn(image ? 'Remove floor plan' : 'Trace over a floor plan', 'quiet', () => { if (image) { image = null; paint(); } else pick('image/*', loadImage); }),
     el('p', 'small soft', 'The picture is stretched to the width and depth above, and stays on your device.'),
     el('div', 'row', '', btn('Save file', 'quiet', saveFile), btn('Open file', 'quiet', () => pick('.json', openFile))));
@@ -233,7 +244,8 @@ function mark() {
   for (const b of $('tools').children) b.setAttribute('aria-pressed', String((b as HTMLElement).dataset.t === tool));
   canvas.style.cursor = mode === 'edit' && tool !== 'select' ? 'crosshair' : '';
 }
-function remove() { if (!sel) return; const s = sel; sel = null; change(l => { (s.kind === 'wall' ? l.walls : s.kind === 'exit' ? l.exits : l.spawns).splice(s.i, 1); }); }
+function remove() { if (!sel) return; const s = sel; sel = null; change(l => { (s.kind === 'wall' ? l.walls : rects(l, s.kind)).splice(s.i, 1); }); }
+function rects(l: Layout, kind: 'exit' | 'spawn' | 'stall'): Rect[] { return kind === 'exit' ? l.exits : kind === 'spawn' ? l.spawns : l.stalls ??= []; }
 function goBack() { const s = undo.pop(); if (s) { sel = null; setLayout(JSON.parse(s)); } }
 addEventListener('keydown', e => {
   if (mode !== 'edit' || (e.target as HTMLElement).closest('input,select')) return;
@@ -245,7 +257,7 @@ type Part = 'new' | 'move' | 'a' | 'b' | 'size';
 let view: View = { x: 0, y: 0, s: 1 }, drag: { base: Layout; x: number; y: number; part: Part; moved: boolean } | null = null;
 const at = (e: PointerEvent): [number, number] => { const b = canvas.getBoundingClientRect(); return [(e.clientX - b.left - view.x) / view.s, (e.clientY - b.top - view.y) / view.s]; };
 const snap = (v: number) => Math.round(v * 2) / 2, inside = (v: number, hi: number) => Math.max(0, Math.min(hi, v));
-function hitRect(kind: 'exit' | 'spawn', a: Rect[], x: number, y: number, r: number): { sel: Sel; part: Part } | null {
+function hitRect(kind: 'exit' | 'spawn' | 'stall', a: Rect[], x: number, y: number, r: number): { sel: Sel; part: Part } | null {
   for (let i = a.length - 1; i >= 0; i--) {
     const q = a[i];
     if (Math.hypot(x - q.x - q.w, y - q.y - q.h) < r) return { sel: { kind, i }, part: 'size' };
@@ -258,7 +270,7 @@ function hit(x: number, y: number): { sel: Sel; part: Part } | null {
   if (sel?.kind === 'wall') { const w = layout.walls[sel.i]; if (Math.hypot(x - w.x1, y - w.y1) < r) return { sel, part: 'a' }; if (Math.hypot(x - w.x2, y - w.y2) < r) return { sel, part: 'b' }; }
   let best = -1, d = r;
   layout.walls.forEach((w, i) => { const [a, b] = closestOnWall(w, x, y), q = Math.hypot(x - a, y - b); if (q < d || (q === d && w.kind)) { d = q; best = i; } });
-  return best >= 0 ? { sel: { kind: 'wall', i: best }, part: 'move' } : hitRect('exit', layout.exits, x, y, r) ?? hitRect('spawn', layout.spawns, x, y, r);
+  return best >= 0 ? { sel: { kind: 'wall', i: best }, part: 'move' } : hitRect('stall', layout.stalls ?? [], x, y, r) ?? hitRect('exit', layout.exits, x, y, r) ?? hitRect('spawn', layout.spawns, x, y, r);
 }
 canvas.onpointerdown = e => {
   if (mode !== 'edit' || e.button) return;
@@ -274,7 +286,9 @@ canvas.onpointermove = e => {
   drag.moved = true;
   const dx = x - drag.x, dy = y - drag.y;
   if (part === 'new') {
-    if (tool === 'exit' || tool === 'crowd') {
+    if (tool === 'stall') {
+      (l.stalls ??= []).push({ x: Math.min(x, drag.x), y: Math.min(y, drag.y), w: Math.abs(dx), h: Math.abs(dy), name: nextName(l.stalls, 'stall') }); sel = { kind: 'stall', i: l.stalls.length - 1 };
+    } else if (tool === 'exit' || tool === 'crowd') {
       const r = { x: Math.min(x, drag.x), y: Math.min(y, drag.y), w: Math.max(1, Math.abs(dx)), h: Math.max(1, Math.abs(dy)) };
       if (tool === 'exit') { l.exits.push(r); sel = { kind: 'exit', i: l.exits.length - 1 }; }
       else { l.spawns.push({ ...r, count: Math.max(1, Math.round(r.w * r.h * 1.5)) }); sel = { kind: 'spawn', i: l.spawns.length - 1 }; }
@@ -291,8 +305,8 @@ canvas.onpointermove = e => {
       w.x1 += mx; w.x2 += mx; w.y1 += my; w.y2 += my;
     }
   } else if (sel) {
-    const r = (sel.kind === 'exit' ? l.exits : l.spawns)[sel.i];
-    if (part === 'size') { r.w = Math.max(1, x - r.x); r.h = Math.max(1, y - r.y); }
+    const r = rects(l, sel.kind)[sel.i], least = sel.kind === 'stall' ? 0.5 : 1;
+    if (part === 'size') { r.w = Math.max(least, x - r.x); r.h = Math.max(least, y - r.y); }
     else { r.x = Math.max(0, Math.min(l.width - r.w, r.x + dx)); r.y = Math.max(0, Math.min(l.height - r.h, r.y + dy)); }
   }
   layout = l; worlds[0].layout = l;
@@ -301,8 +315,8 @@ function endDrag() {
   if (!drag) return;
   const d = drag; drag = null;
   if (!d.moved) return;
-  const w = sel?.kind === 'wall' ? layout.walls[sel.i] : null;
-  if (w && Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < 0.5) { sel = null; layout = d.base; } else remember(JSON.stringify(d.base));
+  const w = sel?.kind === 'wall' ? layout.walls[sel.i] : null, s = d.part === 'new' && sel?.kind === 'stall' ? layout.stalls![sel.i] : null;
+  if ((w && Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < 0.5) || (s && Math.min(s.w, s.h) < 0.5)) { sel = null; layout = d.base; } else remember(JSON.stringify(d.base));
   setLayout(cleanLayout(layout)!);
 }
 canvas.onpointerup = endDrag; canvas.onpointercancel = endDrag;
