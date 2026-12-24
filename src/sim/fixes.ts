@@ -8,7 +8,7 @@ export function candidates(lay: Layout): Fix[] {
   const out: Fix[] = [], swap = (i: number, w: Wall | null): Layout => ({ ...lay, walls: w ? lay.walls.map((q, k) => k === i ? w : q) : lay.walls.filter((_, k) => k !== i) });
   lay.walls.forEach((w, i) => {
     const name = w.name ?? `barricade ${i + 1}`;
-    if (w.kind === 'gate') out.push({ label: `Open ${name}`, effort: 1, layout: swap(i, null) });
+    if (w.kind === 'gate' && !w.open) out.push({ label: `Open ${name}`, effort: 1, layout: swap(i, null) });
     if (w.kind !== 'barricade') return;
     out.push({ label: `Remove ${name}`, effort: 2, layout: swap(i, null) });
     for (const s of STEPS) for (const [ux, uy, way] of WAYS) {
