@@ -5,7 +5,6 @@
 //                                      [--tag before-engine-fixes] [--note "words"] [--workers N] [--out results]
 // Sets are listed in scripts/result-sets.ts.
 import { Worker, isMainThread, parentPort } from 'node:worker_threads';
-import { execFileSync } from 'node:child_process';
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
@@ -14,7 +13,7 @@ import { PARAMS } from '../src/sim/params.ts';
 import { cleanLayout } from '../src/sim/check.ts';
 import type { Layout } from '../src/sim/types.ts';
 import { SETS, apply, describe, venueLayout } from './result-sets.ts';
-import { CLASH_PCT, heldOn, json, parseSeeds, saveNew, stamp, summary, worsePct } from './results-lib.ts';
+import { CLASH_PCT, gitState, heldOn, json, parseSeeds, saveNew, stamp, summary, worsePct } from './results-lib.ts';
 
 const HABITS = { avoidQueues: true, shortestWay: false } as const;
 type Habit = keyof typeof HABITS;
@@ -44,9 +43,8 @@ if (!isMainThread) {
   const ref = set.layouts.findIndex(l => l.id === set.reference);
   if (ref < 0) throw new Error(`Reference "${set.reference}" is not in set "${set.id}"`);
 
-  const git = (...a: string[]) => { try { return execFileSync('git', a, { encoding: 'utf8' }).trim(); } catch { return null; } };
-  // results/ is left out: a new results file that is not committed yet does not change what was run.
-  const dirtyFiles = (git('status', '--porcelain', '--', '.', ':(exclude)results') ?? '').split('\n').filter(Boolean);
+  const git = gitState();
+  if (git.warning) console.warn(`WARNING: ${git.warning}`);
 
   const jobs: Job[] = layouts.flatMap((layout, li) => habits.flatMap(habit => seeds.map(seed => ({ li, seed, habit, layout }))));
   const W = Math.max(1, Math.min(jobs.length, o.workers ? +o.workers : availableParallelism() - 1));
@@ -85,7 +83,7 @@ if (!isMainThread) {
     what: 'CrushPoint results: one venue, several layouts, the same crowds for every layout.',
     tag: o.tag ?? null, note: o.note ?? null,
     createdAt: started.toISOString(), createdLocal: started.toString(), durationSec: Math.round((Date.now() - t0) / 1000),
-    git: { commit: git('rev-parse', 'HEAD'), branch: git('rev-parse', '--abbrev-ref', 'HEAD'), uncommittedChanges: dirtyFiles.length > 0, uncommittedFiles: dirtyFiles },
+    git,
     node: process.version, workers: W,
     set: set.id, venue: { id: set.venue, name: venue.name }, notes: set.notes, reference: set.reference,
     score: `Person-minutes spent at ${DENSE} or more people per m2 (assess() in src/sim/risk.ts). Lower is better.`,
@@ -102,6 +100,7 @@ if (!isMainThread) {
     const q = l.habits[h];
     return [[`${h} mean`, f(q.mean)], [`${h} range`, `${f(q.lowest)}-${f(q.highest)}`], [`${h} vs ref`, pct(q.worsePctThanReference)], [`${h} held`, `${q.heldOn}/${q.of}`], [`${h} left`, q.crowdsWithPeopleLeft ? `${q.crowdsWithPeopleLeft} crowds` : '0']];
   }))])));
-  if (dirtyFiles.length) console.log(`Warning: uncommitted changes (${dirtyFiles.join(', ')}). The file says so.`);
+  if (git.warning) console.warn(`WARNING: ${git.warning}`);
+  else if (git.uncommittedChanges) console.log(`Warning: uncommitted changes (${git.uncommittedFiles.join(', ')}). The file says so.`);
   console.log(`Saved ${path}`);
 }
