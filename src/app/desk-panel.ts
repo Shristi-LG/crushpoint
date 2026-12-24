@@ -3,11 +3,27 @@
 import { desk } from './desk.ts';
 import { ChangeError, weatherText, type Change, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { accept, current, undoLast, version, type Approved } from './approval.ts';
-import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
+import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, placeAt, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
+import type { Layout, Rect } from '../sim/types.ts';
+/** findRepair's extra-room option ("3 m if you have space"). Optional, so this works before and after a/repair is merged. */
+type Roomier = { roomier?: { repair: Change; result: TestResult } };
 
 type Busy = { what: 'test' | 'repair'; ctrl: AbortController };
 let form: Form = blankForm(), busy: Busy | null = null, error = '', tested: { change: Change; result: TestResult } | null = null, repair: RepairAnswer | null = null;
 
+/** True while the form is waiting for a new stall's place, so a click on the map places it (and does not test). */
+export const deskPlacing = () => form.kind === 'addStall' && !busy && !tested;
+/** A click or drag on the map, in metres. final: the pointer was let go, so redraw the panel; otherwise only the boxes change. */
+export function deskPlace(x: number, y: number, l: Layout, final: boolean, repaint: () => void) {
+  form = { ...form, ...placeAt(form, x, y, l) }; error = '';
+  if (final) { repaint(); return; }
+  for (const [id, v] of [['desk-x', form.x], ['desk-y', form.y]] as const) { const i = document.getElementById(id) as HTMLInputElement | null; if (i) i.value = String(v); }
+}
+/** The new stall to outline on the map, before and while it is tested. */
+export function deskGhost(): Rect | null {
+  const s = tested?.change.kind === 'addStall' ? tested.change.stall : form.kind === 'addStall' && !tested ? form : null;
+  return s && [s.x, s.y, s.w, s.h].every(Number.isFinite) && s.w > 0 && s.h > 0 ? { x: s.x, y: s.y, w: s.w, h: s.h } : null;
+}
 /** Call when the approval is cleared, so no old answer is left on screen. */
 export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; }
 
@@ -49,9 +65,16 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
   }
   if (f.kind === 'move') box.append(el('div', 'two', '', row('How far, m', num(f.dist, n => set({ dist: n })), 'desk-dist'), row('Which way', pick(DIRS.map((d): [Dir, string] => [d, d]), f.dir, d => set({ dir: d })), 'desk-dir')));
   if (f.kind === 'addStall') box.append(row('Stall name', text(f.name, s => set({ name: s }), 'e.g. tea stall'), 'desk-name'));
-  if (['addStall', 'fallenPerson', 'collapse'].includes(f.kind)) {
+  if (f.kind === 'addStall') {
+    box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n }, true)), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n }, true)), 'desk-h')),
+      btn('Turn it sideways', 'quiet', () => set({ w: f.h, h: f.w }, true), 'desk-turn'),
+      el('p', 'soft', Number.isFinite(f.x) ? 'Placed. Drag on the map to adjust, or type exact numbers.' : 'Now click the map where the stall stands. You can drag to adjust.'),
+      el('div', 'two', '', row('Metres across', num(f.x, n => set({ x: n }, true)), 'desk-x'), row('Metres down', num(f.y, n => set({ y: n }, true)), 'desk-y')),
+      el('p', 'small soft', 'The top-left corner of the stall, from the top-left of the map.'));
+  }
+  if (f.kind === 'fallenPerson' || f.kind === 'collapse') {
     box.append(el('p', 'small soft', 'Where, in metres from the top-left corner of the map.'), el('div', 'two', '', row('Across, m', num(f.x, n => set({ x: n })), 'desk-x'), row('Down, m', num(f.y, n => set({ y: n })), 'desk-y')));
-    if (f.kind !== 'fallenPerson') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
+    if (f.kind === 'collapse') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
   }
   if (!EVENTS.includes(f.kind)) box.append(row('Who did it (optional)', text(f.owner, s => set({ owner: s }), 'Name or role'), 'desk-owner'));
   box.append(btn('Test this change', 'go', () => run(a, 'test', save, repaint), 'desk-test'));
@@ -74,14 +97,17 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
   if (v === 'noProblem') out.append(el('div', 'row', '', btn(`Accept: this becomes Plan ${n}`, '', () => done([t.change]), 'desk-accept'), back));
   else {
     if (event) out.append(el('p', 'soft', 'This has happened, so record it. Then look for a repair, or follow the rules on the printed sheet.'));
-    if (repair && 'none' in repair) out.append(el('p', 'warn', 'No small repair was found. Undo the change if you can, or reduce how many people come in.'));
+    if (repair && 'none' in repair) out.append(el('p', 'warn', event ? 'No repair found. Follow the rules on the printed sheet.' : 'No repair found. Don’t make this change.'));
     else if (repair) {
-      const fix = repair, rr = fix.result;
-      out.append(el('div', 'stack repair', '', el('h4', '', 'Smallest repair found'), el('p', 'lead', fix.repair.label),
-        el('p', '', `With it: ${VERDICT[rr.verdict].toLowerCase()}, ${headline(rr).replace(/^./, c => c.toLowerCase())}.`),
-        ...(fix.closeToLimit ? [el('p', 'warn', 'This passes, but only just (12 to 15% worse than Plan 1). Give a little more room if you can.')] : []),
-        ...(rr.fake ? [el('p', 'fake', 'Test data: made-up repair.')] : [])));
-      out.append(btn(`Accept the change and the repair: Plan ${n + 1}`, '', () => done([t.change, fix.repair]), 'desk-accept-repair'));
+      // Two options at most: the smallest repair, and the same move 0.5 m further. Save one, never both, or the stall moves twice.
+      const fix = repair, roomier = (fix as Roomier).roomier;
+      const option = (c: Change, rr: TestResult, id: string, title: string) => el('div', 'stack repair', '', el('h4', '', title), el('p', 'lead', c.label),
+        el('p', '', `With it: ${VERDICT[rr.verdict].toLowerCase()}, ${headline(rr).replace(/^./, ch => ch.toLowerCase())}.`),
+        ...(rr.fake ? [el('p', 'fake', 'Test data: made-up repair.')] : []),
+        btn(`Accept the change with this repair: Plan ${n + 1}`, '', () => done([t.change, c]), id));
+      out.append(option(fix.repair, fix.result, 'desk-accept-repair', 'Smallest repair found'));
+      if (fix.closeToLimit) out.append(el('p', 'warn', 'This passes, but it is close to the limit.'));
+      if (roomier) out.append(option(roomier.repair, roomier.result, 'desk-accept-roomier', 'Or, if you have space'));
     } else out.append(btn('Find a repair', 'go', () => run(a, 'repair', save, repaint), 'desk-repair'));
     const rows = [back];
     if (event) rows.unshift(btn(`Record it: Plan ${n}`, '', () => done([t.change]), 'desk-record'));

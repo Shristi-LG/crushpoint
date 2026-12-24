@@ -18,7 +18,15 @@ export interface Form {
   kind: Kind; item: string; dist: number; dir: Dir;
   name: string; x: number; y: number; w: number; h: number; owner: string;
 }
-export const blankForm = (): Form => ({ kind: 'move', item: '', dist: 2, dir: 'right', name: '', x: NaN, y: NaN, w: 2, h: 1, owner: '' });
+export const blankForm = (): Form => ({ kind: 'move', item: '', dist: 2, dir: 'right', name: '', x: NaN, y: NaN, w: 1, h: 2, owner: '' });
+/** The editor's own snap: every position lands on a half metre, so the same click gives the same stall every time. */
+export const snapHalf = (v: number) => Math.round(v * 2) / 2;
+/** Where a stall goes when the map is clicked at (x, y): centred on the click, snapped, and kept on the map. */
+export function placeAt(f: Form, x: number, y: number, l: { width: number; height: number }): Pick<Form, 'x' | 'y'> {
+  const w = Number.isFinite(f.w) && f.w > 0 ? f.w : 1, h = Number.isFinite(f.h) && f.h > 0 ? f.h : 1;
+  const fit = (v: number, size: number, max: number) => Math.max(0, Math.min(snapHalf(max - size), snapHalf(v - size / 2)));
+  return { x: fit(x, w, l.width), y: fit(y, h, l.height) };
+}
 
 /** The items a change of this kind can be made to, by name. */
 export function itemsFor(kind: Kind, l: Layout): string[] {

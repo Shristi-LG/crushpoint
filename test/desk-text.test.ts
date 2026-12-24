@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { blankForm, headline, habitLine, itemsFor, talkTo, toChange } from '../src/app/desk-text.ts';
+import { blankForm, headline, habitLine, itemsFor, placeAt, talkTo, toChange } from '../src/app/desk-text.ts';
+import { applyChanges } from '../src/sim/changes.ts';
 import { ChangeError, judge, HABITS, type Habit, type Runs } from '../src/sim/changes.ts';
 import { fakeDesk } from '../src/app/fake-desk.ts';
 import { VENUES } from '../src/app/venues.ts';
@@ -41,4 +42,13 @@ test('the desk accepts what the form builds, and a ChangeError comes back for im
   const r = await d.testChange(fest, [], toChange({ ...blankForm(), kind: 'lockGate', item: gate }, fest));
   assert.equal(r.fake, true);
   await assert.rejects(d.testChange(fest, [], toChange({ ...blankForm(), kind: 'move', item: 'nothing', dist: 1 }, fest)), ChangeError);
+});
+test('a click places a 1 x 2 m stall on the half-metre grid, and the demo spot is reachable', () => {
+  const temple = structuredClone(VENUES.find(v => v.id === 'temple')!.layout), f = blankForm();
+  assert.deepEqual([f.w, f.h], [1, 2]);
+  assert.deepEqual(placeAt(f, 29.1, 12.9, temple), { x: 28.5, y: 12 }, 'a click near the middle of the demo spot');
+  assert.deepEqual(placeAt(f, 28.9, 13.2, temple), { x: 28.5, y: 12 }, 'a slightly different click lands in the same place');
+  assert.deepEqual(placeAt(f, -3, 999, temple), { x: 0, y: temple.height - 2 }, 'kept on the map');
+  const c = toChange({ ...f, kind: 'addStall', name: 'flower stall', ...placeAt(f, 29, 13, temple) }, temple, 'd');
+  assert.doesNotThrow(() => applyChanges(temple, [c]), 'touching the wall is allowed');
 });

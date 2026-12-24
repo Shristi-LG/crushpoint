@@ -11,7 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { deskBox, resetDesk } from './desk-panel.ts';
+import { deskBox, deskGhost, deskPlace, deskPlacing, resetDesk } from './desk-panel.ts';
 import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
@@ -373,7 +373,11 @@ function hit(x: number, y: number): { sel: Sel; part: Part } | null {
   layout.walls.forEach((w, i) => { const [a, b] = closestOnWall(w, x, y), q = Math.hypot(x - a, y - b); if (q < d || (q === d && w.kind)) { d = q; best = i; } });
   return best >= 0 ? { sel: { kind: 'wall', i: best }, part: 'move' } : hitRect('stall', layout.stalls ?? [], x, y, r) ?? hitRect('exit', layout.exits, x, y, r) ?? hitRect('spawn', layout.spawns, x, y, r);
 }
+// Change desk: while a new stall waits for its place, a click (or drag) on the crowd map places it. It never starts a test.
+let placing = false;
+const deskPlaceAt = (e: PointerEvent, final: boolean) => { const [x, y] = at(e); deskPlace(x, y, layout, final, paint); };
 canvas.onpointerdown = e => {
+  if (mode === 'run' && approved && !e.button && deskPlacing()) { placing = true; canvas.setPointerCapture(e.pointerId); deskPlaceAt(e, false); return; }
   if (mode !== 'edit' || e.button || approved) return;
   canvas.setPointerCapture(e.pointerId);
   const [rx, ry] = at(e), x = inside(snap(rx), layout.width), y = inside(snap(ry), layout.height), base = clone(layout);
@@ -381,6 +385,7 @@ canvas.onpointerdown = e => {
   drag = { base, x, y, part: 'new', moved: false };
 };
 canvas.onpointermove = e => {
+  if (placing) { deskPlaceAt(e, false); return; }
   if (!drag) return;
   const [rx, ry] = at(e), { base, part } = drag, x = inside(snap(rx), base.width), y = inside(snap(ry), base.height), l = clone(base);
   if (x === drag.x && y === drag.y && !drag.moved) return;
@@ -420,7 +425,8 @@ function endDrag() {
   if ((w && Math.hypot(w.x2 - w.x1, w.y2 - w.y1) < 0.5) || (s && Math.min(s.w, s.h) < 0.5)) { sel = null; layout = d.base; } else remember(JSON.stringify(d.base));
   setLayout(cleanLayout(layout)!);
 }
-canvas.onpointerup = endDrag; canvas.onpointercancel = endDrag;
+canvas.onpointerup = e => { if (placing) { placing = false; deskPlaceAt(e, true); } else endDrag(); };
+canvas.onpointercancel = () => { if (placing) { placing = false; paint(); } else endDrag(); };
 
 // ---------- frame loop
 let last = performance.now(), owed = 0, shown = 0;
@@ -443,6 +449,9 @@ function frame(now: number) {
     const top = mode === 'edit' ? 62 : 0;
     g.save(); g.translate(0, top); view = draw(g, w, H - top, worlds[0], { edit: mode === 'edit', sel, image, owners: true }); g.restore();
     view = { ...view, y: view.y + top };
+    const ghost = mode === 'run' && approved ? deskGhost() : null; // the new stall, outlined until it is accepted
+    if (ghost) { g.fillStyle = 'rgba(255,210,63,.55)'; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.setLineDash([6, 4]); g.fillRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.strokeRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.setLineDash([]); }
+    if (mode === 'run') canvas.style.cursor = approved && deskPlacing() ? 'crosshair' : '';
   } else {
     const side = fit(layout, w / 2, H).s > fit(layout, w, H / 2).s; // side by side or stacked, whichever is larger
     worlds.forEach((s, i) => {
