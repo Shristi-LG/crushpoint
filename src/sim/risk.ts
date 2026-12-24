@@ -42,12 +42,14 @@ export class DensityMap {
   at(x: number, y: number) { return this.d[this.index(x, y)]; }
 }
 
+/** A queue at a slow gate needs longer than the usual 10 minutes: people still waiting are not trapped. */
+export const SLOW_TIME = 1800;
 export interface Risk {
   /** person-minutes spent in a crowd at or above DENSE */
   exposure: number;
   peak: number; clearTime: number; left: number; placed: number; requested: number;
 }
-export function assess(lay: Layout, p: Params, seed: number, adapt = true, maxTime = 600): Risk {
+export function assess(lay: Layout, p: Params, seed: number, adapt = true, maxTime = lay.walls.some(w => w.open && w.perMinute) ? SLOW_TIME : 600): Risk {
   const s = new Sim(lay, p, seed, { adapt }), m = new DensityMap(s), every = 10;
   let exposure = 0, peak = 0, t95 = maxTime;
   for (let k = 0; s.exited < s.n && s.time < maxTime; k++) {

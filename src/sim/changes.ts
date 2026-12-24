@@ -1,6 +1,7 @@
 // The shared shapes and rules for the change desk, clash finder and repair finder. No simulation runs here.
 // Call the functions themselves through `desk` in src/app/desk.ts.
-import type { Layout, Rect, Stall, Wall } from './types.ts';
+import type { Event, Layout, Rect, Stall, Wall } from './types.ts';
+import { MAX_PER_MINUTE } from './check.ts';
 import { goesThrough, overlaps } from './stalls.ts';
 
 /** avoidQueues: people may switch to a less jammed exit. shortestWay: everyone keeps the shortest route. */
@@ -28,8 +29,12 @@ export type Change = {
   | { kind: 'remove'; itemId: string }
   | { kind: 'lockGate'; itemId: string }
   | { kind: 'openGate'; itemId: string }
+  /** an open gate now lets through at most this many people a minute, e.g. a slow ticket or bag check */
+  | { kind: 'gateSpeed'; itemId: string; perMinute: number }
   | { kind: 'fallenPerson'; at: Rect }
   | { kind: 'collapse'; at: Rect }
+  /** people sitting or waiting: they stay put and others walk around them */
+  | { kind: 'sittingCrowd'; at: Rect }
   | { kind: 'rain' });
 
 export interface HabitResult {
@@ -166,6 +171,8 @@ export function itemsOf(plan1: Layout, changes: Change[]): Item[] {
   });
 }
 
+/** The kinds that put down something solid nobody chose to put there. */
+export const EVENT_OF: Partial<Record<Change['kind'], Event>> = { fallenPerson: 'fallen', collapse: 'collapse', sittingCrowd: 'sitting' };
 /** The site after these changes, in order. Rain changes how people walk, not the layout, so it is returned separately. */
 export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout; rain: boolean } {
   const l = structuredClone(plan1); let rain = false;
@@ -178,7 +185,7 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
   const standing = (s: Stall) => { inside(s); if (overlaps(s, l.walls, (l.stalls ?? []).filter(q => q !== s))) throw new ChangeError(`"${s.name}" would stand on something else.`); };
   for (const c of changes) {
     if (c.kind === 'rain') rain = true;
-    else if (c.kind === 'fallenPerson' || c.kind === 'collapse') { inside(c.at); (l.stalls ??= []).push({ ...c.at, name: c.label }); }
+    else if (c.kind === 'fallenPerson' || c.kind === 'collapse' || c.kind === 'sittingCrowd') { inside(c.at); (l.stalls ??= []).push({ ...c.at, name: c.label, event: EVENT_OF[c.kind]! }); }
     else if (c.kind === 'addStall') {
       if (named(l).some(i => i.name === c.stall.name)) throw new ChangeError(`There is already something called "${c.stall.name}".`);
       standing(c.stall); (l.stalls ??= []).push({ ...c.stall });
@@ -187,7 +194,13 @@ export function applyChanges(plan1: Layout, changes: Change[]): { layout: Layout
       if (c.kind === 'lockGate' || c.kind === 'openGate') {
         if (!gate) throw new ChangeError(`"${c.itemId}" is not a gate.`);
         if (c.kind === 'openGate') i.open = true; else delete i.open;
-      } else if (gate) throw new ChangeError('A gate can only be opened or locked.');
+      } else if (c.kind === 'gateSpeed') {
+        if (!gate) throw new ChangeError(`"${c.itemId}" is not a gate.`);
+        if (!i.open) throw new ChangeError(`"${c.itemId}" is shut, so nobody gets through it.`);
+        if (!(c.perMinute >= 1 && c.perMinute <= MAX_PER_MINUTE)) throw new ChangeError(`Give between 1 and ${MAX_PER_MINUTE} people a minute.`);
+        i.perMinute = c.perMinute;
+      } else if (gate) throw new ChangeError('A gate can only be opened, locked or slowed.');
+      else if (c.kind === 'move' && 'event' in i) throw new ChangeError(`"${c.itemId}" cannot be moved. Remove it once it is cleared.`);
       else if (c.kind === 'remove') { if ('kind' in i) l.walls.splice(l.walls.indexOf(i), 1); else l.stalls!.splice(l.stalls!.indexOf(i as Stall), 1); }
       else if ('kind' in i) {
         i.x1 += c.dx; i.x2 += c.dx; i.y1 += c.dy; i.y2 += c.dy;
