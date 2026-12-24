@@ -1,8 +1,9 @@
 <!--
 Words for the printed volunteer sheet (Person B builds the page). One A4 page.
 {Curly braces} are filled in by the app from the approved plan. Do not add safety rules or numbers that are not in the app.
-Rules used: the change desk lines in src/sim/changes.ts (up to 15% worse than Plan 1: no problem found; 15 to 30%: borderline;
-more than 30%: clash), the team rules for the change desk (borderline and clash mean stop; the safety officer decides;
+Rules used: judge() in src/sim/changes.ts (up to 15% worse than Plan 1: no problem found; 15 to 30%: borderline;
+more than 30%: clash; a rise under 5 person-minutes always counts as no problem found; more people unable to get out
+than in Plan 1 is always a clash; the worse of the two walking habits decides), pickRepair (close to the limit), the team rules for the change desk (borderline and clash mean stop; the safety officer decides;
 emergency moves are logged and tested straight after), and the "act early" signs already on the printed sheet (src/app/sheet.ts).
 -->
 
@@ -27,9 +28,9 @@ The control room tests the change on the whole site, together with every change 
 
 ## What the answer means
 
-- **No problem found.** The change was no more than 15% worse than the approved plan in our tests. You may make it when the control room says so. The plan number goes up (Plan {next version}).
+- **No problem found.** In our tests the change was no more than 15% worse than the approved plan, or the rise was too small to count. You may make it when the control room says so. The plan number goes up (Plan {next version}).
 - **Borderline.** 15 to 30% worse. **Stop. Do not make the change** until the safety officer decides.
-- **Clash.** More than 30% worse. **Stop. Do not make the change.** The control room will talk to the owners it names, and may give you a smaller change that passes instead. If no repair passes, the answer is: "No repair found in our tests. Do not make this change. The safety officer decides."
+- **Clash.** More than 30% worse, or some people could not get out who could get out with the approved plan. **Stop. Do not make the change.** The control room will talk to the owners it names, and may give you a small change that passes instead (if it only just passes, they will say "close to the limit"). If no repair passes, the answer is: "No repair found in our tests. Do not make this change. The safety officer decides."
 
 ## If something has already changed
 
@@ -53,4 +54,4 @@ Tell the person in charge at once. If anyone is hurt or cannot breathe, call eme
 
 ## What this tool cannot tell you
 
-CrushPoint compares layouts in a computer model of calm walking. It does not predict injuries. It does not model pushing, panic, falling, fights, stairs or fire, or two crowds walking into each other, so real crowds can be more dangerous. "No problem found" means only that, in our tests, the change was at most 15% worse than the approved plan. This is a planning aid, not a safety certificate. Agree this plan with your security team or the police.
+CrushPoint compares layouts in a computer model of calm walking. It does not predict injuries. It does not model pushing, panic, falling, fights, stairs or fire, or two crowds walking into each other, so real crowds can be more dangerous. "No problem found" means only that, in our tests, the change was at most 15% worse than the approved plan, or the rise was too small to count. This is a planning aid, not a safety certificate. Agree this plan with your security team or the police.
