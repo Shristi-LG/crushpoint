@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Does CrushPoint work?</title>
-<meta name="description" content="How CrushPoint compares with recordings of real crowds, how its fixes held up on ten layouts, and what it cannot tell you.">
+<meta name="description" content="How CrushPoint was tested: the Temple lane clash, how it held up when we changed the model, rain, a fallen person, recordings of real crowds, ten test layouts, and what it cannot tell you.">
 <meta name="theme-color" content="#0f3a2b">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317503d'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23ff5436'/%3E%3C/svg%3E">
 </head>
@@ -11,10 +11,23 @@
 <header><h1>CrushPoint</h1><a href="./">Open the planner</a></header>
 <main id="evidence">
   <h2>Does it work?</h2>
-  <p class="lead">We checked it in two ways: against recordings of real people, and on ten layouts it was not designed around. Two of its seven recommendations failed. They are shown below too.</p>
+  <p class="lead">CrushPoint is a computer model of a crowd. We tested it in many ways. Here is what we found, the good parts first, then the weak parts and why, then what we have not tested yet.</p>
+  <p class="soft">How we score a plan: we add up the minutes that people spend squeezed together, at 4 or more people in one square metre. We call that the crowding score. Lower is better. Every number on this page is read from a saved result file, named under each part.</p>
+  <p id="engine-note" class="soft"></p>
+
+  <section id="clash">
+    <h3>Two small changes, one big problem</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="settings">
+    <h3>Still there when we change the model</h3>
+    <div class="slot"></div>
+  </section>
 
   <section>
     <h3>Against real crowds</h3>
+    <p class="soft small">Measured on 20 December, before the engine fixes of 24 December.</p>
     <p id="fit"></p>
     <figure>
       <figcaption>People per second getting through a gap</figcaption>
@@ -23,14 +36,17 @@
     </figure>
     <details><summary>See the numbers, with crowd density</summary><div class="scroll" id="fit-table"></div></details>
     <p class="soft">The weakest point is the narrowest gap, 0.9 m, where the simulation lets through about <span id="narrow"></span> fewer people than in reality. That width was used for tuning, so it is not part of the average above.</p>
+    <p class="file small soft">From data/validation.json</p>
   </section>
 
   <section>
     <h3>On ten new layouts</h3>
+    <p class="soft small">Measured on 20 December, before the engine fixes of 24 December. These ten layouts were drawn on 20 December, before we had the idea of clashes, so they were not made to suit it.</p>
     <p>We wrote the layouts and the pass rules before the first run. A fix holds up only if it beats no change on all six fresh random crowds.</p>
     <p id="score"></p>
     <div class="scroll" id="ten"></div>
     <p class="soft">Crowding is person-minutes spent at 4 or more people per square metre. Both failures were gains under 10%, so the app now marks gains that small as possibly chance. Subway corner had so little crowding that the app now suggests volunteers there instead of that move. We improved the tool after the first run, so this is not a fully blind test.</p>
+    <p class="file small soft">From data/challenge.json</p>
   </section>
 
   <section>
@@ -38,14 +54,60 @@
     <p>At first, everyone took the shortest way out. When a side lane opened on Market street, 1,177 of 1,200 people squeezed into it. People now move away from slow queues, and every shortlisted fix is also tested with everyone taking the shortest way. That is how the app can warn you when a fix only works with volunteers.</p>
   </section>
 
+  <section id="repair">
+    <h3>Weak point: the smallest repair is close to its limit</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="space">
+    <h3>Weak point: when people take up more space</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="plan1">
+    <h3>Weak point: the approved plan already has packed areas</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="rain">
+    <h3>Rain</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="fallen">
+    <h3>A fallen person</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="scout">
+    <h3>Looking for more clashes in every venue</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="desk">
+    <h3>How often does the app miss a problem?</h3>
+    <div class="slot"></div>
+  </section>
+
+  <section id="real">
+    <h3>A real place</h3>
+    <p class="untested">Not tested yet.</p>
+    <p class="soft">All venues on this site are made up. We plan to measure one real gate or lane, draw it, and test it.</p>
+  </section>
+
   <section>
     <h3>What it cannot tell you</h3>
     <ul>
+      <li>It compares one plan with another. It does not predict injuries or deaths.</li>
+      <li>It is a planning aid, not a safety certificate. Agree your plan with security staff or the police.</li>
       <li>The real data covers about 180 people (soldiers) walking calmly through one gap. Larger crowds go beyond what we checked.</li>
-      <li>Pushing, falling, panic and people walking in opposite directions are not modelled, so real danger can be higher.</li>
+      <li>Pushing, falling, panic and fights are not modelled, so real danger can be higher.</li>
+      <li>Two crowds walking into each other is not covered.</li>
+      <li>There are no stairs, slopes or fire in the model.</li>
+      <li>All venues are made up. No real place has been tested yet.</li>
       <li>Above about 5 people per square metre it has not been checked, so the app only says “over 5”.</li>
       <li>How people choose a way out is an assumption, not measured. In our check they guessed the wait at about half its real length.</li>
-      <li>It is a planning aid, not a safety certificate. Agree your plan with security staff or the police.</li>
+      <li>“82 people per metre per minute” is a careful planning limit from UK guidance. We use it to size a crowd, not to test the model.</li>
     </ul>
   </section>
 

@@ -50,3 +50,122 @@ $('score').textContent = `Everyone got out in ${ten.every(t => t.finishes) ? 'al
 $('ten').append(table(['Layout', 'People', 'Crowding before', 'Recommended change', 'Crowding after', 'Held up?'],
   ten.map(t => [t.layout, t.people.toLocaleString('en'), String(t.before), t.holds === null ? 'None helps' : t.fix, t.after === null ? '–' : `${t.after} (${t.change!.replace('-', '−')})`, t.holds === null ? '–' : t.holds ? '✓ Yes' : '✗ No']), 'Averages of six fresh random crowds'));
 for (const td of $('ten').querySelectorAll('td:last-child')) if (td.textContent!.includes('No')) td.classList.add('bad');
+
+// ---------- results after the engine fixes, read from the newest small summary file
+// Only files tagged after-engine-fixes are looked at; anything else shows "Not tested yet".
+type H = { mean: number; lowest: number; highest: number; worsePct: number | null; heldOn: number; of: number; crowdsWithPeopleLeft: number };
+type Lay = { id: string; label: string; habits: { avoidQueues: H; shortestWay: H } };
+type Var = { id: string; label: string; settings: string; layouts: Lay[] };
+type SetS = { set: string; file: string; crowds: number; notes: string[]; variants: Var[]; settingsCases?: Record<string, { label: string; under15: { passed: number; of: number; failedIn: string[] } }> };
+type Summary = { tag: string; git: { commit: string; uncommittedChanges: boolean | 'unknown' } | null; repair: { slide: number | null; status: string; label: string }; sets: SetS[]; scout?: unknown; deskCheck?: unknown };
+const TAG = 'after-engine-fixes';
+const summaries = import.meta.glob('../../results/summary-after-engine-fixes-*.json', { import: 'default' });
+const newest = Object.keys(summaries).sort().at(-1);
+
+const el = (tag: string, text = '', cls = '') => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+const slot = (id: string) => document.querySelector(`#${id} .slot`)!;
+const untested = (id: string, why: string) => slot(id).replaceChildren(el('p', 'Not tested yet.', 'untested'), el('p', why, 'soft'));
+const file = (name: string) => el('p', `From results/${name}`, 'file small soft');
+const r0 = (n: number) => Math.round(n);
+/** "89% worse", "2% better" or "the same" */
+const worse = (p: number | null) => p === null ? 'no crowding before, so no percentage' : r0(p) > 0 ? `${r0(p)}% worse` : r0(p) < 0 ? `${-r0(p)}% better` : 'about the same';
+const worst = (l: Lay) => Math.max(l.habits.avoidQueues.worsePct ?? Infinity, l.habits.shortestWay.worsePct ?? Infinity);
+const heldText = (h: H) => `on ${h.heldOn} of ${h.of} crowds`;
+const NAMES: Record<string, string> = { v0: 'walking speed', T: 'gap people keep to the person ahead', l: 'space each person takes', a: 'how hard people push away from each other', D: 'how far that push reaches', tau: 'how fast people turn' };
+const caseName = (v: Var) => { const m = /^(\w+)([+-]\d+)%$/.exec(v.id); return m ? `${NAMES[m[1]] ?? m[1]} ${m[2].startsWith('-') ? '20% lower' : '20% higher'}` : v.label; };
+function habitTable(rows: [string, Lay][], caption: string, showHeld = true) {
+  return table(['', 'People avoid queues', 'People take the shortest way'], rows.map(([name, l]) => [name,
+    ...(['avoidQueues', 'shortestWay'] as const).map(h => `${worse(l.habits[h].worsePct)}${showHeld && l.habits[h].heldOn ? `, more than 30% worse ${heldText(l.habits[h])}` : ''}`)]), caption);
+}
+
+async function results() {
+  const why = 'We will show this after the full test has run on the model with the engine fixes.';
+  const all = ['clash', 'settings', 'repair', 'space', 'plan1', 'rain', 'fallen'];
+  if (!newest) { for (const id of all) untested(id, why); untested('scout', why); untested('desk', why); return; }
+  const s = await summaries[newest]() as Summary, name = newest.split('/').pop()!;
+  const fine = s.tag === TAG && s.git && s.git.uncommittedChanges === false;
+  const get = (id: string) => { const x = s.sets.find(q => q.set === id); return fine && x && x.file.includes(TAG) ? x : null; };
+  $('engine-note').textContent = fine ? `The new results come from the model after the engine fixes of 24 December (code version ${s.git!.commit.slice(0, 7)}), summed up in results/${name}.` : '';
+  const lay = (v: Var | undefined, id: string) => v?.layouts.find(l => l.id === id);
+
+  // the clash
+  const b = get('temple-clash-b'), bv = b?.variants[0];
+  const [ap, ba, st, bo] = ['approved', 'barrier', 'stall', 'both'].map(id => lay(bv, id));
+  if (b && ap && ba && st && bo) {
+    const aloneFine = worst(ba) < 15 && worst(st) < 15;
+    slot('clash').replaceChildren(
+      el('p', `In the Temple lane, a vendor adds a small stall (1 m by 2 m) and the police move a barrier 3 m. We tested each change on its own and both together, on ${b.crowds} random crowds, with two ways of walking: people who avoid queues, and people who take the shortest way.`),
+      el('div', '', 'scroll'),
+      el('p', aloneFine
+        ? `Each change on its own stays under 15% worse, so the app says “no problem found” for each. Together they are ${worse(bo.habits.avoidQueues.worsePct)} and ${worse(bo.habits.shortestWay.worsePct)}, more than 30% worse ${heldText(bo.habits.avoidQueues)} and ${heldText(bo.habits.shortestWay)}. Two people each made a small change, and together they trap the crowd.`
+        : 'At least one change on its own is already 15% worse or more, so this is not a clean example of two harmless changes.'),
+      file(b.file));
+    slot('clash').children[1].append(habitTable([['Barrier moved 3 m', ba], ['Stall added', st], ['Both together', bo]], `Compared with the approved plan, ${b.crowds} crowds each`));
+  } else untested('clash', why);
+
+  // settings test
+  const t = get('temple-settings'), cases = t?.variants.filter(v => v.settings !== 'engine settings as they are') ?? [];
+  const r = get('temple-rain'), rainBoth = lay(r?.variants.find(v => v.id === 'rain'), 'both');
+  if (t && cases.length) {
+    const kept = cases.filter(v => { const x = lay(v, 'both'); return x && (['avoidQueues', 'shortestWay'] as const).every(h => (x.habits[h].worsePct ?? 0) > 30 && x.habits[h].heldOn === x.habits[h].of); });
+    slot('settings').replaceChildren(
+      el('p', `A model has numbers inside it, like walking speed. Ours were tuned on real crowds, but they could be a little off. So we changed six of them, one at a time, 20% up and 20% down: ${cases.length} cases, on ${t.crowds} fresh crowds each.`),
+      el('p', `The two changes together were more than 30% worse on every crowd, in both ways of walking, in ${kept.length} of ${cases.length} cases.${rainBoth ? ` In rain (our own guess at how rain changes walking) they were ${worse(rainBoth.habits.avoidQueues.worsePct)} and ${worse(rainBoth.habits.shortestWay.worsePct)}.` : ''}`),
+      el('div', '', 'scroll'), file(t.file));
+    slot('settings').children[2].append(table(['Case', 'Both together, avoid queues', 'Both together, shortest way'], cases.map(v => { const x = lay(v, 'both')!; return [caseName(v), worse(x.habits.avoidQueues.worsePct), worse(x.habits.shortestWay.worsePct)]; }), `Each case compared with its own approved plan`));
+  } else untested('settings', why);
+
+  // repair
+  const sc = t?.settingsCases, rep = sc?.repair, slides = Object.entries(sc ?? {}).filter(([k]) => k.startsWith('slide-'));
+  const fixB = s.repair.slide === null ? undefined : lay(bv, `slide-${s.repair.slide}`);
+  if (t && rep && fixB && s.repair.slide !== null) {
+    const best = slides.reduce((a, [, c]) => Math.max(a, c.under15.passed), rep.under15.passed), allPass = [rep, ...slides.map(([, c]) => c)].some(c => c.under15.passed === c.under15.of);
+    slot('repair').replaceChildren(
+      el('p', `The smallest fix we found: slide the stall ${s.repair.slide} m along the lane. Then the lane is ${worse(fixB.habits.avoidQueues.worsePct)} and ${worse(fixB.habits.shortestWay.worsePct)} than the approved plan, under our 12% target.`),
+      el('p', `But when we changed the model's numbers, this fix stayed under 15% in only ${rep.under15.passed} of ${rep.under15.of} cases. It failed with: ${rep.under15.failedIn.map(f => caseName({ id: f.replace(' ', ''), label: f } as Var)).join('; ')}.`),
+      el('p', allPass ? 'At least one slide we tried passed in every case.' : `Bigger slides did better (the best passed ${best} of ${rep.under15.of}), but no slide we tried, up to 4 m, passed in all ${rep.under15.of} cases.`),
+      file(t.file));
+  } else untested('repair', why);
+
+  // more space
+  const big = lay(cases.find(v => v.id === 'l+20%'), 'stall');
+  if (t && big) {
+    const p = worst(big);
+    slot('space').replaceChildren(
+      el('p', `If each person takes up 20% more space (for example with bags, or children held by the hand), the stall alone is already ${worse(big.habits.shortestWay.worsePct)} when people take the shortest way.`),
+      el('p', p > 15 ? 'That is over the 15% line, so in that case even the stall alone is no longer fine.' : 'That is still under the 15% line.'),
+      file(t.file));
+  } else untested('space', why);
+
+  // the approved plan
+  if (b && ap) slot('plan1').replaceChildren(
+    el('p', `Even the approved Temple lane plan has a crowding score of ${r0(ap.habits.avoidQueues.mean)} when people avoid queues and ${r0(ap.habits.shortestWay.mean)} when they take the shortest way. So the approved plan already has packed areas.`),
+    el('p', 'That is why we never call a plan safe. We only say a change is “no worse than the approved plan” in our tests.'), file(b.file));
+  else untested('plan1', why);
+
+  // rain
+  const dryA = lay(r?.variants.find(v => v.id === 'dry'), 'approved'), rainA = lay(r?.variants.find(v => v.id === 'rain'), 'approved'), rainFix = s.repair.slide === null ? undefined : lay(r?.variants.find(v => v.id === 'rain'), 'repair');
+  if (r && dryA && rainA && rainBoth) {
+    const more = (h: 'avoidQueues' | 'shortestWay') => r0((rainA.habits[h].mean / dryA.habits[h].mean - 1) * 100);
+    slot('rain').replaceChildren(
+      el('p', 'Rain is our own guess, not measured: people walk 30% slower and keep 10% more space.'),
+      el('p', `In rain the approved plan alone gets ${more('avoidQueues')}% and ${more('shortestWay')}% more crowding than when dry. The two changes together are ${worse(rainBoth.habits.avoidQueues.worsePct)} and ${worse(rainBoth.habits.shortestWay.worsePct)} than the approved plan in rain.${rainFix ? ` With the ${s.repair.slide} m slide it is ${worse(rainFix.habits.avoidQueues.worsePct)} and ${worse(rainFix.habits.shortestWay.worsePct)}.` : ''}`),
+      file(r.file));
+  } else untested('rain', why);
+
+  // fallen person
+  const f = get('temple-fallen'), fv = f?.variants[0], [fa, fb, fs] = ['fallen', 'fallen-barrier', 'fallen-stall'].map(id => lay(fv, id));
+  if (f && fa && fb && fs) {
+    slot('fallen').replaceChildren(
+      el('p', 'We put one fallen person (a fixed block, 0.5 m by 0.7 m) in the narrow gap beside the barrier.'),
+      el('div', '', 'scroll'),
+      el('p', 'This is a fixed obstacle in one spot. We do not model people helping, tripping or falling, so the real danger can be higher.', 'soft'),
+      file(f.file));
+    slot('fallen').children[1].append(habitTable([['Fallen person', fa], ['Fallen person, barrier moved', fb], ['Fallen person, stall added', fs]], 'Compared with the approved plan without the fallen person'));
+  } else untested('fallen', why);
+
+  // not run yet on the new engine
+  if (!fine || !s.scout) untested('scout', 'We are testing many small changes in every example venue and test layout, alone and in pairs, to find clashes nobody planned. Venues where nothing is found will be listed too.');
+  if (!fine || !s.deskCheck) untested('desk', 'We will compare the app’s answers with answers from many more crowds, to count how often it says “no problem found” when there is a real problem. This checks the app against its own model, not against real life.');
+}
+results();
