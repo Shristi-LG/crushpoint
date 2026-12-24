@@ -1,0 +1,107 @@
+{
+ "what": "Index of one results-all run.",
+ "tag": "before-engine-fixes",
+ "note": "Engine BEFORE Person A's fixes (main at aec3bfb). Do not quote in the video or on the trust page.",
+ "createdAt": "2026-12-24T13:58:14.008Z",
+ "crowds": 20,
+ "repairRule": "Smallest slide less than 15% worse than the approved plan under both habits, from temple-clash-b.",
+ "repair": {
+  "slide": 2,
+  "label": "Repair: stall slid 2 m along",
+  "note": "Repair = stall slid 2 m along the lane (smallest slide under 15% worse under both habits in before-engine-fixes temple-clash-b)."
+ },
+ "smallestUnder15": {
+  "size": 2,
+  "worse": [
+   5.8209711413702,
+   14.252993312435134
+  ]
+ },
+ "smallestUnder12": {
+  "size": 2.5,
+  "worse": [
+   3.3394130998676297,
+   11.065489003446496
+  ]
+ },
+ "slides": [
+  {
+   "size": 0.5,
+   "worse": [
+    40.10821984432594,
+    48.14943197918851
+   ]
+  },
+  {
+   "size": 1,
+   "worse": [
+    21.412329766519854,
+    27.95194613184549
+   ]
+  },
+  {
+   "size": 1.5,
+   "worse": [
+    11.092331387799206,
+    18.123807845797206
+   ]
+  },
+  {
+   "size": 2,
+   "worse": [
+    5.8209711413702,
+    14.252993312435134
+   ]
+  },
+  {
+   "size": 2.5,
+   "worse": [
+    3.3394130998676297,
+    11.065489003446496
+   ]
+  },
+  {
+   "size": 3,
+   "worse": [
+    1.3890239948108225,
+    9.086417294176572
+   ]
+  },
+  {
+   "size": 3.5,
+   "worse": [
+    1.2970168612181732,
+    7.97852781884016
+   ]
+  },
+  {
+   "size": 4,
+   "worse": [
+    0.5680528534366546,
+    6.272358875750811
+   ]
+  }
+ ],
+ "files": [
+  {
+   "set": "temple-clash",
+   "path": "results\\temple-clash-before-engine-fixes-20261224-192814.json"
+  },
+  {
+   "set": "temple-clash-b",
+   "path": "results\\temple-clash-b-before-engine-fixes-20261224-192848.json"
+  },
+  {
+   "set": "temple-settings",
+   "path": "results\\temple-settings-before-engine-fixes-20261224-193000.json"
+  },
+  {
+   "set": "temple-rain",
+   "path": "results\\temple-rain-before-engine-fixes-20261224-193641.json"
+  },
+  {
+   "set": "temple-fallen",
+   "path": "results\\temple-fallen-before-engine-fixes-20261224-193752.json"
+  }
+ ]
+}
