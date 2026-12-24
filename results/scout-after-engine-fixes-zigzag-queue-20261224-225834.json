@@ -1,0 +1,1909 @@
+{
+ "what": "Clash scout: candidates only. Person A's findClashes is the real tool.",
+ "format": 2,
+ "tag": "after-engine-fixes",
+ "note": null,
+ "createdAt": "2026-12-24T17:46:06.866Z",
+ "workers": 10,
+ "node": "v22.19.0",
+ "git": {
+  "commit": "574ee91c03776c6c4c5eefc7a7888fcd1718833d",
+  "branch": "c/clash-scout",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "rules": {
+  "singleUnderPct": 12,
+  "clashOverPct": 30,
+  "clashMinPersonMinutes": 30,
+  "confirmAloneUnderPct": 15,
+  "minPassShare": 0.2,
+  "repairMinPassShare": 0.01,
+  "spotSpacing": 1,
+  "pickingHistory": "Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that \"20% of the crowd passes\" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.",
+  "repairUnderPct": 12,
+  "repairCloseUnderPct": 15,
+  "stallPositionsPerDirection": 10,
+  "screenSeeds": [
+   5001,
+   5002,
+   5003
+  ],
+  "confirmSeeds": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019,
+   6020
+  ],
+  "trafficSeed": 4999,
+  "topPerVenue": 5,
+  "repairSteps": [
+   0.5,
+   1,
+   1.5,
+   2,
+   2.5,
+   3,
+   3.5,
+   4
+  ],
+  "inWords": [
+   "Single changes: each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another, and 1 x 2 m stalls (engine stalls, both ways round).",
+   "Stall spots: every spot on a 0.5 m grid where at least 20% of the crowd passes is tested alone first. Then, among spots that are fine alone, up to 10 each way are picked, half against a wall and half in the open, busiest first, at least 1 m apart.",
+   "Skipped: changes that stand on a wall, a stall, an exit, the starting crowd area, or (in pairs) the other item. Touching is allowed, as in the engine.",
+   "Kept alone: less than 12% worse than the approved plan in both habits on 3 crowds, nobody left inside.",
+   "Pairs: only two different items. Candidate: more than 30% AND at least 30 person-minutes worse in both habits on 3 crowds.",
+   "Blocked: a pair that leaves people inside (or with no way out at all). Listed apart, not re-tested.",
+   "Confirmed: on 20 new crowds the pair is still more than 30% and at least 30 person-minutes worse in both habits, nobody left inside, and each change alone is less than 15% worse in both habits.",
+   "Repair: slide a stall of the pair (it must stay where at least 1% of the crowd walks, so it is not pushed outside), or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the 3 smallest that pass checked on the same 20 crowds. Smallest under 12% in both habits; else under 15% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.",
+   "Locking an exit removes it as a destination; the opening itself stays in the map. Opening a gate uses the engine's \"open\" flag.",
+   "Distance: metres between the two items (stall centre, moved barrier middle, gate middle, exit centre)."
+  ]
+ },
+ "score": "Person-minutes spent at 4 or more people per m2. Lower is better.",
+ "venue": {
+  "venue": "Zigzag queue",
+  "testLayout": true,
+  "people": 320,
+  "minutes": 23.2,
+  "approved": {
+   "screenMean": {
+    "avoidQueues": 45.163888888886966,
+    "shortestWay": 95.79166666668897
+   },
+   "confirmMean": {
+    "avoidQueues": 43.91166666666482,
+    "shortestWay": 97.11208333335668
+   }
+  },
+  "singlesTested": 46,
+  "singlesKept": 31,
+  "stallSpots": {
+   "tested": 1150,
+   "fineAlone": 466,
+   "againstWall": 268,
+   "picked": 20
+  },
+  "skipped": {
+   "barrier move overlaps a wall": 6,
+   "barrier move overlaps the crowd area": 1,
+   "barrier move outside the map": 3,
+   "stall overlaps the crowd area": 306,
+   "stall overlaps a wall or stall": 214,
+   "stall overlaps an exit": 29
+  },
+  "singles": [
+   {
+    "change": "Move first rail 1 m right",
+    "item": "wall:5",
+    "kept": false,
+    "worsePct": [
+     35.50648871394257,
+     -0.9975351602151477
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 1 m left",
+    "item": "wall:5",
+    "kept": true,
+    "worsePct": [
+     -10.953933206224084,
+     5.060171088882086
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 1 m down",
+    "item": "wall:5",
+    "kept": true,
+    "worsePct": [
+     3.493449781659344,
+     -5.057271277369818
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 2 m right",
+    "item": "wall:5",
+    "kept": false,
+    "worsePct": [
+     133.18777292584028,
+     29.209801362927855
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 2 m left",
+    "item": "wall:5",
+    "kept": true,
+    "worsePct": [
+     -12.466941386308939,
+     5.921415108021297
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 2 m down",
+    "item": "wall:5",
+    "kept": true,
+    "worsePct": [
+     -2.7492465711297966,
+     -21.258518196329206
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 3 m right",
+    "item": "wall:5",
+    "kept": false,
+    "worsePct": [
+     425.30290915791335,
+     158.4949978250176
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move first rail 3 m down",
+    "item": "wall:5",
+    "kept": true,
+    "worsePct": [
+     -12.460790946552489,
+     -18.709583877058524
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 1 m right",
+    "item": "wall:6",
+    "kept": true,
+    "worsePct": [
+     0.3259733070914471,
+     2.5663331883442027
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 1 m left",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     44.35697152346639,
+     2.502537335074629
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 1 m up",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     54.283781290372204,
+     140.98013629103733
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 2 m right",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     83.78744080205202,
+     21.252718573304715
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 2 m left",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     128.18746540384828,
+     29.86805857620936
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 2 m up",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     36.3983024786267,
+     1.847179933305375
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 3 m right",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     348.31785472658817,
+     133.6117152384142
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 3 m left",
+    "item": "wall:6",
+    "kept": false,
+    "worsePct": [
+     417.2150808781983,
+     164.1235319702918
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move second rail 3 m up",
+    "item": "wall:6",
+    "kept": true,
+    "worsePct": [
+     -7.49738606310341,
+     -36.789908655955
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 1 m right",
+    "item": "wall:7",
+    "kept": true,
+    "worsePct": [
+     -0.2952211083092399,
+     3.0303030303047365
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 1 m left",
+    "item": "wall:7",
+    "kept": true,
+    "worsePct": [
+     2.7799987699120194,
+     0.6988545744530689
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 1 m down",
+    "item": "wall:7",
+    "kept": false,
+    "worsePct": [
+     -7.27597023187148,
+     91.33246338983267
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 2 m right",
+    "item": "wall:7",
+    "kept": false,
+    "worsePct": [
+     41.626176271603946,
+     10.996085254464651
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 2 m left",
+    "item": "wall:7",
+    "kept": false,
+    "worsePct": [
+     72.61209176458647,
+     18.848774829646686
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 2 m down",
+    "item": "wall:7",
+    "kept": true,
+    "worsePct": [
+     -13.487914385878383,
+     -2.224155429898309
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 3 m right",
+    "item": "wall:7",
+    "kept": false,
+    "worsePct": [
+     249.45568608161574,
+     98.67478613884558
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 3 m left",
+    "item": "wall:7",
+    "kept": false,
+    "worsePct": [
+     344.3262193246605,
+     136.41583297075837
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move third rail 3 m down",
+    "item": "wall:7",
+    "kept": true,
+    "worsePct": [
+     -22.25229103880896,
+     -10.978686385391116
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 18 to 19, y 6 to 8 (against a wall)",
+    "item": "stall:18,6,across",
+    "kept": true,
+    "worsePct": [
+     -6.242696352789125,
+     -3.172393794405135
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 21 to 22, y 18 to 20 (against a wall)",
+    "item": "stall:21,18,across",
+    "kept": true,
+    "worsePct": [
+     -5.6461036964141975,
+     3.0129041612312166
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 22 to 23, y 18 to 20 (against a wall)",
+    "item": "stall:22,18,across",
+    "kept": true,
+    "worsePct": [
+     -4.64358201611408,
+     1.3339132956365347
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 23 to 24, y 17 to 19",
+    "item": "stall:23,17,across",
+    "kept": true,
+    "worsePct": [
+     -1.2546897103142696,
+     3.56386834855935
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 24 to 25, y 16 to 18",
+    "item": "stall:24,16,across",
+    "kept": true,
+    "worsePct": [
+     0.12915923488529243,
+     1.3803102798325881
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 25 to 26, y 13 to 15 (against a wall)",
+    "item": "stall:25,13,across",
+    "kept": true,
+    "worsePct": [
+     3.8932283658281013,
+     2.064665796724375
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 26 to 27, y 13 to 15 (against a wall)",
+    "item": "stall:26,13,across",
+    "kept": true,
+    "worsePct": [
+     7.94021772556727,
+     0.05799623024506672
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 27 to 28, y 13 to 15",
+    "item": "stall:27,13,across",
+    "kept": true,
+    "worsePct": [
+     -2.6139368964880565,
+     0.37697549659294854
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 28 to 29, y 13 to 15",
+    "item": "stall:28,13,across",
+    "kept": true,
+    "worsePct": [
+     -2.1588043545113167,
+     0.4233724807890019
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 29 to 30, y 13 to 15",
+    "item": "stall:29,13,across",
+    "kept": true,
+    "worsePct": [
+     -0.6396457346700145,
+     0.35377700449492183
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 13.5 to 15.5, y 19 to 20",
+    "item": "stall:13.5,19,along",
+    "kept": true,
+    "worsePct": [
+     6.870041207946276,
+     9.786863853854994
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 17.5 to 19.5, y 7 to 8 (against a wall)",
+    "item": "stall:17.5,7,along",
+    "kept": true,
+    "worsePct": [
+     0.5043360600282742,
+     2.166159199653242
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 20.5 to 22.5, y 18 to 19 (against a wall)",
+    "item": "stall:20.5,18,along",
+    "kept": true,
+    "worsePct": [
+     6.341103388892226,
+     7.6439031462997935
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 21.5 to 23.5, y 18 to 19 (against a wall)",
+    "item": "stall:21.5,18,along",
+    "kept": true,
+    "worsePct": [
+     -2.3556184267174713,
+     5.776424532408646
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 24.5 to 26.5, y 13 to 14",
+    "item": "stall:24.5,13,along",
+    "kept": true,
+    "worsePct": [
+     1.30389322836582,
+     11.848629839067147
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall)",
+    "item": "stall:24.5,14,along",
+    "kept": true,
+    "worsePct": [
+     4.969555323205544,
+     4.480208786431404
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 25.5 to 27.5, y 13 to 14",
+    "item": "stall:25.5,13,along",
+    "kept": true,
+    "worsePct": [
+     -0.11070791561596496,
+     2.4445411048295624
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 25.5 to 27.5, y 14 to 15 (against a wall)",
+    "item": "stall:25.5,14,along",
+    "kept": true,
+    "worsePct": [
+     -3.1182729565163463,
+     1.52530085544524
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 26.5 to 28.5, y 13 to 14",
+    "item": "stall:26.5,13,along",
+    "kept": true,
+    "worsePct": [
+     -0.5412386985669293,
+     1.5021023633472135
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 26.5 to 28.5, y 14 to 15",
+    "item": "stall:26.5,14,along",
+    "kept": true,
+    "worsePct": [
+     -6.753182852573862,
+     0.19718718283322687
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "pairsTested": 414,
+  "candidates": 3,
+  "blockedPairs": 1,
+  "confirmedClashes": 2,
+  "rechecks": [
+   {
+    "changes": [
+     "Move second rail 1 m right",
+     "Stall 2 x 1 m at x 20.5 to 22.5, y 18 to 19 (against a wall)"
+    ],
+    "distanceM": 3.5,
+    "confirmed": false,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       109.71666666670005,
+       113.15833333336946,
+       120.14166666670835,
+       111.89166666670178,
+       109.72500000003339,
+       116.65833333337224,
+       109.20833333336631,
+       115.11666666670435,
+       116.775000000039,
+       111.65833333336826,
+       112.95000000003596,
+       117.8583333333732,
+       115.46666666670463,
+       112.65833333336906,
+       114.81666666670411,
+       114.06666666670351,
+       108.88333333336605,
+       117.49166666670624,
+       107.99166666669868,
+       120.05833333337495
+      ],
+      "mean": 113.81458333336995,
+      "lowest": 107.99166666669868,
+      "highest": 120.14166666670835,
+      "worsePct": 159.1898508370017,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       142.76666666670116,
+       151.7750000000263,
+       152.21666666669256,
+       146.25000000003132,
+       152.19166666669258,
+       160.98333333335125,
+       144.16666666669988,
+       150.90833333336042,
+       147.2500000000304,
+       140.75000000003632,
+       146.87500000003075,
+       158.64166666668672,
+       160.8000000000181,
+       155.2083333333565,
+       147.1833333333638,
+       152.31666666669247,
+       146.62500000003098,
+       150.6750000000273,
+       152.08333333335935,
+       146.96666666669734
+      ],
+      "mean": 150.33166666669428,
+      "lowest": 140.75000000003632,
+      "highest": 160.98333333335125,
+      "worsePct": 54.80222595024629,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       46.36666666666468,
+       46.29166666666468,
+       50.116666666664464,
+       48.891666666664534,
+       47.433333333331284,
+       45.88333333333137,
+       46.0166666666647,
+       47.39166666666462,
+       43.6083333333315,
+       43.6083333333315,
+       44.09999999999814,
+       48.833333333331204,
+       46.09166666666469,
+       46.86666666666465,
+       46.84166666666465,
+       45.23333333333141,
+       45.00833333333142,
+       46.86666666666465,
+       43.97499999999815,
+       46.916666666664646
+      ],
+      "mean": 46.31708333333135,
+      "lowest": 43.6083333333315,
+      "highest": 50.116666666664464,
+      "worsePct": 5.4778532660264005,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       97.9666666666907,
+       102.18333333336072,
+       101.00000000002645,
+       99.175000000025,
+       99.74166666669211,
+       101.9083333333605,
+       96.18333333335595,
+       99.95000000002561,
+       96.6333333333563,
+       101.19166666669327,
+       99.70833333335875,
+       100.98333333335977,
+       100.05833333335903,
+       99.75000000002545,
+       97.75000000002386,
+       101.58333333336024,
+       98.32500000002432,
+       98.66666666669126,
+       98.41666666669106,
+       102.76666666669452
+      ],
+      "mean": 99.69708333335875,
+      "lowest": 96.18333333335595,
+      "highest": 102.76666666669452,
+      "worsePct": 2.661872664319782,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       48.15833333333124,
+       51.224999999997735,
+       54.049999999997574,
+       53.09999999999763,
+       50.79999999999776,
+       53.908333333330916,
+       55.8833333333308,
+       51.491666666664386,
+       50.058333333331134,
+       43.75833333333149,
+       52.44166666666433,
+       52.01666666666436,
+       49.23333333333118,
+       52.683333333330985,
+       53.499999999997605,
+       45.46666666666473,
+       50.94999999999775,
+       52.183333333331014,
+       50.42499999999778,
+       51.65833333333104
+      ],
+      "mean": 51.14958333333108,
+      "lowest": 43.75833333333149,
+      "highest": 55.8833333333308,
+      "worsePct": 16.48290127908277,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       97.98333333335738,
+       103.2000000000282,
+       104.57500000002929,
+       102.15000000002736,
+       103.68333333336192,
+       103.29166666669494,
+       103.85833333336205,
+       100.05833333335903,
+       100.70000000002621,
+       103.68333333336192,
+       101.79166666669374,
+       102.93333333336132,
+       104.82500000002949,
+       102.52500000002766,
+       102.93333333336132,
+       105.47500000003001,
+       104.51666666669591,
+       106.99166666669788,
+       102.72500000002782,
+       108.08333333336542
+      ],
+      "mean": 103.29916666669494,
+      "lowest": 97.98333333335738,
+      "highest": 108.08333333336542,
+      "worsePct": 6.371074660297279,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": null
+   },
+   {
+    "changes": [
+     "Move third rail 1 m left",
+     "Stall 2 x 1 m at x 17.5 to 19.5, y 7 to 8 (against a wall)"
+    ],
+    "distanceM": 3.5,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       100.64166666669283,
+       97.3416666666902,
+       107.54166666669832,
+       105.34166666669657,
+       99.85833333335887,
+       97.72500000002384,
+       101.71666666669368,
+       103.02500000002806,
+       94.70000000002143,
+       96.23333333335599,
+       103.59166666669518,
+       104.19166666669565,
+       103.27500000002826,
+       97.11666666669002,
+       103.67500000002858,
+       104.98333333336295,
+       105.30833333336321,
+       104.56666666669595,
+       95.28333333335523,
+       99.0083333333582
+      ],
+      "mean": 101.25625000002665,
+      "lowest": 94.70000000002143,
+      "highest": 107.54166666669832,
+      "worsePct": 130.5907693476242,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       139.258333333371,
+       140.4166666667033,
+       143.18333333336744,
+       139.0250000000379,
+       142.583333333368,
+       144.5916666666995,
+       136.6333333333734,
+       137.79166666670568,
+       143.76666666670025,
+       131.41666666671148,
+       138.10000000003873,
+       138.3833333333718,
+       138.23333333337195,
+       137.32500000003944,
+       139.14166666670445,
+       139.30000000003764,
+       140.1000000000369,
+       144.97500000003248,
+       134.55000000004196,
+       139.15000000003778
+      ],
+      "mean": 139.39625000003758,
+      "lowest": 131.41666666671148,
+      "highest": 144.97500000003248,
+      "worsePct": 43.54161214061491,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       47.466666666664615,
+       47.53333333333128,
+       50.98333333333108,
+       49.49999999999783,
+       47.16666666666463,
+       49.19999999999785,
+       46.07499999999803,
+       47.51666666666461,
+       44.55833333333145,
+       44.76666666666477,
+       47.49999999999795,
+       47.48333333333128,
+       45.44999999999806,
+       50.76666666666443,
+       46.81666666666465,
+       46.89999999999798,
+       45.19999999999808,
+       46.60833333333133,
+       45.308333333331404,
+       45.69999999999805
+      ],
+      "mean": 47.12499999999797,
+      "lowest": 44.55833333333145,
+      "highest": 50.98333333333108,
+      "worsePct": 7.317721182677227,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       95.31666666668859,
+       100.55000000002609,
+       98.5916666666912,
+       100.15000000002577,
+       98.10000000002414,
+       98.90833333335812,
+       99.72500000002543,
+       97.15000000002338,
+       94.0666666666876,
+       95.12500000002177,
+       99.15000000002497,
+       98.95833333335815,
+       98.82500000002472,
+       100.09166666669239,
+       97.37500000002356,
+       101.39166666669342,
+       94.62500000002137,
+       100.75000000002625,
+       95.68333333335555,
+       98.28333333335762
+      ],
+      "mean": 98.1408333333575,
+      "lowest": 94.0666666666876,
+      "highest": 101.39166666669342,
+      "worsePct": 1.0593429413613094,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       47.433333333331284,
+       45.39166666666473,
+       45.11666666666475,
+       52.408333333331,
+       46.299999999998015,
+       44.98333333333142,
+       46.22499999999802,
+       41.97499999999826,
+       42.59166666666489,
+       43.78333333333149,
+       44.433333333331454,
+       44.583333333331446,
+       47.091666666664636,
+       45.283333333331406,
+       47.29999999999796,
+       48.31666666666457,
+       46.55833333333133,
+       45.69999999999805,
+       42.283333333331576,
+       43.97499999999815
+      ],
+      "mean": 45.586666666664726,
+      "lowest": 41.97499999999826,
+      "highest": 52.408333333331,
+      "worsePct": 3.8144760314266715,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       100.49166666669271,
+       101.14166666669323,
+       100.60000000002613,
+       103.00000000002804,
+       101.34166666669338,
+       100.866666666693,
+       101.98333333336056,
+       98.54166666669116,
+       101.90000000002716,
+       97.95000000002402,
+       102.20833333336074,
+       99.85000000002553,
+       102.14166666669402,
+       103.46666666669508,
+       104.72500000002941,
+       104.30833333336241,
+       98.40833333335772,
+       103.54166666669514,
+       100.35000000002593,
+       98.99166666669151
+      ],
+      "mean": 101.29041666669335,
+      "lowest": 97.95000000002402,
+      "highest": 104.72500000002941,
+      "worsePct": 4.302588503836027,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move third rail 1 m left, then 1.5 m more right",
+     "size": 1.5,
+     "worsePct": [
+      -0.028466239040521816,
+      2.370971686497615
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        45.924999999998036,
+        42.18333333333158,
+        42.67499999999822,
+        46.25833333333135,
+        43.46666666666484,
+        44.349999999998126,
+        44.491666666664784,
+        44.63333333333144,
+        40.54166666666501,
+        42.32499999999824,
+        44.991666666664756,
+        42.449999999998234,
+        42.75833333333155,
+        44.97499999999809,
+        44.09166666666481,
+        43.13333333333153,
+        46.824999999997985,
+        45.70833333333138,
+        43.99166666666481,
+        42.20833333333158
+       ],
+       "mean": 43.89916666666481,
+       "lowest": 40.54166666666501,
+       "highest": 46.824999999997985,
+       "worsePct": -0.028466239040521816,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        95.72500000002225,
+        100.54166666669275,
+        101.14166666669323,
+        99.46666666669189,
+        98.73333333335798,
+        100.42500000002599,
+        99.79166666669215,
+        98.37500000002436,
+        98.97500000002483,
+        99.70833333335875,
+        98.83333333335806,
+        99.83333333335885,
+        96.52500000002289,
+        101.22500000002663,
+        102.59166666669438,
+        102.02500000002726,
+        94.00000000002088,
+        103.0750000000281,
+        96.8833333333565,
+        100.41666666669265
+       ],
+       "mean": 99.41458333335854,
+       "lowest": 94.00000000002088,
+       "highest": 103.0750000000281,
+       "worsePct": 2.370971686497615,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 36,
+     "checked": [
+      {
+       "size": 1.5,
+       "label": "Move third rail 1 m left, then 1.5 m more right",
+       "screenWorsePct": [
+        -4.256104311458203,
+        3.3463824851403645
+       ],
+       "worsePct": [
+        -0.028466239040521816,
+        2.370971686497615
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          45.924999999998036,
+          42.18333333333158,
+          42.67499999999822,
+          46.25833333333135,
+          43.46666666666484,
+          44.349999999998126,
+          44.491666666664784,
+          44.63333333333144,
+          40.54166666666501,
+          42.32499999999824,
+          44.991666666664756,
+          42.449999999998234,
+          42.75833333333155,
+          44.97499999999809,
+          44.09166666666481,
+          43.13333333333153,
+          46.824999999997985,
+          45.70833333333138,
+          43.99166666666481,
+          42.20833333333158
+         ],
+         "mean": 43.89916666666481,
+         "lowest": 40.54166666666501,
+         "highest": 46.824999999997985,
+         "worsePct": -0.028466239040521816,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          95.72500000002225,
+          100.54166666669275,
+          101.14166666669323,
+          99.46666666669189,
+          98.73333333335798,
+          100.42500000002599,
+          99.79166666669215,
+          98.37500000002436,
+          98.97500000002483,
+          99.70833333335875,
+          98.83333333335806,
+          99.83333333335885,
+          96.52500000002289,
+          101.22500000002663,
+          102.59166666669438,
+          102.02500000002726,
+          94.00000000002088,
+          103.0750000000281,
+          96.8833333333565,
+          100.41666666669265
+         ],
+         "mean": 99.41458333335854,
+         "lowest": 94.00000000002088,
+         "highest": 103.0750000000281,
+         "worsePct": 2.370971686497615,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2,
+       "label": "Move third rail 1 m left, then 2 m more down",
+       "screenWorsePct": [
+        -3.5180515406851036,
+        -2.4097433666825223
+       ],
+       "worsePct": [
+        -1.2885717538998573,
+        -4.996803521706644
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          46.08333333333136,
+          42.93333333333154,
+          43.62499999999817,
+          43.69999999999816,
+          44.15833333333147,
+          45.3833333333314,
+          41.57499999999828,
+          43.791666666664824,
+          43.766666666664825,
+          43.31666666666485,
+          43.74999999999816,
+          44.71666666666477,
+          43.13333333333153,
+          41.91666666666493,
+          42.341666666664906,
+          41.92499999999826,
+          43.46666666666484,
+          41.2749999999983,
+          42.86666666666488,
+          43.19166666666486
+         ],
+         "mean": 43.34583333333152,
+         "lowest": 41.2749999999983,
+         "highest": 46.08333333333136,
+         "worsePct": -1.2885717538998573,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          90.20833333335119,
+          94.22500000002105,
+          91.45833333335219,
+          93.12500000002018,
+          95.07500000002173,
+          93.13333333335352,
+          90.50833333335143,
+          92.26666666668616,
+          93.14166666668686,
+          91.88333333335252,
+          91.08333333335189,
+          93.07500000002014,
+          96.60000000002294,
+          89.84166666668423,
+          89.92500000001763,
+          94.50833333335461,
+          90.43333333335137,
+          94.81666666668819,
+          89.55000000001733,
+          90.33333333335129
+         ],
+         "mean": 92.25958333335282,
+         "lowest": 89.55000000001733,
+         "highest": 96.60000000002294,
+         "worsePct": -4.996803521706644,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2,
+       "label": "Move third rail 1 m left, then 2 m more right",
+       "screenWorsePct": [
+        -2.6877421735653666,
+        3.9002464839807525
+       ],
+       "worsePct": [
+        2.9984438455990587,
+        3.6555698098008307
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          44.374999999998124,
+          44.641666666664776,
+          46.566666666664666,
+          50.59166666666444,
+          44.59166666666478,
+          44.49999999999812,
+          46.98333333333131,
+          45.44999999999806,
+          42.14166666666492,
+          43.10833333333153,
+          47.92499999999792,
+          44.14999999999814,
+          44.92499999999809,
+          43.83333333333149,
+          46.183333333331355,
+          46.75833333333132,
+          46.19999999999802,
+          44.86666666666476,
+          42.63333333333156,
+          44.141666666664804
+         ],
+         "mean": 45.228333333331406,
+         "lowest": 42.14166666666492,
+         "highest": 50.59166666666444,
+         "worsePct": 2.9984438455990587,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          101.52500000002686,
+          99.40000000002517,
+          101.93333333336052,
+          101.66666666669364,
+          100.07500000002571,
+          99.18333333335833,
+          101.2416666666933,
+          98.2166666666909,
+          101.76666666669372,
+          99.76666666669213,
+          99.28333333335841,
+          101.1583333333599,
+          100.31666666669257,
+          100.70000000002621,
+          98.22500000002424,
+          106.77500000003104,
+          99.59166666669199,
+          104.39166666669581,
+          97.74166666669052,
+          100.28333333335921
+         ],
+         "mean": 100.66208333335949,
+         "lowest": 97.74166666669052,
+         "highest": 106.77500000003104,
+         "worsePct": 3.6555698098008307,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "changes": [
+     "Move third rail 1 m right",
+     "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall)"
+    ],
+    "distanceM": 5.1,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       88.93333333335018,
+       94.07500000002094,
+       98.50000000002446,
+       95.65000000002219,
+       90.86666666668505,
+       91.50833333335223,
+       92.63333333335312,
+       95.86666666668903,
+       86.53333333334827,
+       87.21666666668214,
+       100.88333333335969,
+       94.29166666668777,
+       94.34166666668781,
+       97.85833333335728,
+       98.5083333333578,
+       90.82500000001835,
+       93.25833333335362,
+       93.8583333333541,
+       88.61666666668326,
+       85.07500000001377
+      ],
+      "mean": 92.96500000002005,
+      "lowest": 85.07500000001377,
+      "highest": 100.88333333335969,
+      "worsePct": 111.70911299204607,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       124.84166666671209,
+       131.40000000004483,
+       141.49166666670232,
+       130.483333333379,
+       129.79166666671296,
+       138.53333333337167,
+       132.58333333337708,
+       138.541666666705,
+       123.65000000004447,
+       128.66666666671398,
+       138.4166666667051,
+       128.00833333338124,
+       140.8083333333696,
+       131.47500000004476,
+       130.00833333337943,
+       135.600000000041,
+       133.83333333337595,
+       130.6500000000455,
+       125.80833333337952,
+       125.18333333337903
+      ],
+      "mean": 131.9887500000432,
+      "lowest": 123.65000000004447,
+      "highest": 141.49166666670232,
+      "worsePct": 35.91382809383811,
+      "heldOn": 18,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       46.84999999999798,
+       46.0166666666647,
+       47.90833333333126,
+       46.60833333333133,
+       45.574999999998056,
+       50.37499999999778,
+       45.50833333333139,
+       45.53333333333139,
+       44.2416666666648,
+       41.73333333333161,
+       49.183333333331184,
+       45.49999999999806,
+       44.374999999998124,
+       48.33333333333123,
+       46.07499999999803,
+       43.93333333333148,
+       43.42499999999818,
+       44.54166666666478,
+       44.47499999999812,
+       44.99999999999809
+      ],
+      "mean": 45.75958333333137,
+      "lowest": 41.73333333333161,
+      "highest": 50.37499999999778,
+      "worsePct": 4.208259004820192,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       95.39166666668865,
+       98.18333333335754,
+       100.52500000002607,
+       100.44166666669267,
+       99.40833333335851,
+       98.36666666669102,
+       96.97500000002324,
+       98.90000000002478,
+       97.78333333335722,
+       94.70833333335477,
+       102.50000000002764,
+       99.35833333335847,
+       101.69166666669366,
+       98.26666666669094,
+       100.15000000002577,
+       103.16666666669484,
+       100.65833333335951,
+       100.98333333335977,
+       96.53333333335623,
+       97.07500000002332
+      ],
+      "mean": 99.05333333335824,
+      "lowest": 94.70833333335477,
+      "highest": 103.16666666669484,
+      "worsePct": 1.9989788431763227,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       47.61666666666461,
+       48.72499999999788,
+       49.358333333331174,
+       48.97499999999786,
+       47.316666666664624,
+       49.89166666666448,
+       47.97499999999792,
+       47.174999999997965,
+       45.658333333331385,
+       42.80833333333155,
+       48.716666666664544,
+       48.47499999999789,
+       46.416666666664675,
+       48.99999999999786,
+       49.94999999999781,
+       46.124999999998025,
+       46.60833333333133,
+       46.05833333333136,
+       45.90833333333137,
+       47.208333333331296
+      ],
+      "mean": 47.498333333331274,
+      "lowest": 42.80833333333155,
+      "highest": 49.94999999999781,
+      "worsePct": 8.167912855353407,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       97.01666666668994,
+       99.95833333335895,
+       103.9500000000288,
+       102.8250000000279,
+       101.89166666669382,
+       101.4500000000268,
+       101.42500000002678,
+       101.51666666669352,
+       98.83333333335806,
+       95.96666666668911,
+       103.64166666669522,
+       102.56666666669436,
+       101.16666666669325,
+       100.04166666669235,
+       98.83333333335806,
+       106.25833333336396,
+       99.0500000000249,
+       103.10833333336146,
+       97.76666666669054,
+       102.93333333336132
+      ],
+      "mean": 101.01000000002647,
+      "lowest": 95.96666666668911,
+      "highest": 106.25833333336396,
+      "worsePct": 4.0138328134609225,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall), then slid 1 m right",
+     "size": 1,
+     "worsePct": [
+      10.233612935058863,
+      3.981653501754897
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        50.01666666666447,
+        48.924999999997866,
+        52.64166666666432,
+        48.949999999997864,
+        50.6583333333311,
+        48.308333333331234,
+        47.38333333333129,
+        49.533333333331164,
+        46.36666666666468,
+        46.39999999999801,
+        50.00833333333114,
+        46.80833333333132,
+        48.283333333331235,
+        50.92499999999775,
+        48.516666666664555,
+        46.43333333333134,
+        46.599999999998,
+        48.87499999999787,
+        44.583333333331446,
+        47.89166666666459
+       ],
+       "mean": 48.405416666664564,
+       "lowest": 44.583333333331446,
+       "highest": 52.64166666666432,
+       "worsePct": 10.233612935058863,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        97.14166666669004,
+        100.33333333335925,
+        103.80833333336201,
+        102.9916666666947,
+        102.25000000002744,
+        101.30000000002669,
+        100.41666666669265,
+        101.92500000002718,
+        97.56666666669038,
+        95.70000000002223,
+        104.31666666669575,
+        103.22500000002822,
+        104.10833333336225,
+        99.07500000002491,
+        100.58333333335945,
+        102.18333333336072,
+        101.35833333336006,
+        103.20833333336154,
+        98.4250000000244,
+        99.65833333335871
+       ],
+       "mean": 100.97875000002641,
+       "lowest": 95.70000000002223,
+       "highest": 104.31666666669575,
+       "worsePct": 3.981653501754897,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 36,
+     "checked": [
+      {
+       "size": 1,
+       "label": "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall), then slid 1 m right",
+       "screenWorsePct": [
+        4.274555630727531,
+        4.256923299987898
+       ],
+       "worsePct": [
+        10.233612935058863,
+        3.981653501754897
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          50.01666666666447,
+          48.924999999997866,
+          52.64166666666432,
+          48.949999999997864,
+          50.6583333333311,
+          48.308333333331234,
+          47.38333333333129,
+          49.533333333331164,
+          46.36666666666468,
+          46.39999999999801,
+          50.00833333333114,
+          46.80833333333132,
+          48.283333333331235,
+          50.92499999999775,
+          48.516666666664555,
+          46.43333333333134,
+          46.599999999998,
+          48.87499999999787,
+          44.583333333331446,
+          47.89166666666459
+         ],
+         "mean": 48.405416666664564,
+         "lowest": 44.583333333331446,
+         "highest": 52.64166666666432,
+         "worsePct": 10.233612935058863,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          97.14166666669004,
+          100.33333333335925,
+          103.80833333336201,
+          102.9916666666947,
+          102.25000000002744,
+          101.30000000002669,
+          100.41666666669265,
+          101.92500000002718,
+          97.56666666669038,
+          95.70000000002223,
+          104.31666666669575,
+          103.22500000002822,
+          104.10833333336225,
+          99.07500000002491,
+          100.58333333335945,
+          102.18333333336072,
+          101.35833333336006,
+          103.20833333336154,
+          98.4250000000244,
+          99.65833333335871
+         ],
+         "mean": 100.97875000002641,
+         "lowest": 95.70000000002223,
+         "highest": 104.31666666669575,
+         "worsePct": 3.981653501754897,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1.5,
+       "label": "Move third rail 1 m right, then 1.5 m more left",
+       "screenWorsePct": [
+        0.049203518051550474,
+        1.42090764100412
+       ],
+       "worsePct": [
+        6.911602839032802,
+        2.616392570441968
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          45.3833333333314,
+          47.74999999999793,
+          49.274999999997846,
+          48.049999999997915,
+          47.51666666666461,
+          50.24166666666446,
+          47.09999999999797,
+          46.36666666666468,
+          45.68333333333138,
+          43.16666666666486,
+          50.82499999999776,
+          45.54999999999806,
+          47.0833333333313,
+          48.29166666666457,
+          47.491666666664614,
+          45.49166666666473,
+          45.9916666666647,
+          45.68333333333138,
+          46.216666666664686,
+          45.774999999998045
+         ],
+         "mean": 46.94666666666465,
+         "lowest": 43.16666666666486,
+         "highest": 50.82499999999776,
+         "worsePct": 6.911602839032802,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          96.72500000002304,
+          99.48333333335857,
+          101.33333333336005,
+          99.47500000002523,
+          99.67500000002539,
+          100.25833333335919,
+          100.72500000002623,
+          99.65000000002537,
+          95.98333333335579,
+          97.73333333335718,
+          100.26666666669253,
+          99.64166666669203,
+          102.55000000002768,
+          99.46666666669189,
+          99.4250000000252,
+          103.25000000002824,
+          98.44166666669108,
+          100.80833333335963,
+          98.69166666669128,
+          99.47500000002523
+         ],
+         "mean": 99.65291666669204,
+         "lowest": 95.98333333335579,
+         "highest": 103.25000000002824,
+         "worsePct": 2.616392570441968,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1.5,
+       "label": "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall), then slid 1.5 m right",
+       "screenWorsePct": [
+        3.6841134141090666,
+        1.4615050021756815
+       ],
+       "worsePct": [
+        6.291987702584632,
+        2.22552119758651
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          48.49999999999789,
+          48.99166666666453,
+          50.933333333331085,
+          47.1333333333313,
+          47.1583333333313,
+          47.091666666664636,
+          45.72499999999805,
+          45.133333333331414,
+          45.516666666664726,
+          43.95833333333148,
+          49.43333333333117,
+          46.066666666664695,
+          43.34166666666485,
+          51.374999999997726,
+          47.291666666664625,
+          44.28333333333146,
+          43.616666666664834,
+          45.9916666666647,
+          45.81666666666471,
+          46.13333333333136
+         ],
+         "mean": 46.67458333333133,
+         "lowest": 43.34166666666485,
+         "highest": 51.374999999997726,
+         "worsePct": 6.291987702584632,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          95.53333333335543,
+          97.90000000002398,
+          101.29166666669335,
+          99.32500000002511,
+          98.35833333335768,
+          101.6166666666936,
+          99.31666666669177,
+          99.74166666669211,
+          96.29166666668937,
+          96.08333333335587,
+          104.71666666669607,
+          100.88333333335969,
+          100.83333333335965,
+          96.5916666666896,
+          99.15833333335831,
+          102.64166666669442,
+          100.01666666669233,
+          101.09166666669319,
+          97.31666666669018,
+          96.7583333333564
+         ],
+         "mean": 99.27333333335841,
+         "lowest": 95.53333333335543,
+         "highest": 104.71666666669607,
+         "worsePct": 2.22552119758651,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "allCandidates": [
+   {
+    "changes": [
+     "Move second rail 1 m right",
+     "Stall 2 x 1 m at x 20.5 to 22.5, y 18 to 19 (against a wall)"
+    ],
+    "distanceM": 3.5,
+    "mean": [
+     109.42222222225537,
+     149.78055555558367
+    ],
+    "worsePct": [
+     142.27812288587003,
+     56.36073655211706
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move third rail 1 m left",
+     "Stall 2 x 1 m at x 17.5 to 19.5, y 7 to 8 (against a wall)"
+    ],
+    "distanceM": 3.5,
+    "mean": [
+     101.63333333336027,
+     135.3250000000405
+    ],
+    "worsePct": [
+     125.03228980879055,
+     41.27011744237563
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move third rail 1 m right",
+     "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall)"
+    ],
+    "distanceM": 5.1,
+    "mean": [
+     91.4694444444633,
+     130.81666666671143
+    ],
+    "worsePct": [
+     102.52783073994829,
+     36.563723357996665
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "blocked": [
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 24 to 25, y 16 to 18",
+     "Stall 2 x 1 m at x 21.5 to 23.5, y 18 to 19 (against a wall)"
+    ],
+    "distanceM": 2.5,
+    "mean": [
+     81.37222222223305,
+     123.8000000000431
+    ],
+    "worsePct": [
+     80.17098222526074,
+     29.238799478048833
+    ],
+    "peopleLeft": 2,
+    "noWayOut": false
+   }
+  ]
+ },
+ "runId": "20261224-225834"
+}
