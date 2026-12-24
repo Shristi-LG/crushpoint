@@ -6,7 +6,7 @@ This checks the app against **its own model** (the same crowd simulation with mo
 
 ## What is tested
 
-- **The app's answer:** `testChange` from Person A's branch `a/test-change` (commit recorded in every result file), used without changes, with its normal 20 crowds (seeds 7001 to 7020, both habits; 3 crowds when the map itself traps people, as testChange does).
+- **The app's answer:** `testChange` from `main` at commit `7dfe379` (testChange last changed in `788baac`; the commit is also recorded in every result file), used without changes, with its normal 20 crowds (seeds 7001 to 7020, both habits; 3 crowds when the map itself traps people, as testChange does).
 - **The "right answer":** the same case on **50 different fresh crowds** (seeds 8001 to 8050), both habits, judged with the same rules as the app: Person A's `judge()` in `src/sim/changes.ts` (more than 15% worse: borderline; more than 30% worse: clash; a rise under 5 person-minutes counts as no problem; more people stuck than in Plan 1 counts as a clash; the worse habit decides).
   - If part of the crowd area has no way to any exit at all (`traps()`, a fact of the map, the same for every crowd), the right answer is "clash" without running crowds, because then people are stuck on every crowd.
 
