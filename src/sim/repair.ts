@@ -45,7 +45,7 @@ export function repairs(plan1: Layout, all: Change[], items: string[]): Try[] {
   const now = applyChanges(plan1, all).layout, out: Try[] = [];
   for (const id of items) {
     const i = named(now).find(q => q.name === id);
-    if (!i || all.some(c => (c.kind === 'fallenPerson' || c.kind === 'collapse') && c.label === id)) continue;
+    if (!i || 'event' in i) continue; // never move a fallen person, a collapse or a sitting crowd
     if ('kind' in i && i.kind === 'gate') {
       const repair: Change = { id: `repair-${all.length + 1}`, kind: i.open ? 'lockGate' : 'openGate', itemId: id, label: `${i.open ? 'Lock' : 'Open'} ${id}` }, { layout } = applyChanges(plan1, [...all, repair]);
       if (!traps(layout)) out.push({ repair, size: 1, layout, loose: false });

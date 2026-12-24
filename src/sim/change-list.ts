@@ -69,6 +69,6 @@ export function changeList(plan1: Layout): Change[] {
 /** The middle of whatever a change touches, once it is made. */
 export function middle(plan1: Layout, c: Change): [number, number] {
   if (c.kind === 'rain') return [0, 0];
-  const b = c.kind === 'fallenPerson' || c.kind === 'collapse' ? c.at : c.kind === 'addStall' ? c.stall : box(named(applyChanges(plan1, [c]).layout).find(i => i.name === c.itemId) ?? named(plan1).find(i => i.name === c.itemId)!);
+  const b = 'at' in c ? c.at : c.kind === 'addStall' ? c.stall : box(named(applyChanges(plan1, [c]).layout).find(i => i.name === c.itemId) ?? named(plan1).find(i => i.name === c.itemId)!);
   return [b.x + b.w / 2, b.y + b.h / 2];
 }
