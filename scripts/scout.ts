@@ -19,7 +19,8 @@ import { Worker, isMainThread, parentPort } from 'node:worker_threads';
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { existsSync, readFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { assess, type Risk } from '../src/sim/risk.ts';
 import { Sim } from '../src/sim/sim.ts';
@@ -67,7 +68,7 @@ if (!isMainThread) {
 } else {
   const { values: o } = parseArgs({ options: {
     estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1' }, tag: { type: 'string' }, note: { type: 'string' },
-    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' }, first: { type: 'string' },
+    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' }, first: { type: 'string' }, recheck: { type: 'string' }, map: { type: 'string' }, cache: { type: 'string' },
   } });
   if (o.resume && !/^\d{8}-\d{6}$/.test(o.resume)) { console.error('--resume takes the run id printed at the start, like 20261224-230000'); process.exit(1); }
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
@@ -77,7 +78,10 @@ if (!isMainThread) {
 
   // ---------- venues, without duplicates. testLayout: one of the ten layouts in data/test-layouts.ts.
   const seen = new Set<string>(), venues: { name: string; layout: Layout; testLayout: boolean }[] = [];
-  for (const v of [...VENUES.map(v => ({ name: v.name, layout: v.layout, testLayout: false })), ...TEN.map(t => ({ name: t.name, layout: t.layout, testLayout: true }))]) {
+  // --map <file>: one extra map from a JSON file { name, layout } instead of the example venues and test layouts
+  const sources = o.map ? [(m => ({ name: m.name as string, layout: m.layout as Layout, testLayout: false }))(JSON.parse(readFileSync(o.map, 'utf8')))]
+    : [...VENUES.map(v => ({ name: v.name, layout: v.layout, testLayout: false })), ...TEN.map(t => ({ name: t.name, layout: t.layout, testLayout: true }))];
+  for (const v of sources) {
     const key = JSON.stringify(v.layout);
     if (seen.has(key)) { const first = venues.find(q => JSON.stringify(q.layout) === key); if (first && v.testLayout) first.testLayout = true; continue; }
     seen.add(key);
@@ -92,13 +96,22 @@ if (!isMainThread) {
   // ---------- worker pool
   const pool = Array.from({ length: W }, () => new Worker(fileURLToPath(import.meta.url)));
   let cpuMs = 0;
-  async function run(jobs: Job[], what: string): Promise<Map<string, Reply>> {
+  // --cache <file>: every finished crowd run (not the walkway runs) is kept in this file, keyed by its map, crowd and habit,
+  // so a run that stops and is started again skips the runs it already did. The results are the same either way.
+  const cache = new Map<string, { ms: number; risk?: Risk; stranded?: number }>();
+  if (o.cache && existsSync(o.cache)) for (const l of readFileSync(o.cache, 'utf8').split('\n')) { if (!l) continue; try { const x = JSON.parse(l); cache.set(x.key, x); } catch { /* a half-written last line */ } }
+  const keyOf = (j: Job) => createHash('sha1').update(JSON.stringify([j.layout, j.seed, j.adapt])).digest('hex');
+  async function run(all: Job[], what: string): Promise<Map<string, Reply>> {
     const out = new Map<string, Reply>(), t0 = Date.now(); let next = 0, done = 0, shown = 0;
+    const keys = new Map<string, string>(), jobs: Job[] = [];
+    for (const j of all) { const c = o.cache && !j.traffic ? cache.get(keyOf(j)) : undefined; if (c) out.set(j.k, { k: j.k, ms: c.ms, risk: c.risk, stranded: c.stranded }); else { jobs.push(j); if (o.cache && !j.traffic) keys.set(j.k, keyOf(j)); } }
+    if (out.size) console.log(`  ${what}: ${out.size} runs taken from the cache`);
     if (!jobs.length) return out;
     await Promise.all(pool.map(w => new Promise<void>((ok, no) => {
       const go = () => { if (next < jobs.length) w.postMessage(jobs[next++]); else { w.removeAllListeners('message'); w.removeAllListeners('error'); ok(); } };
       w.on('message', (r: Reply) => {
         out.set(r.k, r); done++; cpuMs += r.ms;
+        const key = keys.get(r.k); if (key) { const x = { key, ms: r.ms, risk: r.risk, stranded: r.stranded }; cache.set(key, x); appendFileSync(o.cache!, JSON.stringify(x) + '\n'); }
         const s = (Date.now() - t0) / 1000;
         if (done === jobs.length || s - shown >= 20) { shown = s; console.log(`  ${what}: ${done}/${jobs.length} runs, ${s.toFixed(0)} s, about ${(s / done * (jobs.length - done) / 60).toFixed(1)} min left`); }
         go();
@@ -234,6 +247,45 @@ if (!isMainThread) {
     console.table(rows);
     console.log(`Longest it could take: about ${(total / 60).toFixed(1)} h on ${W} workers (${K} stall spots each way, ${SPACING} m apart). This estimate took ${((Date.now() - t0) / 60000).toFixed(1)} min.`);
     pool.forEach(w => w.terminate()); process.exit(0);
+  }
+
+  // ---------- --recheck <scout summary file>: re-check, on the same 20 confirm crowds and with the same rule, every candidate
+  // that the first run did not re-check (it re-checked only the best few per venue). No repairs: only confirmed or failed.
+  if (o.recheck) {
+    const src = JSON.parse(readFileSync(o.recheck, 'utf8')), key = (c: string[]) => c.join(' + '), rows: any[] = [];
+    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), recheckName = (name: string) => ['recheck', o.tag, slug(name), runId].filter(Boolean).join('-');
+    console.log(`Re-check run id ${runId}. If this stops, start it again with the same options and --resume ${runId}`);
+    for (const sv of src.venues) {
+      const checked = new Set((sv.rechecks ?? []).map((r: any) => key(r.changes))), todo = (sv.allCandidates ?? []).filter((c: any) => !checked.has(key(c.changes)));
+      if (!todo.length) continue;
+      const f = join(o.out!, `${recheckName(sv.venue)}.json`);
+      if (existsSync(f)) { rows.push(JSON.parse(readFileSync(f, 'utf8')).venue); console.log(`${sv.venue}: already re-checked in this run, skipped`); continue; }
+      const v = venues.find(q => q.name === sv.venue);
+      if (!v) { rows.push({ venue: sv.venue, notRebuilt: todo.map((c: any) => c.changes), why: 'venue not found' }); continue; }
+      const vt = Date.now(), p = await planFor(v), byLabel = new Map([...p.mods, ...p.spots.map(q => q.mod)].map(m => [m.label, m]));
+      const want = todo.map((c: any) => ({ c, a: byLabel.get(c.changes[0]), b: byLabel.get(c.changes[1]) })), ok = want.filter((w: any) => w.a && w.b);
+      const alone = [...new Set(ok.flatMap((w: any) => [w.a, w.b]))] as Mod[];
+      const C = await run([...jobsFor('ref', v.layout, CONFIRM), ...alone.flatMap((m, i) => jobsFor(`s${i}`, applyMods(v.layout, [m]), CONFIRM)), ...ok.flatMap((w: any, i: number) => jobsFor(`p${i}`, applyMods(v.layout, [w.a, w.b]), CONFIRM))], `${v.name}: re-check`);
+      const ref = collect(C, 'ref', CONFIRM), st = (x: Got): Stats => ({ mean: x.mean, ref: ref.mean, left: x.left });
+      const detail = (c: Got) => Object.fromEntries(HN.map((h, hi) => [h, { scores: c.scores[hi], ...summary(c.scores[hi]), worsePct: c.stranded ? null : worsePcts({ mean: c.mean, ref: ref.mean, left: 0 })[hi], heldOn: c.stranded ? null : heldOn(c.scores[hi], ref.scores[hi]), of: CONFIRM.length, peopleLeft: c.left }]));
+      const rechecked = ok.map((w: any, i: number) => {
+        const pair = collect(C, `p${i}`, CONFIRM), A1 = collect(C, `s${alone.indexOf(w.a)}`, CONFIRM), B1 = collect(C, `s${alone.indexOf(w.b)}`, CONFIRM), why: string[] = [];
+        if (pair.stranded || pair.left > 0) why.push('people were left inside');
+        else if (!isClash(st(pair))) why.push('together it was not more than 30% and at least 30 person-minutes worse in both habits');
+        for (const [g, m] of [[A1, w.a], [B1, w.b]] as [Got, Mod][]) if (g.stranded || !fineAlone(st(g), RULES.confirmAloneUnderPct)) why.push(`${m.label} alone was 15% or more worse (or left people inside)`);
+        return { changes: w.c.changes, distanceM: w.c.distanceM, screenWorsePct: w.c.worsePct, confirmed: why.length === 0, why, pair: detail(pair), first: detail(A1), second: detail(B1) };
+      });
+      const out = { venue: v.name, minutes: +((Date.now() - vt) / 60000).toFixed(1), unchecked: todo.length, rechecked: rechecked.length, confirmed: rechecked.filter((r: any) => r.confirmed).length,
+        notRebuilt: want.filter((w: any) => !(w.a && w.b)).map((w: any) => w.c.changes), approvedConfirmMean: Object.fromEntries(HN.map((h, hi) => [h, ref.mean[hi]])), rechecks: rechecked };
+      rows.push(out);
+      console.log(`${v.name}: ${out.rechecked} re-checked, ${out.confirmed} confirmed, ${out.notRebuilt.length} could not be rebuilt. Saved ${saveNew(o.out!, recheckName(v.name), json(header({ from: o.recheck, venue: out, runId })))}`);
+    }
+    pool.forEach(w => w.terminate());
+    const total = (k: string) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
+    const path = saveNew(o.out!, ['recheck', o.tag, runId].filter(Boolean).join('-'), json(header({ from: o.recheck, runId, durationMin: +((Date.now() - t0) / 60000).toFixed(1),
+      totals: { unchecked: total('unchecked'), rechecked: total('rechecked'), confirmed: total('confirmed'), notRebuilt: rows.reduce((a, r) => a + (r.notRebuilt?.length ?? 0), 0) }, venues: rows })));
+    console.log(`Saved ${path}`);
+    process.exit(0);
   }
 
   const results: any[] = [];
