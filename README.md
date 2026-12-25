@@ -149,7 +149,6 @@ Result files are never overwritten; each records the code version and whether th
 ## Credits
 
 - Team: Shristi Choudhary, Krishna Kumari and Suraj Kumar.
-
 - Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1).
 - Model: collision-free speed model, Tordeux, Chraibi and Seyfried (2016).
 - **Projects that inspired us** (we did not copy their code): ExitLab, Bottleneck, Way Out, Nikaas, NorthStar, Breathing Room, CrowdPulse, Pulse and Redline. They simulate crowds in the browser and test one change at a time; CrushPoint looks at clashes between different people's changes.
