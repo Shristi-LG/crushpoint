@@ -72,7 +72,7 @@ export function volunteerSheet(p: SheetPlan, m: PackMap, close: () => void): HTM
         el('h3', '', 'Who owns what'), items.length ? table : el('p', '', 'There are no barriers, gates or stalls on this plan.'),
         el('h3', '', 'Before you move anything, ask first'),
         el('p', '', 'Do not move, add or remove a barrier, gate or stall yourself, even a little.'),
-        el('p', '', 'Ask the control room first: ', blank('control', 'Control room: name, radio channel or phone', true), '.'),
+        el('p', '', 'Ask the control room first: ', blank('control', 'Control room: name or radio channel', true), '.'),
         el('p', '', 'The control room tests the change on the whole site, together with every change made earlier today, against the approved plan. Wait for the answer.'),
         el('h3', '', 'What the answer means'),
         el('ul', '', '',
