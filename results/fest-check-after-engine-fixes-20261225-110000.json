@@ -1,0 +1,606 @@
+{
+ "what": "The app's own testChange, findClashes and findRepair on the College fest exit clash found by our search (scout +75.0% / +75.3%, repair: barricade 0.5 m more left). App code unchanged.",
+ "tag": "after-engine-fixes",
+ "git": {
+  "commit": "d036aed4ab10ae7b7a5c59b35125ad9220c1621c",
+  "branch": "c/fest-check",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "node": "v22.19.0",
+ "crowds": 20,
+ "firstSeed": 7001,
+ "searchFirstSeed": 5001,
+ "workers": 10,
+ "changes": {
+  "barrier": {
+   "id": "barrier",
+   "kind": "move",
+   "itemId": "the front barricade",
+   "dx": 0,
+   "dy": 1,
+   "owner": "police",
+   "label": "Move the front barricade 1 m down"
+  },
+  "stall": {
+   "id": "stall",
+   "kind": "addStall",
+   "stall": {
+    "x": 29,
+    "y": 19.5,
+    "w": 1,
+    "h": 2,
+    "name": "new stall"
+   },
+   "owner": "stall vendor",
+   "label": "New 1 m by 2 m stall at x 29 to 30, y 19.5 to 21.5"
+  }
+ },
+ "testChange": {
+  "barrierAlone": {
+   "verdict": "noProblem",
+   "worst": "shortestWay",
+   "habits": [
+    {
+     "habit": "avoidQueues",
+     "worsePct": -2.137883886553633,
+     "score": 307.1708333332183,
+     "plan1Score": 313.88124999987883,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    },
+    {
+     "habit": "shortestWay",
+     "worsePct": 6.428550735769707,
+     "score": 352.0687499998441,
+     "plan1Score": 330.8029166665302,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    }
+   ],
+   "itemsInvolved": []
+  },
+  "stallAlone": {
+   "verdict": "noProblem",
+   "worst": "avoidQueues",
+   "habits": [
+    {
+     "habit": "avoidQueues",
+     "worsePct": 8.091834093303373,
+     "score": 339.2799999998558,
+     "plan1Score": 313.88124999987883,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    },
+    {
+     "habit": "shortestWay",
+     "worsePct": 6.485734834559617,
+     "score": 352.2579166665106,
+     "plan1Score": 330.8029166665302,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    }
+   ],
+   "itemsInvolved": []
+  },
+  "barrierThenStall": {
+   "verdict": "clash",
+   "worst": "avoidQueues",
+   "habits": [
+    {
+     "habit": "avoidQueues",
+     "worsePct": 74.72252643312629,
+     "score": 548.4212499996655,
+     "plan1Score": 313.88124999987883,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "clash"
+    },
+    {
+     "habit": "shortestWay",
+     "worsePct": 71.65709189884173,
+     "score": 567.8466666663146,
+     "plan1Score": 330.8029166665302,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "clash"
+    }
+   ],
+   "itemsInvolved": [
+    "the front barricade",
+    "new stall"
+   ]
+  },
+  "stallThenBarrier": {
+   "verdict": "clash",
+   "worst": "avoidQueues",
+   "habits": [
+    {
+     "habit": "avoidQueues",
+     "worsePct": 74.72252643312629,
+     "score": 548.4212499996655,
+     "plan1Score": 313.88124999987883,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "clash"
+    },
+    {
+     "habit": "shortestWay",
+     "worsePct": 71.65709189884173,
+     "score": 567.8466666663146,
+     "plan1Score": 330.8029166665302,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "clash"
+    }
+   ],
+   "itemsInvolved": [
+    "new stall",
+    "the front barricade"
+   ]
+  },
+  "isClashBarrierThenStall": true,
+  "isClashStallThenBarrier": true
+ },
+ "findRepair": {
+  "barrierThenStall": {
+   "repair": {
+    "id": "repair-3",
+    "kind": "move",
+    "itemId": "new stall",
+    "dx": 0,
+    "dy": 1.5,
+    "label": "Move new stall 1.5 m down"
+   },
+   "closeToLimit": false,
+   "result": {
+    "verdict": "noProblem",
+    "worst": "shortestWay",
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "worsePct": 0.3314682436960136,
+      "score": 314.9216666665445,
+      "plan1Score": 313.88124999987883,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "worsePct": 8.896913696091021,
+      "score": 360.2341666665033,
+      "plan1Score": 330.8029166665302,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ],
+    "itemsInvolved": []
+   },
+   "roomier": {
+    "repair": {
+     "id": "repair-3",
+     "kind": "move",
+     "itemId": "new stall",
+     "dx": 0,
+     "dy": 2,
+     "label": "Move new stall 2 m down"
+    },
+    "result": {
+     "verdict": "noProblem",
+     "worst": "shortestWay",
+     "habits": [
+      {
+       "habit": "avoidQueues",
+       "worsePct": -0.22327977008278335,
+       "score": 313.18041666654614,
+       "plan1Score": 313.88124999987883,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      },
+      {
+       "habit": "shortestWay",
+       "worsePct": 8.154402104975338,
+       "score": 357.7779166665056,
+       "plan1Score": 330.8029166665302,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      }
+     ],
+     "itemsInvolved": []
+    }
+   }
+  },
+  "stallThenBarrier": {
+   "repair": {
+    "id": "repair-3",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": -0.5,
+    "dy": 0,
+    "label": "Move the front barricade 0.5 m left"
+   },
+   "closeToLimit": false,
+   "result": {
+    "verdict": "noProblem",
+    "worst": "shortestWay",
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "worsePct": -11.391383418617048,
+      "score": 278.1258333332447,
+      "plan1Score": 313.88124999987883,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "worsePct": -5.1878825131252375,
+      "score": 313.64124999987905,
+      "plan1Score": 330.8029166665302,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ],
+    "itemsInvolved": []
+   },
+   "roomier": {
+    "repair": {
+     "id": "repair-3",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": -1,
+     "dy": 0,
+     "label": "Move the front barricade 1 m left"
+    },
+    "result": {
+     "verdict": "noProblem",
+     "worst": "shortestWay",
+     "habits": [
+      {
+       "habit": "avoidQueues",
+       "worsePct": -40.38337216169076,
+       "score": 187.12541666666078,
+       "plan1Score": 313.88124999987883,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      },
+      {
+       "habit": "shortestWay",
+       "worsePct": -34.58869644184713,
+       "score": 216.38249999996756,
+       "plan1Score": 330.8029166665302,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      }
+     ],
+     "itemsInvolved": []
+    }
+   }
+  }
+ },
+ "ourRepairTestedByApp": {
+  "verdict": "noProblem",
+  "worst": "shortestWay",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": -11.391383418617048,
+    "score": 278.1258333332447,
+    "plan1Score": 313.88124999987883,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": -5.1878825131252375,
+    "score": 313.64124999987905,
+    "plan1Score": 330.8029166665302,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   }
+  ],
+  "itemsInvolved": []
+ },
+ "findClashes": {
+  "onTheseTwo": {
+   "tested": {
+    "changes": 2,
+    "harmlessAlone": 2,
+    "pairs": 1,
+    "pairsLeftOut": 0,
+    "confirmed": 1
+   },
+   "clashes": [
+    {
+     "pair": [
+      "Move the front barricade 1 m down",
+      "New 1 m by 2 m stall at x 29 to 30, y 19.5 to 21.5"
+     ],
+     "alone": [
+      {
+       "verdict": "noProblem",
+       "worst": "shortestWay",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": -2.137883886553633,
+         "score": 307.1708333332183,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 6.428550735769707,
+         "score": 352.0687499998441,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      },
+      {
+       "verdict": "noProblem",
+       "worst": "avoidQueues",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": 8.091834093303373,
+         "score": 339.2799999998558,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 6.485734834559617,
+         "score": 352.2579166665106,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      }
+     ],
+     "together": {
+      "verdict": "clash",
+      "worst": "avoidQueues",
+      "habits": [
+       {
+        "habit": "avoidQueues",
+        "worsePct": 74.72252643312629,
+        "score": 548.4212499996655,
+        "plan1Score": 313.88124999987883,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       },
+       {
+        "habit": "shortestWay",
+        "worsePct": 71.65709189884173,
+        "score": 567.8466666663146,
+        "plan1Score": 330.8029166665302,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       }
+      ],
+      "itemsInvolved": [
+       "the front barricade",
+       "new stall"
+      ]
+     }
+    }
+   ]
+  },
+  "onAppList": {
+   "listSize": 33,
+   "barrierInList": true,
+   "sameStallInList": false,
+   "tested": {
+    "changes": 33,
+    "harmlessAlone": 27,
+    "pairs": 291,
+    "pairsLeftOut": 0,
+    "confirmed": 2
+   },
+   "clashes": [
+    {
+     "pair": [
+      "Move the front barricade 1 m down",
+      "New 2 m by 1 m stall about 2 m below the front barricade on the map"
+     ],
+     "alone": [
+      {
+       "verdict": "noProblem",
+       "worst": "shortestWay",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": -2.137883886553633,
+         "score": 307.1708333332183,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 6.428550735769707,
+         "score": 352.0687499998441,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      },
+      {
+       "verdict": "noProblem",
+       "worst": "avoidQueues",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": 12.991378108752466,
+         "score": 354.6587499998417,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 9.866398296060066,
+         "score": 363.44124999983376,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      }
+     ],
+     "together": {
+      "verdict": "clash",
+      "worst": "shortestWay",
+      "habits": [
+       {
+        "habit": "avoidQueues",
+        "worsePct": 142.64882552444035,
+        "score": 761.6291666661384,
+        "plan1Score": 313.88124999987883,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       },
+       {
+        "habit": "shortestWay",
+        "worsePct": 152.22180376777703,
+        "score": 834.3570833327389,
+        "plan1Score": 330.8029166665302,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       }
+      ],
+      "itemsInvolved": [
+       "the front barricade",
+       "new stall 15"
+      ]
+     }
+    },
+    {
+     "pair": [
+      "Move the front barricade 1 m up",
+      "New 2 m by 1 m stall about 2 m above the front barricade on the map"
+     ],
+     "alone": [
+      {
+       "verdict": "noProblem",
+       "worst": "shortestWay",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": -1.6391549351856178,
+         "score": 308.7362499998835,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 6.266823020249325,
+         "score": 351.53374999984453,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      },
+      {
+       "verdict": "noProblem",
+       "worst": "avoidQueues",
+       "habits": [
+        {
+         "habit": "avoidQueues",
+         "worsePct": 12.076488587105311,
+         "score": 351.7870833331777,
+         "plan1Score": 313.88124999987883,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        },
+        {
+         "habit": "shortestWay",
+         "worsePct": 10.03051917871043,
+         "score": 363.9841666665,
+         "plan1Score": 330.8029166665302,
+         "stuck": 0,
+         "plan1Stuck": 0,
+         "verdict": "noProblem"
+        }
+       ],
+       "itemsInvolved": []
+      }
+     ],
+     "together": {
+      "verdict": "clash",
+      "worst": "shortestWay",
+      "habits": [
+       {
+        "habit": "avoidQueues",
+        "worsePct": 141.24609227208316,
+        "score": 757.2262499994757,
+        "plan1Score": 313.88124999987883,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       },
+       {
+        "habit": "shortestWay",
+        "worsePct": 153.02275901933004,
+        "score": 837.0066666660699,
+        "plan1Score": 330.8029166665302,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "clash"
+       }
+      ],
+      "itemsInvolved": [
+       "the front barricade",
+       "new stall 4"
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "minutes": 4.4,
+ "runs": 1280
+}
