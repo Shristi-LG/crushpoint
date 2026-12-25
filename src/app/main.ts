@@ -11,7 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { crowdFor, deskBox, deskFill, deskFree, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { crowdFor, deskBox, deskFill, deskFree, deskHint, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { clashBox, syncClashes } from './clash-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
 import { EXAMPLE, READY, openReady, stepAt } from './ready-events.ts';
@@ -28,6 +28,12 @@ const clone = (l: Layout): Layout => structuredClone(l);
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
 let found: Found | null = null, picked: Result | null = null, finder: Finder | null = null, undo: string[] = [], image: HTMLImageElement | null = null, note = '';
 let applied: Applied | null = null, planning = false, intro = false;
+/** One line about an example venue, from its own numbers, shown when it is opened from the venue menu. */
+let story = '';
+const venueStory = (l: Layout, name: string) => {
+  const people = l.spawns.reduce((s, q) => s + q.count, 0), exits = l.exits.length;
+  return `${name}: ${people} people leave through ${exits === 1 ? 'one exit' : `${exits} exits`}. Watch where they get packed tight, then press "Find a fix", or change the layout in Edit layout.`;
+};
 const BLANK: Layout = { width: 40, height: 30, walls: [], exits: [], spawns: [] };
 let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
 // Approval: Plan 1 is frozen once approved; changes on the day are compared with it.
@@ -53,6 +59,7 @@ function restart() {
   paint();
 }
 function setLayout(l: Layout, own = true) {
+  story = ''; // a venue's one-line story is set again by the venue menu
   finder?.cancel(); finder = null; stopAhead(); intro = false; layout = l; found = picked = null; applied = null;
   if (own) { save(); venue.value = 'own'; }
   restart(); headStart();
@@ -88,7 +95,7 @@ venue.onchange = () => {
   undo = []; image = null; sel = null;
   if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
-  else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
+  else { setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false); story = venueStory(layout, venue.selectedOptions[0]?.text ?? ''); paint(); }
 };
 $('m-run').onclick = () => setMode('run');
 $('m-edit').onclick = () => setMode('edit');
@@ -138,16 +145,18 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     if (approved?.ready) p.append(exampleBox(approved));
-    if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
-      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Try the example', '', () => openExample('ready-temple'), 'try-example'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
+    if (story && !approved && !intro && !found) p.append(el('p', 'lead', story));
+    if (intro) p.append(el('p', 'tagline', 'CrushPoint checks changes to an event layout for dangerous crowding, before people arrive.'), el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
+      el('div', 'stack', '', btn('Try the example: two small changes, one clash', 'go', () => openExample('ready-temple'), 'try-example'), btn('Find a fix for this venue', '', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
-    p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list);
+    p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list,
+      el('p', 'small soft', 'Packed tight means 4 or more people per m². One person-minute is one person packed tight for one minute.'));
   }
   if (finder) {
     const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = finder.progress; b.setAttribute('aria-label', 'Testing changes');
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
-  } else if (!found && !intro) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
+  } else if (!found && !intro) { const b = btn('Find a fix', approved ? 'quiet' : 'go', find, 'find'); b.disabled = bad; p.append(b); } // in an approved plan the desk comes first, so this is not the big button
   if (found) {
     const v = verdict(found), lots = `Best of ${found.tried} changes tested, best first, judged by the worse of the two walking habits`;
     if (v === 'calm') p.append(el('h3', '', 'Very little crowding found'), el('p', 'soft', 'Almost nobody was packed tight, whichever way people went, so there is nothing here worth changing. Try more people to see where it starts to fail.'));
@@ -265,6 +274,7 @@ function exampleBox(a: Approved): HTMLElement {
     const go = document.getElementById('desk-test'); go?.closest('.desk')?.scrollIntoView({ block: 'start' }); go?.scrollIntoView({ block: 'nearest' }); go?.focus({ preventScroll: true });
   }, 'example-fill');
   fill.disabled = !deskFree();
+  const next = deskHint(); if (next) box.append(el('p', 'next', next)); // what to press now, in any step order
   box.append(...(i ? [] : [el('p', '', r.story)]), el('p', '', '', el('b', '', `Step ${i + 1} of ${r.steps.length}: `), document.createTextNode(step.text)), fill,
     el('p', 'small soft', 'This only fills in the change desk form. Then press “Test this change”.'));
   return box;
@@ -279,7 +289,8 @@ function approvalBox(): HTMLElement {
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
-    box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
+    box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day'),
+      el('p', 'small soft', 'A day file is one file with Plan 1 and every change accepted today, so the day can carry on on another computer.')));
     box.append(clashBox(approved, paint));
     box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) { venue.value = a.ready; document.getElementById('example')?.scrollIntoView({ block: 'start' }); } }, paint));
     return box;

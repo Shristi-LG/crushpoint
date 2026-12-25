@@ -25,7 +25,14 @@ export const ownersIn = (l: Layout): string[] => [...new Set(ownedItems(l).map(i
  *  (Not the map's own width and depth: that is the drawing area, not something on the ground.) */
 export function measurable(l: Layout): { item: string; drawn: number }[] {
   const out: { item: string; drawn: number }[] = [], r = (v: number) => Math.round(v * 10) / 10;
-  l.walls.forEach((w, i) => { const d = Math.hypot(w.x2 - w.x1, w.y2 - w.y1); if (d >= 2) out.push({ item: w.name ?? `${w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? 'Gate' : 'Wall'} ${i + 1}`, drawn: r(d) }); });
+  // Unnamed walls are described by where they are, in the same "across / down" metres as the change desk, so they can be found on the map.
+  const where = (w: Wall, i: number) => {
+    const kind = w.kind === 'barricade' ? 'Barricade' : w.kind === 'gate' ? 'Gate' : 'Wall', a = (u: number, v: number) => `${r(Math.min(u, v))}–${r(Math.max(u, v))}`;
+    if (w.y1 === w.y2) return `${kind} at ${r(w.y1)} m down (${a(w.x1, w.x2)} m across)`;
+    if (w.x1 === w.x2) return `${kind} at ${r(w.x1)} m across (${a(w.y1, w.y2)} m down)`;
+    return `${kind} ${i + 1}`;
+  };
+  l.walls.forEach((w, i) => { const d = Math.hypot(w.x2 - w.x1, w.y2 - w.y1); if (d >= 2) out.push({ item: w.name ?? where(w, i), drawn: r(d) }); });
   (l.stalls ?? []).forEach((s, i) => out.push({ item: `${s.name ?? `Stall ${i + 1}`}, long side`, drawn: r(Math.max(s.w, s.h)) }));
   return out;
 }

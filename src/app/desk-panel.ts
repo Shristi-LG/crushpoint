@@ -3,6 +3,7 @@
 import { desk } from './desk.ts';
 import { ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { crowdText } from '../sim/crowd-number.ts';
+import { CALM } from './verdict.ts';
 import { gapsAfter, gapText } from './narrow-gap.ts';
 import { accept, current, planAfter, planKey, undoLast, version, type Approved } from './approval.ts';
 import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, placeAt, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
@@ -10,6 +11,12 @@ import type { Layout, Rect } from '../sim/types.ts';
 /** findRepair's extra-room option ("3 m if you have space"). Optional, so this works before and after a/repair is merged. */
 type Roomier = { roomier?: { repair: Change; result: TestResult } };
 
+/** What each verdict means, in the words of the printed volunteer sheet: always compared with Plan 1, never a safety rating. */
+const MEANS = {
+  noProblem: 'Compared with Plan 1: at most 15% worse in our tests, or too small a rise to count. It says nothing about crowding that Plan 1 already had.',
+  borderline: 'Compared with Plan 1: 15 to 30% worse in our tests. Stop until the safety officer decides.',
+  clash: 'Compared with Plan 1: more than 30% worse in our tests, or some people could not get out. Do not make this change as it is.',
+} as const;
 type Busy = { what: 'test' | 'repair' | 'crowd'; ctrl: AbortController; progress: number; quick?: TestResult };
 /** The crowd number, and the plan it was found for. */
 let crowd: { plan: string; result: CrowdNumber } | null = null;
@@ -34,6 +41,15 @@ export const crowdFor = (a: Approved) => crowd && crowd.plan === planKey(a) && !
 export function deskFill(f: Partial<Form>) { if (deskFree()) { form = { ...blankForm(), ...f }; error = ''; } }
 /** True while the form is on screen: no test is running and no answer is waiting. */
 export const deskFree = () => !busy && !tested;
+/** What to press next, from what is on the desk now, whatever change it is. Null while the form is free to fill in. */
+export function deskHint(): string | null {
+  if (busy) return busy.what === 'repair' ? 'Next: wait while the desk looks for a repair.' : busy.what === 'test' ? 'Next: wait for the answer below.' : null;
+  if (!tested) return null;
+  const v = tested.result.verdict, event = EVENTS.includes(tested.change.kind);
+  if (repair) return 'none' in repair ? 'Next: no repair was found. Press “Don’t make this change”.' : 'Next: press “Accept the change with this repair”.';
+  if (v === 'noProblem') return event ? 'Next: press “Record it”.' : 'Next: press “Accept” to make this change part of the plan.';
+  return v === 'clash' ? 'Next: press “Find a repair”.' : 'Next: press “Find a repair”, or “Don’t make this change”.';
+}
 /** Call when the approval is cleared, so no old answer is left on screen. */
 export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; crowd = null; }
 /** Call as soon as a plan is approved or reopened: Plan 1 is tested in the background, so the first change is answered sooner. */
@@ -43,7 +59,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', 
   const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e;
 }
 function btn(text: string, cls: string, on: () => void, id = '') { const b = el('button', cls, text); b.onclick = on; if (id) b.id = id; return b; }
-const row = (label: string, input: HTMLElement, id: string) => { input.id = id; const l = el('label', 'field', label); l.htmlFor = id; return el('div', 'field-wrap', '', l, input); };
+const row = (label: string, input: HTMLElement, id: string) => { input.id = id; const l = el('label', 'field-label', label); l.htmlFor = id; return el('div', 'field-wrap', '', l, input); };
 function num(v: number, set: (n: number) => void, step = 0.5) {
   const i = el('input'); i.type = 'number'; i.step = String(step); i.min = '0'; if (Number.isFinite(v)) i.value = String(v);
   i.oninput = () => set(i.valueAsNumber); return i;
@@ -100,8 +116,11 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
 function resultView(a: Approved, t: { change: Change; result: TestResult }, save: (a: Approved) => void, repaint: () => void): HTMLElement {
   const r = t.result, v = r.verdict, event = EVENTS.includes(t.change.kind), out = el('div', `stack result ${v}`);
   if (r.fake) out.append(el('p', 'fake', 'Test data: made-up numbers while the real test is being built. Do not save, share or quote them.'));
-  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
-  out.append(el('details', '', '', el('summary', '', 'Both walking habits'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
+  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'small', MEANS[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
+  out.append(el('details', '', '', el('summary', '', 'Both ways of walking'), el('p', 'small soft', 'Every change is tested twice: once with people avoiding queues, once with everyone taking the shortest way. The worse one decides.'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
+  // Every verdict compares with Plan 1. If Plan 1 itself has real crowding (more than the "very little crowding" limit), say so.
+  const base = Math.max(...r.habits.map(h => h.plan1Score));
+  if (base >= CALM) out.append(el('p', 'warn', `Plan 1 already has crowding here (${Math.round(base)} person-minutes packed tight in our tests). This answer only compares with Plan 1. Check that crowding with your safety officer.`));
   if (r.weather) out.append(el('p', 'warn', weatherText(r.weather)));
   const who = talkTo(r);
   if (who.length) out.append(el('p', '', `Talk to: ${who.join(', ')}.`));

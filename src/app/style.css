@@ -151,8 +151,8 @@ td.bad{color:var(--hot);font-weight:600}
 @media print{
   /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
   .vsheet{font-size:10pt;line-height:1.25;gap:4px}
-  .vsheet>svg{max-height:66mm}
-  .vsheet .qr{width:34mm}
+  .vsheet>svg{max-height:52mm}
+  .vsheet .qr{width:48mm} /* larger squares, easier for a phone to read from paper; the map gives up the height */
   .vhead h2{font-size:20pt}
   .vsheet h3{font-size:12pt;margin:3px 0 1px}
   /* The text flows down the left column and on into the right one, so neither runs over while the other has room. */
@@ -168,3 +168,18 @@ td.bad{color:var(--hot);font-weight:600}
   .vsheet .fill input{min-height:18px}
 }
 .example{background:#e7f1fb;border:1.5px solid #8fb8de;border-radius:6px;padding:12px 14px}
+.tagline{font-weight:600;font-size:17px;margin:0}
+.field-label{font-weight:400;overflow-wrap:normal}
+.next{font-weight:700;color:var(--ink);background:var(--bar);border-radius:6px;padding:6px 10px;margin:0}
+/* Phones: the planner's header in two rows, so the map stays in view. Buttons keep their 44 px height. */
+@media(max-width:600px){
+  header:has(#venue){display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"logo link share" "venue seg seg" "tag tag tag";gap:6px 10px;padding:8px 12px}
+  header:has(#venue) h1{grid-area:logo;font-size:24px}
+  header:has(#venue) label{grid-area:venue;display:flex;min-width:0;font-size:0}
+  header:has(#venue) select{font-size:15px;width:100%;min-width:0;padding-inline:6px}
+  header:has(#venue) .seg{grid-area:seg;justify-self:end}
+  header:has(#venue) .seg button,header:has(#venue) #share{padding:0 9px;font-size:14px}
+  header:has(#venue) a{grid-area:link;margin:0;font-size:14px}
+  header:has(#venue) #share{grid-area:share}
+  header:has(#venue) #plantag{grid-area:tag;justify-self:start}
+}
