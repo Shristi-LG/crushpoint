@@ -166,3 +166,4 @@ td.bad{color:var(--hot);font-weight:600}
 .example{background:#e7f1fb;border:1.5px solid #8fb8de;border-radius:6px;padding:12px 14px}
 .tagline{font-weight:600;font-size:17px;margin:0}
 .field-label{font-weight:400;overflow-wrap:normal}
+.next{font-weight:700;color:var(--ink);background:var(--bar);border-radius:6px;padding:6px 10px;margin:0}

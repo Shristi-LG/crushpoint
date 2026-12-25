@@ -11,7 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { crowdFor, deskBox, deskFill, deskFree, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { crowdFor, deskBox, deskFill, deskFree, deskHint, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { clashBox, syncClashes } from './clash-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
 import { EXAMPLE, READY, openReady, stepAt } from './ready-events.ts';
@@ -266,6 +266,7 @@ function exampleBox(a: Approved): HTMLElement {
     const go = document.getElementById('desk-test'); go?.closest('.desk')?.scrollIntoView({ block: 'start' }); go?.scrollIntoView({ block: 'nearest' }); go?.focus({ preventScroll: true });
   }, 'example-fill');
   fill.disabled = !deskFree();
+  const next = deskHint(); if (next) box.append(el('p', 'next', next)); // what to press now, in any step order
   box.append(...(i ? [] : [el('p', '', r.story)]), el('p', '', '', el('b', '', `Step ${i + 1} of ${r.steps.length}: `), document.createTextNode(step.text)), fill,
     el('p', 'small soft', 'This only fills in the change desk form. Then press “Test this change”.'));
   return box;

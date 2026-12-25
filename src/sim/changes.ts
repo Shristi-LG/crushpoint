@@ -135,9 +135,9 @@ export function weatherOf(dry: Record<Habit, Runs>, rain: Record<Habit, Runs>): 
 }
 /** One line for the screen. */
 export function weatherText(w: Weather): string {
-  if (w.moreStuck) return 'In rain, some people do not get out even with no changes. Follow the rain rule.';
+  if (w.moreStuck) return 'In rain, some people do not get out even with no changes. Ask the safety officer what to do if it rains.';
   if (w.rainScore - w.dryScore < TINY) return 'Rain makes little difference to this plan in our tests.';
-  return `${w.worsePct === null ? 'Rain brings crowding to this plan' : `Rain makes this plan about ${Math.round(w.worsePct)}% worse`}. Follow the rain rule.`;
+  return `${w.worsePct === null ? 'Rain brings crowding to this plan' : `Rain makes this plan about ${Math.round(w.worsePct)}% worse`}. Ask the safety officer what to do if it rains.`;
 }
 /** Turns raw scores into a verdict. The worse habit decides. Both sides must have the same weather. */
 export function judge(plan1: Record<Habit, Runs>, now: Record<Habit, Runs>, items: Item[] = [], weather?: Weather): TestResult {
