@@ -1,0 +1,574 @@
+{
+ "what": "Second real-people test: simulated average time gap between people passing, against Kretz, Grünebohm and Schreckenberg (2006), Table 3. Only two gap widths (1.0 m and 1.2 m).",
+ "rules": "docs/kretz-test-rules.md",
+ "source": "J. Stat. Mech. (2006) P10014, arXiv:physics/0610077, Table 3",
+ "git": {
+  "commit": "c8b4e56cf67d10036af6e484d2d3651f95d7672f",
+  "branch": "c/kretz-test",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "node": "v22.19.0",
+ "params": {
+  "v0": 1.34,
+  "v0sd": 0.2,
+  "T": 0.632,
+  "l": 0.314,
+  "a": 5.004,
+  "D": 0.14,
+  "wallGap": 0.115,
+  "tau": 0.273
+ },
+ "seeds": "8001 to 8020",
+ "people": 94,
+ "measured": "first 80 people",
+ "maxTimeSec": 300,
+ "error": "Error = (simulated mean - real) / real x 100, per width and habit. Headline: mean of the 4 absolute errors.",
+ "headline": {
+  "meanAbsErrorPct": 7.6
+ },
+ "warning": "The paper says the flow at 120 cm was held back by a tailback behind the gap, which our layout does not have.",
+ "rows": [
+  {
+   "width": 1,
+   "habit": "avoidQueues",
+   "real": 0.56,
+   "simMean": 0.51,
+   "simLowest": 0.473,
+   "simHighest": 0.546,
+   "errorPct": -8.9,
+   "realFlow": 1.79,
+   "simFlow": 1.96,
+   "crowds": 20,
+   "jams": 0,
+   "perCrowd": [
+    {
+     "seed": 8001,
+     "jam": false,
+     "gap": 0.5272151898734144,
+     "placed": 94
+    },
+    {
+     "seed": 8011,
+     "jam": false,
+     "gap": 0.5082278481012635,
+     "placed": 94
+    },
+    {
+     "seed": 8002,
+     "jam": false,
+     "gap": 0.5183544303797442,
+     "placed": 94
+    },
+    {
+     "seed": 8012,
+     "jam": false,
+     "gap": 0.5012658227848084,
+     "placed": 94
+    },
+    {
+     "seed": 8003,
+     "jam": false,
+     "gap": 0.5348101265822747,
+     "placed": 94
+    },
+    {
+     "seed": 8013,
+     "jam": false,
+     "gap": 0.49873417721518826,
+     "placed": 94
+    },
+    {
+     "seed": 8004,
+     "jam": false,
+     "gap": 0.513924050632909,
+     "placed": 94
+    },
+    {
+     "seed": 8014,
+     "jam": false,
+     "gap": 0.5031645569620234,
+     "placed": 94
+    },
+    {
+     "seed": 8005,
+     "jam": false,
+     "gap": 0.5246835443037943,
+     "placed": 94
+    },
+    {
+     "seed": 8015,
+     "jam": false,
+     "gap": 0.515189873417719,
+     "placed": 94
+    },
+    {
+     "seed": 8006,
+     "jam": false,
+     "gap": 0.5082278481012636,
+     "placed": 94
+    },
+    {
+     "seed": 8016,
+     "jam": false,
+     "gap": 0.4949367088607581,
+     "placed": 94
+    },
+    {
+     "seed": 8007,
+     "jam": false,
+     "gap": 0.5012658227848084,
+     "placed": 94
+    },
+    {
+     "seed": 8017,
+     "jam": false,
+     "gap": 0.4860759493670876,
+     "placed": 94
+    },
+    {
+     "seed": 8008,
+     "jam": false,
+     "gap": 0.5462025316455653,
+     "placed": 94
+    },
+    {
+     "seed": 8018,
+     "jam": false,
+     "gap": 0.5177215189873391,
+     "placed": 94
+    },
+    {
+     "seed": 8009,
+     "jam": false,
+     "gap": 0.5170886075949338,
+     "placed": 94
+    },
+    {
+     "seed": 8019,
+     "jam": false,
+     "gap": 0.47658227848101226,
+     "placed": 94
+    },
+    {
+     "seed": 8010,
+     "jam": false,
+     "gap": 0.47341772151898714,
+     "placed": 94
+    },
+    {
+     "seed": 8020,
+     "jam": false,
+     "gap": 0.5379746835442999,
+     "placed": 94
+    }
+   ]
+  },
+  {
+   "width": 1,
+   "habit": "shortestWay",
+   "real": 0.56,
+   "simMean": 0.522,
+   "simLowest": 0.477,
+   "simHighest": 0.553,
+   "errorPct": -6.9,
+   "realFlow": 1.79,
+   "simFlow": 1.92,
+   "crowds": 20,
+   "jams": 0,
+   "perCrowd": [
+    {
+     "seed": 8001,
+     "jam": false,
+     "gap": 0.5208860759493642,
+     "placed": 94
+    },
+    {
+     "seed": 8011,
+     "jam": false,
+     "gap": 0.54177215189873,
+     "placed": 94
+    },
+    {
+     "seed": 8002,
+     "jam": false,
+     "gap": 0.513291139240504,
+     "placed": 94
+    },
+    {
+     "seed": 8012,
+     "jam": false,
+     "gap": 0.5468354430379703,
+     "placed": 94
+    },
+    {
+     "seed": 8003,
+     "jam": false,
+     "gap": 0.5170886075949339,
+     "placed": 94
+    },
+    {
+     "seed": 8013,
+     "jam": false,
+     "gap": 0.5094936708860737,
+     "placed": 94
+    },
+    {
+     "seed": 8004,
+     "jam": false,
+     "gap": 0.5272151898734145,
+     "placed": 94
+    },
+    {
+     "seed": 8014,
+     "jam": false,
+     "gap": 0.5348101265822748,
+     "placed": 94
+    },
+    {
+     "seed": 8005,
+     "jam": false,
+     "gap": 0.5246835443037943,
+     "placed": 94
+    },
+    {
+     "seed": 8015,
+     "jam": false,
+     "gap": 0.5075949367088587,
+     "placed": 94
+    },
+    {
+     "seed": 8006,
+     "jam": false,
+     "gap": 0.5518987341772106,
+     "placed": 94
+    },
+    {
+     "seed": 8016,
+     "jam": false,
+     "gap": 0.515822784810124,
+     "placed": 94
+    },
+    {
+     "seed": 8007,
+     "jam": false,
+     "gap": 0.47658227848101226,
+     "placed": 94
+    },
+    {
+     "seed": 8017,
+     "jam": false,
+     "gap": 0.5075949367088586,
+     "placed": 94
+    },
+    {
+     "seed": 8008,
+     "jam": false,
+     "gap": 0.5284810126582246,
+     "placed": 94
+    },
+    {
+     "seed": 8018,
+     "jam": false,
+     "gap": 0.4911392405063279,
+     "placed": 94
+    },
+    {
+     "seed": 8009,
+     "jam": false,
+     "gap": 0.5075949367088585,
+     "placed": 94
+    },
+    {
+     "seed": 8019,
+     "jam": false,
+     "gap": 0.5088607594936687,
+     "placed": 94
+    },
+    {
+     "seed": 8010,
+     "jam": false,
+     "gap": 0.5531645569620206,
+     "placed": 94
+    },
+    {
+     "seed": 8020,
+     "jam": false,
+     "gap": 0.5462025316455652,
+     "placed": 94
+    }
+   ]
+  },
+  {
+   "width": 1.2,
+   "habit": "avoidQueues",
+   "real": 0.47,
+   "simMean": 0.432,
+   "simLowest": 0.409,
+   "simHighest": 0.454,
+   "errorPct": -8.1,
+   "realFlow": 2.13,
+   "simFlow": 2.32,
+   "crowds": 20,
+   "jams": 0,
+   "perCrowd": [
+    {
+     "seed": 8001,
+     "jam": false,
+     "gap": 0.4449367088607609,
+     "placed": 94
+    },
+    {
+     "seed": 8011,
+     "jam": false,
+     "gap": 0.4373417721519005,
+     "placed": 94
+    },
+    {
+     "seed": 8002,
+     "jam": false,
+     "gap": 0.421518987341775,
+     "placed": 94
+    },
+    {
+     "seed": 8012,
+     "jam": false,
+     "gap": 0.4151898734177246,
+     "placed": 94
+    },
+    {
+     "seed": 8003,
+     "jam": false,
+     "gap": 0.4329113924050653,
+     "placed": 94
+    },
+    {
+     "seed": 8013,
+     "jam": false,
+     "gap": 0.40886075949367434,
+     "placed": 94
+    },
+    {
+     "seed": 8004,
+     "jam": false,
+     "gap": 0.4189873417721549,
+     "placed": 94
+    },
+    {
+     "seed": 8014,
+     "jam": false,
+     "gap": 0.44556962025316593,
+     "placed": 94
+    },
+    {
+     "seed": 8005,
+     "jam": false,
+     "gap": 0.4544303797468363,
+     "placed": 94
+    },
+    {
+     "seed": 8015,
+     "jam": false,
+     "gap": 0.4278481012658253,
+     "placed": 94
+    },
+    {
+     "seed": 8006,
+     "jam": false,
+     "gap": 0.4202531645569649,
+     "placed": 94
+    },
+    {
+     "seed": 8016,
+     "jam": false,
+     "gap": 0.43924050632911565,
+     "placed": 94
+    },
+    {
+     "seed": 8007,
+     "jam": false,
+     "gap": 0.43354430379747044,
+     "placed": 94
+    },
+    {
+     "seed": 8017,
+     "jam": false,
+     "gap": 0.4430379746835457,
+     "placed": 94
+    },
+    {
+     "seed": 8008,
+     "jam": false,
+     "gap": 0.44177215189873575,
+     "placed": 94
+    },
+    {
+     "seed": 8018,
+     "jam": false,
+     "gap": 0.43544303797468553,
+     "placed": 94
+    },
+    {
+     "seed": 8009,
+     "jam": false,
+     "gap": 0.4253164556962049,
+     "placed": 94
+    },
+    {
+     "seed": 8019,
+     "jam": false,
+     "gap": 0.4221518987341799,
+     "placed": 94
+    },
+    {
+     "seed": 8010,
+     "jam": false,
+     "gap": 0.44556962025316593,
+     "placed": 94
+    },
+    {
+     "seed": 8020,
+     "jam": false,
+     "gap": 0.4215189873417748,
+     "placed": 94
+    }
+   ]
+  },
+  {
+   "width": 1.2,
+   "habit": "shortestWay",
+   "real": 0.47,
+   "simMean": 0.439,
+   "simLowest": 0.411,
+   "simHighest": 0.47,
+   "errorPct": -6.6,
+   "realFlow": 2.13,
+   "simFlow": 2.28,
+   "crowds": 20,
+   "jams": 0,
+   "perCrowd": [
+    {
+     "seed": 8001,
+     "jam": false,
+     "gap": 0.47025316455696203,
+     "placed": 94
+    },
+    {
+     "seed": 8011,
+     "jam": false,
+     "gap": 0.4417721518987357,
+     "placed": 94
+    },
+    {
+     "seed": 8002,
+     "jam": false,
+     "gap": 0.41582278481012974,
+     "placed": 94
+    },
+    {
+     "seed": 8012,
+     "jam": false,
+     "gap": 0.44367088607595084,
+     "placed": 94
+    },
+    {
+     "seed": 8003,
+     "jam": false,
+     "gap": 0.42911392405063514,
+     "placed": 94
+    },
+    {
+     "seed": 8013,
+     "jam": false,
+     "gap": 0.424050632911395,
+     "placed": 94
+    },
+    {
+     "seed": 8004,
+     "jam": false,
+     "gap": 0.4259493670886102,
+     "placed": 94
+    },
+    {
+     "seed": 8014,
+     "jam": false,
+     "gap": 0.4221518987341799,
+     "placed": 94
+    },
+    {
+     "seed": 8005,
+     "jam": false,
+     "gap": 0.4500000000000011,
+     "placed": 94
+    },
+    {
+     "seed": 8015,
+     "jam": false,
+     "gap": 0.44177215189873587,
+     "placed": 94
+    },
+    {
+     "seed": 8006,
+     "jam": false,
+     "gap": 0.42974683544304026,
+     "placed": 94
+    },
+    {
+     "seed": 8016,
+     "jam": false,
+     "gap": 0.4398734177215207,
+     "placed": 94
+    },
+    {
+     "seed": 8007,
+     "jam": false,
+     "gap": 0.4601265822784816,
+     "placed": 94
+    },
+    {
+     "seed": 8017,
+     "jam": false,
+     "gap": 0.4512658227848111,
+     "placed": 94
+    },
+    {
+     "seed": 8008,
+     "jam": false,
+     "gap": 0.447468354430381,
+     "placed": 94
+    },
+    {
+     "seed": 8018,
+     "jam": false,
+     "gap": 0.4443037974683559,
+     "placed": 94
+    },
+    {
+     "seed": 8009,
+     "jam": false,
+     "gap": 0.427848101265825,
+     "placed": 94
+    },
+    {
+     "seed": 8019,
+     "jam": false,
+     "gap": 0.41075949367088943,
+     "placed": 94
+    },
+    {
+     "seed": 8010,
+     "jam": false,
+     "gap": 0.43797468354430563,
+     "placed": 94
+    },
+    {
+     "seed": 8020,
+     "jam": false,
+     "gap": 0.46392405063291164,
+     "placed": 94
+    }
+   ]
+  }
+ ]
+}
