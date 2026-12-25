@@ -17,7 +17,7 @@ import { volunteerSheet } from './volunteer-sheet.ts';
 import { EXAMPLE, READY, openReady, stepAt } from './ready-events.ts';
 import { packPlan, unpackPlan } from './plan-link.ts';
 import { dayFile, dayFileName, readDayFile, startWith, lossWarning, loadSaved, storeSaved, savedLine } from './approval.ts';
-import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
+import { approve, version, planKey, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
@@ -149,7 +149,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
   } else if (!found && !intro) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
   if (found) {
-    const v = verdict(found), lots = `Best of ${found.tried} changes tested, safest first`;
+    const v = verdict(found), lots = `Best of ${found.tried} changes tested, best first, judged by the worse of the two walking habits`;
     if (v === 'calm') p.append(el('h3', '', 'Very little crowding found'), el('p', 'soft', 'Almost nobody was packed tight, whichever way people went, so there is nothing here worth changing. Try more people to see where it starts to fail.'));
     else if (v === 'spread') p.append(el('h3', '', 'Little crowding, if people spread out'), el('p', 'warn', `If everyone takes the shortest way instead, people spend ${Math.round(found.base.shortest)} person-minutes packed tight. Put volunteers where people choose a way out, and send them every way.`));
     else p.append(el('h3', '', v === 'none' ? `None of the ${found.tried} changes tested helps` : v === 'weak' ? 'No single change helps much here' : lots));
@@ -337,7 +337,7 @@ function saveDay() {
   const now = new Date(), a = el('a');
   a.href = URL.createObjectURL(new Blob([JSON.stringify(dayFile(approved, now), null, 1)], { type: 'application/json' }));
   a.download = dayFileName(approved, now); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  storeSaved({ plan: version(approved), at: now.toISOString(), approvedAt: approved.at }); paint();
+  storeSaved({ plan: version(approved), at: now.toISOString(), approvedAt: approved.at, holds: planKey(approved) }); paint();
 }
 async function openDay(f: File) {
   let a: Approved | null = null;
@@ -345,7 +345,7 @@ async function openDay(f: File) {
   if (!a) { note = 'That is not a CrushPoint day file, or it is damaged.'; paint(); return; }
   if (!okToReplace('Opening this day file')) return;
   dropLink(); resetDesk(); approved = a; store(a); approving = false; undo = []; prepareDesk(a);
-  storeSaved({ plan: version(a), at: new Date().toISOString(), approvedAt: a.at }); // the file just opened holds this plan
+  storeSaved({ plan: version(a), at: new Date().toISOString(), approvedAt: a.at, holds: planKey(a) }); // the file just opened holds this plan
   setLayout(clone(current(a))); note = `Day file opened: Plan ${version(a)}, first approved ${when(a.at)}.`; paint();
 }
 function pick(accept: string, on: (f: File) => void) { const f = $<HTMLInputElement>('file'); f.accept = accept; f.value = ''; f.onchange = () => { if (f.files?.[0]) on(f.files[0]); }; f.click(); }

@@ -43,8 +43,11 @@ export function scaleCheck(ms: Measure[]): { ok: boolean; message: string } {
 export function approve(l: Layout, ms: Measure[], now = new Date()): Approved {
   return { at: now.toISOString(), measures: ms, plan1: structuredClone(l), changes: [] };
 }
-/** Plan 1 is version 1; each accepted change adds one. */
-export const version = (a: Approved) => a.changes.length + 1;
+/** The plan number after the first n accepted changes. Plan 1 is the approved plan. Each change adds one; a repair belongs to the change it repairs, so it adds none. */
+export const planAfter = (a: Approved, n: number) => 1 + a.changes.slice(0, n).filter((c, i, all) => !c.repairs || !all.slice(0, i).some(p => p.change.id === c.repairs)).length;
+export const version = (a: Approved) => planAfter(a, a.changes.length);
+/** Tells two plans apart even when they have the same number, as after Undo and a different change. */
+export const planKey = (a: Approved) => [a.at, ...a.changes.map(c => c.change.id + '@' + c.at)].join('|');
 /** The site as it stands now: Plan 1 with every accepted change. */
 export const current = (a: Approved): Layout => applyChanges(a.plan1, a.changes.map(c => c.change)).layout;
 /** Called by the change desk when a change is accepted. */
@@ -75,7 +78,7 @@ export const startWith = (shared: Layout | null, saved: Approved | null): { appr
   shared ? { approved: null, aside: saved } : { approved: saved, aside: null };
 /** The question to ask before anything that would delete an approved plan. */
 export function lossWarning(a: Approved, action: string): string {
-  const n = a.changes.length;
+  const n = version(a) - 1;
   return `${action} deletes your approved plan (Plan ${version(a)})${n ? ` and its ${n} accepted change${n > 1 ? 's' : ''}` : ''} from this browser. To keep it, press Cancel and save a day file first. Continue?`;
 }
 
@@ -84,7 +87,7 @@ export function lossWarning(a: Approved, action: string): string {
 export interface DayFile extends Approved { app: 'crushpoint'; kind: 'day'; format: 1; savedAt: string; plan: number; summary: string[] }
 const clock = (iso: string) => new Date(iso).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 export function dayFile(a: Approved, now = new Date()): DayFile {
-  const summary = [`Plan 1 approved ${clock(a.at)}`, ...a.changes.map((c, i) => `Plan ${i + 2}, ${clock(c.at)}: ${c.change.label}${c.repairs ? ' (repair)' : ''}`)];
+  const summary = [`Plan 1 approved ${clock(a.at)}`, ...a.changes.map((c, i) => `Plan ${planAfter(a, i + 1)}, ${clock(c.at)}: ${c.change.label}${c.repairs ? ' (repair)' : ''}`)];
   return { app: 'crushpoint', kind: 'day', format: 1, savedAt: now.toISOString(), plan: version(a), summary, ...structuredClone(a) };
 }
 /** Reads a day file back, with the same checks as the browser copy. */
@@ -97,7 +100,7 @@ export const dayFileName = (a: Approved, now = new Date()) =>
   `crushpoint-day-plan${version(a)}-${now.getFullYear()}${two(now.getMonth() + 1)}${two(now.getDate())}-${two(now.getHours())}${two(now.getMinutes())}.json`;
 
 /** When the day file was last saved, so the screen can say if the newest plan is not in a file yet. */
-export interface Saved { plan: number; at: string; approvedAt: string }
+export interface Saved { plan: number; at: string; approvedAt: string; /** planKey of the plan in the file. Missing if saved before a change and its repair counted as one. */ holds?: string }
 export const SAVED_KEY = 'crushpoint-day-saved';
 export function loadSaved(): Saved | null { try { const s = JSON.parse(localStorage.getItem(SAVED_KEY) ?? 'null'); return s && typeof s.plan === 'number' && typeof s.at === 'string' ? s : null; } catch { return null; } }
 export function storeSaved(s: Saved | null) { try { if (s) localStorage.setItem(SAVED_KEY, JSON.stringify(s)); else localStorage.removeItem(SAVED_KEY); } catch { /* storage off */ } }
@@ -105,6 +108,9 @@ export function storeSaved(s: Saved | null) { try { if (s) localStorage.setItem(
 export function savedLine(a: Approved, s: Saved | null): { text: string; behind: boolean } {
   if (!s || s.approvedAt !== a.at) return { text: 'No day file saved yet. Save one, so the day is not lost if this browser is cleared.', behind: true };
   const t = new Date(s.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  return s.plan === version(a) ? { text: `Day file saved at ${t}, with Plan ${s.plan}.`, behind: false }
-    : { text: `The last day file (${t}) has Plan ${s.plan}. Plan ${version(a)} is not in a file yet.`, behind: true };
+  // Before `holds`, the number counted repairs too, so turn it into the number used now.
+  const has = s.holds ? s.plan : planAfter(a, s.plan - 1);
+  if (s.holds ? s.holds === planKey(a) : s.plan === a.changes.length + 1) return { text: `Day file saved at ${t}, with Plan ${version(a)}.`, behind: false };
+  return has === version(a) ? { text: `The plan has changed since the last day file (${t}). Plan ${version(a)} as it is now is not in a file yet.`, behind: true }
+    : { text: `The last day file (${t}) has Plan ${has}. Plan ${version(a)} is not in a file yet.`, behind: true };
 }

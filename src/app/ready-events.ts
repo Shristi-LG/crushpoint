@@ -16,8 +16,8 @@ export const READY: Ready[] = [
     owners: { 'the side lane gate': 'Gate team lead', 'the shoe-stall barrier': 'Traffic police', 'the queue barrier': 'Queue marshal' },
     story: 'Temple lane is approved as Plan 1. On the day, two people each ask for one small change. Test them in this order.',
     steps: [
-      { text: 'Move the shoe-stall barrier 3 m right (owner: Traffic police).', form: { kind: 'move', item: 'the shoe-stall barrier', dist: 3, dir: 'right', owner: 'Traffic police' } },
       { text: 'Add a 1 × 2 m flower stall at 28.5 across, 12 down (owner: Meena).', form: { kind: 'addStall', name: 'flower stall', w: 1, h: 2, x: 28.5, y: 12, owner: 'Meena' } },
+      { text: 'Move the shoe-stall barrier 3 m right (owner: Traffic police).', form: { kind: 'move', item: 'the shoe-stall barrier', dist: 3, dir: 'right', owner: 'Traffic police' } },
     ] },
   { id: 'ready-fest', name: 'Example: College fest exit (approved)', venue: 'fest',
     owners: { 'Gate B': 'Gate volunteer', 'the front barricade': 'Stage crew lead' },

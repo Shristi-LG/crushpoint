@@ -6,7 +6,7 @@ export const CALM = 5;
  *  See results/challenge-after-engine-fixes-20261225-105316.json. */
 export const small = (r: Result) => r.change > -0.1;
 /** What the search found, so the app never shows a big percentage for a tiny change.
- *  calm: little crowding whichever way people go. spread: little only if people spread out. weak: the safest change barely helps. */
+ *  calm: little crowding whichever way people go. spread: little only if people spread out. weak: the best change barely helps. */
 export function verdict(f: Found): 'calm' | 'spread' | 'none' | 'weak' | 'good' {
   if (!f.base.left && f.base.exposure < CALM) return f.base.shortest < CALM ? 'calm' : 'spread';
   if (!f.best.length) return 'none';

@@ -1,5 +1,6 @@
 import type { Layout, Wall } from '../sim/types.ts';
 import { merge, watchSpots, type PackMap, type Spot } from '../sim/plan.ts';
+import { nameSize, namedItems, placeLabels, plainName, wallBox } from './map-labels.ts';
 export interface Applied { steps: string[]; before: Layout }
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -26,19 +27,23 @@ export function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
     s.append(svg('rect', { x: e.x, y: e.y, width: e.w, height: e.h, fill: '#d9eff8' }), svg('text', { x: cx, y: cy, 'font-size': fs, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#0b4a63', 'font-weight': 600, ...(e.h > e.w ? { transform: `rotate(90 ${cx} ${cy})` } : {}) }, 'Exit'));
   }
   const line = (w: Wall, o: Record<string, string | number>) => svg('line', { x1: w.x1, y1: w.y1, x2: w.x2, y2: w.y2, ...o });
-  const name = (w: Wall, text: string) => { const up = w.x1 === w.x2; return svg('text', { x: Math.max(w.x1, w.x2) + (up ? 0.6 : -Math.abs(w.x1 - w.x2) / 2), y: (w.y1 + w.y2) / 2 + (up ? 0 : fs * 1.3), 'font-size': fs * 0.9, 'text-anchor': up ? 'start' : 'middle', 'dominant-baseline': 'central', 'font-weight': 600, stroke: '#fff', 'stroke-width': fs * 0.22, 'paint-order': 'stroke', fill: '#14231d' }, text); };
-  const plain = (w: { name?: string }) => (w.name ?? '').replace(/^the /, '');
   const has = (a: Layout, w: Wall) => a.walls.some(q => JSON.stringify(q) === JSON.stringify(w));
-  if (before) for (const w of before.walls) if (w.kind && !has(l, w)) s.append(line(w, { stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }), ...(w.kind === 'gate' ? [name(w, `${plain(w)}: open`)] : []));
+  if (before) for (const w of before.walls) if (w.kind && !has(l, w)) s.append(line(w, { stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }));
   const same = (a: object, b: object) => JSON.stringify(a) === JSON.stringify(b);
   if (before) for (const b of before.stalls ?? []) if (!l.stalls?.some(q => same(q, b))) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: 'none', stroke: '#6b7a72', 'stroke-width': 0.18, 'stroke-dasharray': '.5 .4' }));
-  for (const b of l.stalls ?? []) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: '#ffd23f', stroke: '#14231d', 'stroke-width': 0.2 }), name({ x1: b.x, y1: b.y + b.h, x2: b.x + b.w, y2: b.y + b.h, name: b.name }, plain(b)));
+  for (const b of l.stalls ?? []) s.append(svg('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: '#ffd23f', stroke: '#14231d', 'stroke-width': 0.2 }));
   for (const w of l.walls) {
     if (w.kind === 'barricade') s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.55 }), line(w, { stroke: '#ffd23f', 'stroke-width': 0.35, 'stroke-dasharray': '.6 .45' }));
-    else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': w.open ? 0.15 : 0.4, ...(w.open ? { 'stroke-dasharray': '.3 .4' } : {}) }), name(w, `${plain(w)}: ${w.open ? 'open' : 'shut'}`));
+    else if (w.kind === 'gate') s.append(line(w, { stroke: '#0b4a63', 'stroke-width': w.open ? 0.15 : 0.4, ...(w.open ? { 'stroke-dasharray': '.3 .4' } : {}) }));
     else s.append(line(w, { stroke: '#14231d', 'stroke-width': 0.25 }));
   }
   spots.forEach((p, i) => s.append(svg('circle', { cx: p.x, cy: p.y, r: fs * 0.95, fill: '#14231d', stroke: '#fff', 'stroke-width': 0.15 }), svg('text', { x: p.x, y: p.y, 'font-size': fs * 1.25, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#fff', 'font-weight': 700 }, String(i + 1))));
+  // Every name on the map is placed together, so none covers a spot, a stall or another name. A gate the fix opened is no longer in the layout.
+  const opened = (before?.walls ?? []).filter(w => w.kind === 'gate' && w.name && !l.walls.some(q => q.name === w.name)).map(w => ({ text: `${plainName(w)}: open`, at: wallBox(w) }));
+  for (const n of placeLabels(l, spots, [...namedItems(l), ...opened])) {
+    if (n.line) s.append(svg('line', { x1: n.line[0], y1: n.line[1], x2: n.line[2], y2: n.line[3], stroke: '#14231d', 'stroke-width': 0.1 }));
+    s.append(svg('text', { class: 'name', x: n.cx, y: n.cy, 'font-size': nameSize(l), 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 600, stroke: '#fff', 'stroke-width': fs * 0.22, 'paint-order': 'stroke', fill: '#14231d' }, n.text));
+  }
   return s;
 }
 /** One A4 page. Blank lines are left for names and numbers only the organiser knows. */

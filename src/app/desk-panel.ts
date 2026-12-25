@@ -4,15 +4,15 @@ import { desk } from './desk.ts';
 import { ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { crowdText } from '../sim/crowd-number.ts';
 import { gapsAfter, gapText } from './narrow-gap.ts';
-import { accept, current, undoLast, version, type Approved } from './approval.ts';
+import { accept, current, planAfter, planKey, undoLast, version, type Approved } from './approval.ts';
 import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, placeAt, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
 import type { Layout, Rect } from '../sim/types.ts';
 /** findRepair's extra-room option ("3 m if you have space"). Optional, so this works before and after a/repair is merged. */
 type Roomier = { roomier?: { repair: Change; result: TestResult } };
 
 type Busy = { what: 'test' | 'repair' | 'crowd'; ctrl: AbortController; progress: number; quick?: TestResult };
-/** The crowd number for the plan version it was found for. */
-let crowd: { plan: number; result: CrowdNumber } | null = null;
+/** The crowd number, and the plan it was found for. */
+let crowd: { plan: string; result: CrowdNumber } | null = null;
 let form: Form = blankForm(), busy: Busy | null = null, error = '', tested: { change: Change; result: TestResult } | null = null, repair: RepairAnswer | null = null;
 
 /** True while the form is waiting for a new stall's place, so a click on the map places it (and does not test). */
@@ -29,7 +29,7 @@ export function deskGhost(): Rect | null {
   return s && [s.x, s.y, s.w, s.h].every(Number.isFinite) && s.w > 0 && s.h > 0 ? { x: s.x, y: s.y, w: s.w, h: s.h } : null;
 }
 /** The crowd number line for this plan version, if it has been found, for the printed sheet. */
-export const crowdFor = (a: Approved) => crowd && crowd.plan === version(a) && !crowd.result.fake ? crowdText(crowd.result) : undefined;
+export const crowdFor = (a: Approved) => crowd && crowd.plan === planKey(a) && !crowd.result.fake ? crowdText(crowd.result) : undefined;
 /** Types a change into the form and nothing more: the control room still presses Test. */
 export function deskFill(f: Partial<Form>) { if (deskFree()) { form = { ...blankForm(), ...f }; error = ''; } }
 /** True while the form is on screen: no test is running and no answer is waiting. */
@@ -124,7 +124,7 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
         el('p', '', `With it: ${VERDICT[rr.verdict].toLowerCase()}, ${headline(rr).replace(/^./, ch => ch.toLowerCase())}.`),
         ...gapNote(t.change, c),
         ...(rr.fake ? [el('p', 'fake', 'Test data: made-up repair.')] : []),
-        btn(`Accept the change with this repair: Plan ${n + 1}`, '', () => done([t.change, c]), id));
+        btn(`Accept the change with this repair: Plan ${n}`, '', () => done([t.change, c]), id));
       out.append(option(fix.repair, fix.result, 'desk-accept-repair', 'Smallest repair found'));
       if (fix.closeToLimit) out.append(el('p', 'warn', 'This passes, but it is close to the limit.'));
       if (roomier) out.append(option(roomier.repair, roomier.result, 'desk-accept-roomier', 'Or, if you have space'));
@@ -139,17 +139,17 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
 
 /** "Largest crowd with no problem found" for the plan as it stands now. Never called a safe number. */
 function crowdView(a: Approved, repaint: () => void): HTMLElement {
-  const box = el('div', 'stack crowd'), n = version(a);
+  const box = el('div', 'stack crowd'), n = version(a), known = crowd?.plan === planKey(a) ? crowd : null;
   box.append(el('h4', '', 'Largest crowd with no problem found'));
-  if (crowd && crowd.plan === n) box.append(el('p', '', crowdText(crowd.result)), ...(crowd.result.fake ? [el('p', 'fake', 'Test data: made-up number.')] : []));
+  if (known) box.append(el('p', '', crowdText(known.result)), ...(known.result.fake ? [el('p', 'fake', 'Test data: made-up number.')] : []));
   else box.append(el('p', 'small soft', `How many people Plan ${n} takes before it is clearly worse than planned, in our tests.`));
-  box.append(btn(crowd && crowd.plan === n ? 'Find it again' : 'Find the largest crowd', 'quiet', () => runCrowd(a, repaint), 'desk-crowd'));
+  box.append(btn(known ? 'Find it again' : 'Find the largest crowd', 'quiet', () => runCrowd(a, repaint), 'desk-crowd'));
   return box;
 }
 async function runCrowd(a: Approved, repaint: () => void) {
-  const ctrl = new AbortController(), n = version(a);
+  const ctrl = new AbortController(), plan = planKey(a);
   busy = { what: 'crowd', ctrl, progress: 0 }; error = ''; repaint();
-  try { crowd = { plan: n, result: await desk.safeNumber(current(a), { signal: ctrl.signal, onProgress: p => progress(p) }) }; }
+  try { crowd = { plan, result: await desk.safeNumber(current(a), { signal: ctrl.signal, onProgress: p => progress(p) }) }; }
   catch (e) {
     if (e instanceof ChangeError) error = e.message;
     else if ((e as Error)?.name === 'AbortError' || ctrl.signal.aborted) error = 'Cancelled.';
@@ -159,8 +159,8 @@ async function runCrowd(a: Approved, repaint: () => void) {
 function progress(p: number) { if (busy) busy.progress = p; const b = document.getElementById('desk-prog') as HTMLProgressElement | null; if (b) b.value = p; }
 function logView(a: Approved, save: (a: Approved) => void): HTMLElement {
   const ol = el('ol', 'log');
-  a.changes.forEach((c, i) => ol.append(el('li', '', '', el('span', '', c.change.label + (c.repairs ? ' (repair)' : '')), el('small', 'soft', ` Plan ${i + 2}, ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`))));
-  return el('details', '', '', el('summary', '', `Changes today (${a.changes.length})`), ol,
+  a.changes.forEach((c, i) => ol.append(el('li', '', '', el('span', '', c.change.label + (c.repairs ? ' (repair)' : '')), el('small', 'soft', ` Plan ${planAfter(a, i + 1)}, ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`))));
+  return el('details', '', '', el('summary', '', `Changes today (${version(a) - 1})`), ol,
     btn(a.changes[a.changes.length - 1]?.repairs ? 'Undo the last change and its repair' : 'Undo the last change', 'quiet', () => save(undoLast(a)), 'desk-undo'));
 }
 
