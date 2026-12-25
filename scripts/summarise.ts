@@ -20,8 +20,12 @@ if (!index) { console.error(`No index file all-${o.tag}-*.json in ${dir}`); proc
 const files = sets().map(s => newest(s.id)).filter((n): n is string => !!n).map(n => ({ path: join(dir, n), file: JSON.parse(readFileSync(join(dir, n), 'utf8')) }));
 const repair = JSON.parse(readFileSync(join(dir, index), 'utf8')).repair;
 const scoutName = newest('scout'), scout = scoutName ? { path: join(dir, scoutName), file: JSON.parse(readFileSync(join(dir, scoutName), 'utf8')) } : null;
+// The re-check of the suspected clashes the first run left out (with repairs), and the narrow-gap count: the totals files
+// only, not the per-map files (those have the map's name before the time).
+const load = (n: string | undefined) => n ? { path: join(dir, n), file: JSON.parse(readFileSync(join(dir, n), 'utf8')) } : null;
+const recheck = load(newest('recheck-repairs')), gaps = load(newest('gaps'));
 const deskName = newest('desk-check'), desk = deskName ? { path: join(dir, deskName), file: JSON.parse(readFileSync(join(dir, deskName), 'utf8')) } : null;
 const path = saveNew(dir, ['summary', o.tag, stamp(new Date())].join('-'), compact(summarise(files, {
-  tag: o.tag, index: join(dir, index), repair, repairRule: `Smallest slide under ${MARGIN}% in both habits; else under ${BORDERLINE}% (close to the limit); else none.`, scout, desk,
+  tag: o.tag, index: join(dir, index), repair, repairRule: `Smallest slide under ${MARGIN}% in both habits; else under ${BORDERLINE}% (close to the limit); else none.`, scout, desk, recheck, gaps,
 })));
-console.log(`Used: ${[index, ...files.map(f => f.path), ...(scout ? [scout.path] : []), ...(desk ? [desk.path] : [])].join(', ')}\nSaved ${path}`);
+console.log(`Used: ${[index, ...files.map(f => f.path), ...(scout ? [scout.path] : []), ...(desk ? [desk.path] : []), ...(recheck ? [recheck.path] : []), ...(gaps ? [gaps.path] : [])].join(', ')}\nSaved ${path}`);
