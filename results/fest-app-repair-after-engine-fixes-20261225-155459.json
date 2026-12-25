@@ -1,0 +1,234 @@
+{
+ "what": "The app's own testChange and findRepair, unchanged, on the College fest exit event: stall A added, then stall B. Its normal crowds and both habits.",
+ "rules": "docs/fest-app-repair-rules.md",
+ "tag": "after-engine-fixes",
+ "git": {
+  "commit": "a029c3f86badc83cdccab1e86f56cfc9579f33d1",
+  "branch": "c/kretz-fest-trust",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "node": "v22.19.0",
+ "crowds": 20,
+ "firstSeed": 7001,
+ "changes": {
+  "A": {
+   "id": "stall-a",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 12,
+    "w": 1,
+    "h": 2,
+    "name": "stall A"
+   },
+   "owner": "stall vendor",
+   "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14"
+  },
+  "B": {
+   "id": "stall-b",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 16,
+    "w": 1,
+    "h": 2,
+    "name": "stall B"
+   },
+   "owner": "stall vendor",
+   "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18"
+  }
+ },
+ "aAlone": {
+  "verdict": "noProblem",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": 6.748571314785101,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": 7.671486169379484,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   }
+  ],
+  "itemsInvolved": []
+ },
+ "bAlone": {
+  "verdict": "noProblem",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": 8.155419711537384,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": 7.406096530281824,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   }
+  ],
+  "itemsInvolved": []
+ },
+ "aThenB": {
+  "verdict": "clash",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": 38.5214684427959,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "clash"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": 33.27938210942172,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "clash"
+   }
+  ],
+  "itemsInvolved": [
+   "stall A",
+   "stall B"
+  ]
+ },
+ "isClash": true,
+ "appRepair": {
+  "repair": {
+   "id": "repair-3",
+   "kind": "move",
+   "itemId": "stall B",
+   "dx": 0,
+   "dy": 1,
+   "label": "Move stall B 1 m down"
+  },
+  "closeToLimit": false,
+  "result": {
+   "verdict": "noProblem",
+   "habits": [
+    {
+     "habit": "avoidQueues",
+     "worsePct": 10.761899072759421,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    },
+    {
+     "habit": "shortestWay",
+     "worsePct": 10.428792571604019,
+     "stuck": 0,
+     "plan1Stuck": 0,
+     "verdict": "noProblem"
+    }
+   ],
+   "itemsInvolved": []
+  },
+  "roomier": {
+   "repair": {
+    "id": "repair-3",
+    "kind": "move",
+    "itemId": "stall B",
+    "dx": 0,
+    "dy": 1.5,
+    "label": "Move stall B 1.5 m down"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "worsePct": 10.241266933481949,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "worsePct": 9.667639468107485,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ],
+    "itemsInvolved": []
+   }
+  }
+ },
+ "isMoveStallB1mDown": true,
+ "clashFileForStrength": {
+  "name": "stall A at x 30 to 31, y 12 to 14, then stall B at x 30 to 31, y 16 to 18; the app's repair: Move stall B 1 m down",
+  "first": {
+   "id": "stall-a",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 12,
+    "w": 1,
+    "h": 2,
+    "name": "stall A"
+   },
+   "owner": "stall vendor",
+   "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14"
+  },
+  "second": {
+   "id": "stall-b",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 16,
+    "w": 1,
+    "h": 2,
+    "name": "stall B"
+   },
+   "owner": "stall vendor",
+   "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18"
+  },
+  "repaired": [
+   {
+    "id": "stall-a",
+    "kind": "addStall",
+    "stall": {
+     "x": 30,
+     "y": 12,
+     "w": 1,
+     "h": 2,
+     "name": "stall A"
+    },
+    "owner": "stall vendor",
+    "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14"
+   },
+   {
+    "id": "stall-b",
+    "kind": "addStall",
+    "stall": {
+     "x": 30,
+     "y": 16,
+     "w": 1,
+     "h": 2,
+     "name": "stall B"
+    },
+    "owner": "stall vendor",
+    "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18"
+   },
+   {
+    "id": "repair-3",
+    "kind": "move",
+    "itemId": "stall B",
+    "dx": 0,
+    "dy": 1,
+    "label": "Move stall B 1 m down"
+   }
+  ]
+ }
+}

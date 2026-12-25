@@ -18,6 +18,7 @@
   <section id="clash">
     <h3>Two small changes, one big problem</h3>
     <div class="slot"></div>
+    <p class="small soft">If you try these changes in the app, its numbers can differ by a few points, because the app uses its own 20 random crowds, not the crowds used here. We checked this for the stall alone: on the crowds used here, the app's own test gives the same 3.5% and 9.3%.</p>
   </section>
 
   <section id="settings">
@@ -43,6 +44,9 @@
       <p class="soft">The weakest point is the narrowest gap, 0.9 m, where the simulation lets through about <span id="narrow"></span> fewer people than in reality. That width was used for tuning, so it is not part of the average above. <span id="narrow-jam"></span>Results for gaps this narrow are less reliable.</p>
       <p class="file small soft" id="fit-file"></p>
     </div>
+    <h4>A second study</h4>
+    <p>In a second study with different people (Kretz and others, 2006), our time gaps were 6.6% to 8.9% shorter than real ones. Our model let people through faster than in real life. This covers only two gap widths, 1.0 m and 1.2 m.</p>
+    <p class="file small soft">From results/kretz-after-engine-fixes-20261225-135540.json (20 crowds, both walking habits; rules in docs/kretz-test-rules.md, written before the run).</p>
   </section>
 
   <section>
@@ -69,6 +73,11 @@
   <section id="repair">
     <h3>Weak point: the smallest repair is close to its limit</h3>
     <div class="slot"></div>
+    <h4>The app's other repair: move the barrier 2 m up</h4>
+    <p>The app suggests a repair for the newest change first, so the order matters. If the barrier is moved first and the stall added second, the app suggests sliding the stall 2.5 m along the lane. If the stall comes first and the barrier second, it suggests <strong>moving the shoe-stall barrier 2 m up</strong>.</p>
+    <p>We tested the barrier repair in the same 15 cases: the six model numbers each 20% up and 20% down, rain, and the model as it is on 20 crowds and on 50 new crowds. It worked in all 15, staying under 12% worse in both ways of walking, with nobody left inside. The 2.5 m stall slide stayed under 15% in only 9 of the 12 model-number cases, and under 12% in only 7.</p>
+    <p><strong>But:</strong> in 4 of those 12 cases, the stall alone was already borderline, 15% or more worse with nobody else changing anything: faster walking (17.4%), a longer time gap kept (15.3%), more space per person (20.4%) and a shorter push range (15.7%). There it is not a clean example of two harmless changes. The two repairs were tested on different crowds.</p>
+    <p class="file small soft">From results/temple-app-repair-after-engine-fixes-20261225-162420.json, results/temple-strength-chosen-after-engine-fixes-20261225-163348.json (rules in docs/temple-app-repair-rules.md, written before the run) and results/temple-settings-after-engine-fixes-20261224-200952.json.</p>
   </section>
 
   <section id="space">
@@ -94,6 +103,19 @@
   <section id="scout">
     <h3>Looking for more clashes in every venue</h3>
     <div class="slot"></div>
+  </section>
+
+  <section id="fest-event">
+    <h3>The College fest exit event: a weak clash</h3>
+    <p>Two vendors each add a 1 m by 2 m stall against the outside of the exit wall: stall A at x 30 to 31, y 12 to 14, then stall B at x 30 to 31, y 16 to 18. On the app's 20 crowds, stall A alone is 6.7% and 7.7% worse than the approved plan (people who avoid queues, and people who take the shortest way), and stall B alone 8.2% and 7.4%. Together they are 38.5% and 33.3% worse. The app's repair is to <strong>move stall B 1 m down</strong>, which brings it to 10.8% and 10.4%.</p>
+    <p><strong>How strong is it?</strong> Weak, and the repair is close to its limit.</p>
+    <ul>
+      <li>We changed six numbers inside the model, one at a time, 20% up and 20% down. The app still called it a clash in all 12 cases, but sometimes only just. With a weaker push between people, it was over 30% worse on only 7 of 20 crowds for people taking the shortest way. With a shorter push range, it was over 30% worse on only 1 of 20.</li>
+      <li>The repair stayed under 12% in 8 of the 12 cases. In 3 it was only under 15%: more space per person, a longer push range, and quicker reactions. In 1 it did not work: with less space per person, it was 15.2% worse.</li>
+      <li>In rain (our assumption: 30% slower, 10% more space), the clash held (36.3% and 31.4%) and the repair worked (9.6% and 9.7%).</li>
+      <li>The app chose its repair on the same 20 crowds it tested with. So we also ran 50 new crowds. The clash held (38.7% and 33.3%, over 30% worse on 50 and 42 of the 50 crowds), and the repair worked, but only just under the 12% line (11.1% and 10.7%). Nobody was left inside in any case.</li>
+    </ul>
+    <p class="file small soft">From results/fest-app-repair-after-engine-fixes-20261225-155459.json and results/fest-strength-chosen-after-engine-fixes-20261225-162231.json (rules in docs/fest-app-repair-rules.md, written before the run).</p>
   </section>
 
   <section id="desk">
@@ -125,7 +147,7 @@
     </ul>
   </section>
 
-  <p class="small soft">Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1). Crowd model: Tordeux, Chraibi and Seyfried (2016). All layouts are fictional.</p>
+  <p class="small soft">Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1). Second study: Kretz, Grünebohm and Schreckenberg (2006), J. Stat. Mech. P10014. Crowd model: Tordeux, Chraibi and Seyfried (2016). All layouts are fictional.</p>
 </main>
 <script type="module" src="/src/app/evidence.ts"></script>
 </body>

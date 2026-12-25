@@ -1,0 +1,227 @@
+{
+ "what": "The app's own testChange and findRepair, unchanged, on the Temple lane example (barrier 3 m right, stall at x 28.5), in both orders. Its normal crowds and both habits.",
+ "rules": "docs/temple-app-repair-rules.md",
+ "tag": "after-engine-fixes",
+ "git": {
+  "commit": "cf6bdc824432525b4c69608dbadee4a3db27b037",
+  "branch": "c/kretz-fest-trust",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "node": "v22.19.0",
+ "crowds": 20,
+ "firstSeed": 7001,
+ "changes": {
+  "barrier": {
+   "id": "barrier",
+   "kind": "move",
+   "itemId": "the shoe-stall barrier",
+   "dx": 3,
+   "dy": 0,
+   "owner": "police",
+   "label": "Move the shoe-stall barrier 3 m right"
+  },
+  "stall": {
+   "id": "stall",
+   "kind": "addStall",
+   "stall": {
+    "x": 28.5,
+    "y": 12,
+    "w": 1,
+    "h": 2,
+    "name": "the new stall"
+   },
+   "owner": "stall vendor",
+   "label": "New 1 x 2 m stall at x 28.5 to 29.5, y 12 to 14"
+  }
+ },
+ "barrierAlone": {
+  "verdict": "noProblem",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": 0.23574682467612965,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": 0.14301878772900797,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   }
+  ],
+  "itemsInvolved": []
+ },
+ "stallAlone": {
+  "verdict": "noProblem",
+  "habits": [
+   {
+    "habit": "avoidQueues",
+    "worsePct": 3.230528907097198,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   },
+   {
+    "habit": "shortestWay",
+    "worsePct": 10.239149622150826,
+    "stuck": 0,
+    "plan1Stuck": 0,
+    "verdict": "noProblem"
+   }
+  ],
+  "itemsInvolved": []
+ },
+ "orders": {
+  "barrier then stall": {
+   "together": {
+    "verdict": "clash",
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "worsePct": 90.23030808606377,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "worsePct": 96.317696995384,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ],
+    "itemsInvolved": [
+     "the shoe-stall barrier",
+     "the new stall"
+    ]
+   },
+   "appRepair": {
+    "repair": {
+     "id": "repair-3",
+     "kind": "move",
+     "itemId": "the new stall",
+     "dx": 2.5,
+     "dy": 0,
+     "label": "Move the new stall 2.5 m right"
+    },
+    "closeToLimit": false,
+    "result": {
+     "verdict": "noProblem",
+     "habits": [
+      {
+       "habit": "avoidQueues",
+       "worsePct": 5.314628979884636,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      },
+      {
+       "habit": "shortestWay",
+       "worsePct": 10.40265436742601,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      }
+     ],
+     "itemsInvolved": []
+    },
+    "roomier": {
+     "repair": {
+      "id": "repair-3",
+      "kind": "move",
+      "itemId": "the new stall",
+      "dx": 3,
+      "dy": 0,
+      "label": "Move the new stall 3 m right"
+     },
+     "result": {
+      "verdict": "noProblem",
+      "habits": [
+       {
+        "habit": "avoidQueues",
+        "worsePct": 3.5478568098702894,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "noProblem"
+       },
+       {
+        "habit": "shortestWay",
+        "worsePct": 8.787327042031698,
+        "stuck": 0,
+        "plan1Stuck": 0,
+        "verdict": "noProblem"
+       }
+      ],
+      "itemsInvolved": []
+     }
+    }
+   },
+   "isMoveBarrier2mUp": false
+  },
+  "stall then barrier": {
+   "together": {
+    "verdict": "clash",
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "worsePct": 90.23030808606377,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "worsePct": 96.317696995384,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ],
+    "itemsInvolved": [
+     "the new stall",
+     "the shoe-stall barrier"
+    ]
+   },
+   "appRepair": {
+    "repair": {
+     "id": "repair-3",
+     "kind": "move",
+     "itemId": "the shoe-stall barrier",
+     "dx": 0,
+     "dy": -2,
+     "label": "Move the shoe-stall barrier 2 m up"
+    },
+    "closeToLimit": false,
+    "result": {
+     "verdict": "noProblem",
+     "habits": [
+      {
+       "habit": "avoidQueues",
+       "worsePct": 0.8213313050512168,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      },
+      {
+       "habit": "shortestWay",
+       "worsePct": -0.7771261839250074,
+       "stuck": 0,
+       "plan1Stuck": 0,
+       "verdict": "noProblem"
+      }
+     ],
+     "itemsInvolved": []
+    },
+    "roomier": null
+   },
+   "isMoveBarrier2mUp": true
+  }
+ },
+ "strengthUses": "stall then barrier"
+}

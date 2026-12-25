@@ -1,0 +1,66 @@
+{
+ "name": "stall A at x 30 to 31, y 12 to 14, then stall B at x 30 to 31, y 16 to 18; the app's repair: Move stall B 1 m down",
+ "from": "results\\fest-app-repair-after-engine-fixes-20261225-155459.json",
+ "first": {
+  "id": "stall-a",
+  "kind": "addStall",
+  "stall": {
+   "x": 30,
+   "y": 12,
+   "w": 1,
+   "h": 2,
+   "name": "stall A"
+  },
+  "owner": "stall vendor",
+  "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14"
+ },
+ "second": {
+  "id": "stall-b",
+  "kind": "addStall",
+  "stall": {
+   "x": 30,
+   "y": 16,
+   "w": 1,
+   "h": 2,
+   "name": "stall B"
+  },
+  "owner": "stall vendor",
+  "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18"
+ },
+ "repaired": [
+  {
+   "id": "stall-a",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 12,
+    "w": 1,
+    "h": 2,
+    "name": "stall A"
+   },
+   "owner": "stall vendor",
+   "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14"
+  },
+  {
+   "id": "stall-b",
+   "kind": "addStall",
+   "stall": {
+    "x": 30,
+    "y": 16,
+    "w": 1,
+    "h": 2,
+    "name": "stall B"
+   },
+   "owner": "stall vendor",
+   "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18"
+  },
+  {
+   "id": "repair-3",
+   "kind": "move",
+   "itemId": "stall B",
+   "dx": 0,
+   "dy": 1,
+   "label": "Move stall B 1 m down"
+  }
+ ]
+}
