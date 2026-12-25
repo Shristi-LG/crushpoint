@@ -2,7 +2,7 @@
 
 **Two people each move one thing, and each thing is fine. Together they pack the crowd much tighter.** CrushPoint is a crowd simulation for event planners. It tests changes to an approved event layout, alone and together, and shows when two harmless-looking changes add up to a dangerous squeeze.
 
-Try it: **https://crushpoint.pages.dev**
+Try it: **https://crushpoint.kiwi61472.workers.dev/**
 
 A planning aid, not a safety certificate. When CrushPoint finds nothing, we say "no problem found in our tests compared with the approved plan".
 
