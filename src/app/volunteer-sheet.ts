@@ -19,20 +19,28 @@ type Info = Record<typeof FIELDS[number], string>;
 function loadInfo(): Info { try { const s = JSON.parse(localStorage.getItem(INFO) ?? '{}'); return Object.fromEntries(FIELDS.map(k => [k, typeof s[k] === 'string' ? s[k].slice(0, 80) : ''])) as Info; } catch { return { event: '', by: '', control: '', safety: '' }; } }
 function saveInfo(i: Info) { try { localStorage.setItem(INFO, JSON.stringify(i)); } catch { /* storage off: the blanks still print */ } }
 
-/** The QR code as plain SVG squares, so it prints sharp at any size. */
-export function qr(text: string): SVGSVGElement | null {
+/** The dark squares of the QR code, as [row, column], and how many squares it has on each side. Null if the text is too long for one. */
+export function qrSquares(text: string): { size: number; dark: [number, number][] } | null {
   try {
-    const q = qrcode(0, 'L'); // lowest correction: fewer, larger squares, easier for a phone to read on paper q.addData(text, 'Byte'); q.make();
-    const n = q.getModuleCount(), s = svg('svg', { viewBox: `-4 -4 ${n + 8} ${n + 8}`, role: 'img', 'aria-label': 'QR code that opens this plan', 'shape-rendering': 'crispEdges' }) as SVGSVGElement;
-    s.append(svg('rect', { x: -4, y: -4, width: n + 8, height: n + 8, fill: '#fff' }));
-    let d = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
-    s.append(svg('path', { d, fill: '#000' }));
-    return s;
-  } catch { return null; } // too long for a QR code: the sheet says so instead
+    // Lowest correction: fewer, larger squares, easier for a phone to read on paper.
+    const q = qrcode(0, 'L');
+    q.addData(text, 'Byte');
+    q.make();
+    const size = q.getModuleCount(), dark: [number, number][] = [];
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (q.isDark(r, c)) dark.push([r, c]);
+    return dark.length ? { size, dark } : null;
+  } catch { return null; }
+}
+/** The QR code as plain SVG squares, so it prints sharp at any size. */
+function qr(text: string): SVGSVGElement | null {
+  const q = qrSquares(text);
+  if (!q) return null; // the sheet says so instead
+  const n = q.size + 8, s = svg('svg', { viewBox: `-4 -4 ${n} ${n}`, role: 'img', 'aria-label': 'QR code that opens this plan', 'shape-rendering': 'crispEdges' }) as SVGSVGElement;
+  s.append(svg('rect', { x: -4, y: -4, width: n, height: n, fill: '#fff' }), svg('path', { d: q.dark.map(([r, c]) => `M${c} ${r}h1v1h-1z`).join(''), fill: '#000' }));
+  return s;
 }
 
-export interface SheetPlan { layout: Layout; version: number; approvedAt: string; link: string; crowd?: string }
+export interface SheetPlan { layout: Layout; version: number; approvedAt: string; link: string; crowd?: string; /** a line saying this is a made-up example */ example?: string }
 export function volunteerSheet(p: SheetPlan, m: PackMap, close: () => void): HTMLElement {
   const info = loadInfo(), when = new Date(p.approvedAt).toLocaleString([], { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const blank = (k: keyof Info, label: string, wide = false) => {
@@ -53,7 +61,8 @@ export function volunteerSheet(p: SheetPlan, m: PackMap, close: () => void): HTM
       el('div', '', '',
         el('h2', '', '', blank('event', 'Event name', true), ': volunteer sheet'),
         el('p', '', '', b(`Approved plan: Plan ${p.version}, approved ${when} by `), blank('by', 'Approved by'), b('.')),
-        el('p', '', 'Set everything out exactly as on the map. QR code: opens this plan.')),
+        el('p', '', 'Set everything out exactly as on the map. QR code: opens this plan.'),
+        ...(p.example ? [el('p', '', '', b(`${p.example}.`))] : [])),
       code ? el('figure', 'qr', '', code) : el('p', 'small soft', 'This plan is too big for a QR code. Use the saved day file instead.')),
     map(p.layout, m, spots),
     el('p', 'small soft', `Red shows where people get packed tight in our tests${spots.length ? '; numbers mark the spots to watch' : ''}.${p.crowd ? ` Largest crowd with no problem found: ${p.crowd}` : ''}`),
