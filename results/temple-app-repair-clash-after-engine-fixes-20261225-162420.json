@@ -1,0 +1,58 @@
+{
+ "name": "Temple lane: stall then barrier; the app's repair: Move the shoe-stall barrier 2 m up",
+ "from": "results\\temple-app-repair-after-engine-fixes-20261225-162420.json",
+ "first": {
+  "id": "stall",
+  "kind": "addStall",
+  "stall": {
+   "x": 28.5,
+   "y": 12,
+   "w": 1,
+   "h": 2,
+   "name": "the new stall"
+  },
+  "owner": "stall vendor",
+  "label": "New 1 x 2 m stall at x 28.5 to 29.5, y 12 to 14"
+ },
+ "second": {
+  "id": "barrier",
+  "kind": "move",
+  "itemId": "the shoe-stall barrier",
+  "dx": 3,
+  "dy": 0,
+  "owner": "police",
+  "label": "Move the shoe-stall barrier 3 m right"
+ },
+ "repaired": [
+  {
+   "id": "stall",
+   "kind": "addStall",
+   "stall": {
+    "x": 28.5,
+    "y": 12,
+    "w": 1,
+    "h": 2,
+    "name": "the new stall"
+   },
+   "owner": "stall vendor",
+   "label": "New 1 x 2 m stall at x 28.5 to 29.5, y 12 to 14"
+  },
+  {
+   "id": "barrier",
+   "kind": "move",
+   "itemId": "the shoe-stall barrier",
+   "dx": 3,
+   "dy": 0,
+   "owner": "police",
+   "label": "Move the shoe-stall barrier 3 m right"
+  },
+  {
+   "id": "repair-3",
+   "kind": "move",
+   "itemId": "the shoe-stall barrier",
+   "dx": 0,
+   "dy": -2,
+   "label": "Move the shoe-stall barrier 2 m up"
+  }
+ ]
+}

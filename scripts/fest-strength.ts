@@ -3,6 +3,7 @@
 // Each engine setting 20% up and 20% down, and rain, on 20 crowds in both habits; then the engine as it is on 50 new crowds.
 // Uses the app's own applyChanges, judge and under, unchanged. Resumable: finished parts are kept in a progress file.
 // Usage: node scripts/fest-strength.ts --run-id <id> [--workers 10] [--tag after-engine-fixes] [--finish]
+// Another venue: --venue temple --clash <file> --rules <rules file>; results are then named <venue>-strength-*.
 import { parseArgs } from 'node:util';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
@@ -59,11 +60,12 @@ export function verdicts(runs: Record<string, Record<Habit, Runs>>) {
 }
 
 {
-  const { values: o } = parseArgs({ options: { 'run-id': { type: 'string' }, workers: { type: 'string' }, tag: { type: 'string', default: 'after-engine-fixes' }, finish: { type: 'boolean', default: false }, clash: { type: 'string' } } });
+  const { values: o } = parseArgs({ options: { 'run-id': { type: 'string' }, workers: { type: 'string' }, tag: { type: 'string', default: 'after-engine-fixes' }, finish: { type: 'boolean', default: false }, clash: { type: 'string' }, venue: { type: 'string', default: 'fest' }, rules: { type: 'string', default: 'docs/jobs-25-dec-rules.md' } } });
+  const venue = o.venue!, pre = venue === 'fest' ? 'fest' : venue;
   if (!o['run-id']) { console.error('Give --run-id'); process.exit(1); }
-  const runId = o['run-id'], progress = `results/fest-strength-progress-${runId}.jsonl`, git = gitState(), t0 = Date.now();
+  const runId = o['run-id'], progress = `results/${pre}-strength-progress-${runId}.jsonl`, git = gitState(), t0 = Date.now();
   const done = new Map<string, any>(existsSync(progress) ? readFileSync(progress, 'utf8').trim().split('\n').filter(Boolean).map(l => { const x = JSON.parse(l); return [x.variant, x]; }) : []);
-  const plan1: Layout = VENUES.find(v => v.id === 'fest')!.layout;
+  const plan1: Layout = VENUES.find(v => v.id === venue)!.layout;
   if (!o.finish) {
     const W = o.workers ? +o.workers : Math.max(1, availableParallelism() - 2), pool = makePool(W);
     for (const v of VARIANTS) {
@@ -80,9 +82,9 @@ export function verdicts(runs: Record<string, Record<Habit, Runs>>) {
   }
   const rows = VARIANTS.map(v => done.get(v.id)).filter(Boolean), missing = VARIANTS.filter(v => !done.has(v.id)).map(v => v.id);
   const settings = rows.filter(r => r.variant !== 'base' && r.variant !== 'base-50' && r.variant !== 'rain');
-  const path = saveNew('results', `fest-strength-${clashFile ? 'chosen-' : ''}${o.tag}-${stamp(new Date())}`, json({
-    what: `College fest exit clash strength: ${NAME}. Settings checks, rain, and 50 new crowds. The app's own judge.`, clash: clashFile, layouts: LAYOUTS,
-    rules: 'docs/jobs-25-dec-rules.md', tag: o.tag, runId, git, node: process.version, complete: missing.length === 0, missing,
+  const path = saveNew('results', `${pre}-strength-${clashFile ? 'chosen-' : ''}${o.tag}-${stamp(new Date())}`, json({
+    what: `${VENUES.find(v => v.id === venue)!.name} clash strength: ${NAME}. Settings checks, rain, and 50 new crowds. The app's own judge.`, clash: clashFile, layouts: LAYOUTS,
+    rules: o.rules, venue, tag: o.tag, runId, git, node: process.version, complete: missing.length === 0, missing,
     summary: {
       clashHoldsIn: `${settings.filter(r => r.clashHolds).length} of ${settings.length} settings cases`,
       repairWorksIn: `${settings.filter(r => r.repair.startsWith('works')).length} of ${settings.length} settings cases`,
