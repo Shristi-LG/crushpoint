@@ -1,0 +1,479 @@
+{
+ "what": "Clash scout: candidates only. Person A's findClashes is the real tool.",
+ "format": 2,
+ "tag": "after-engine-fixes",
+ "note": null,
+ "createdAt": "2026-12-24T17:46:06.866Z",
+ "workers": 10,
+ "node": "v22.19.0",
+ "git": {
+  "commit": "574ee91c03776c6c4c5eefc7a7888fcd1718833d",
+  "branch": "c/clash-scout",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "rules": {
+  "singleUnderPct": 12,
+  "clashOverPct": 30,
+  "clashMinPersonMinutes": 30,
+  "confirmAloneUnderPct": 15,
+  "minPassShare": 0.2,
+  "repairMinPassShare": 0.01,
+  "spotSpacing": 1,
+  "pickingHistory": "Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that \"20% of the crowd passes\" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.",
+  "repairUnderPct": 12,
+  "repairCloseUnderPct": 15,
+  "stallPositionsPerDirection": 10,
+  "screenSeeds": [
+   5001,
+   5002,
+   5003
+  ],
+  "confirmSeeds": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019,
+   6020
+  ],
+  "trafficSeed": 4999,
+  "topPerVenue": 5,
+  "repairSteps": [
+   0.5,
+   1,
+   1.5,
+   2,
+   2.5,
+   3,
+   3.5,
+   4
+  ],
+  "inWords": [
+   "Single changes: each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another, and 1 x 2 m stalls (engine stalls, both ways round).",
+   "Stall spots: every spot on a 0.5 m grid where at least 20% of the crowd passes is tested alone first. Then, among spots that are fine alone, up to 10 each way are picked, half against a wall and half in the open, busiest first, at least 1 m apart.",
+   "Skipped: changes that stand on a wall, a stall, an exit, the starting crowd area, or (in pairs) the other item. Touching is allowed, as in the engine.",
+   "Kept alone: less than 12% worse than the approved plan in both habits on 3 crowds, nobody left inside.",
+   "Pairs: only two different items. Candidate: more than 30% AND at least 30 person-minutes worse in both habits on 3 crowds.",
+   "Blocked: a pair that leaves people inside (or with no way out at all). Listed apart, not re-tested.",
+   "Confirmed: on 20 new crowds the pair is still more than 30% and at least 30 person-minutes worse in both habits, nobody left inside, and each change alone is less than 15% worse in both habits.",
+   "Repair: slide a stall of the pair (it must stay where at least 1% of the crowd walks, so it is not pushed outside), or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the 3 smallest that pass checked on the same 20 crowds. Smallest under 12% in both habits; else under 15% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.",
+   "Locking an exit removes it as a destination; the opening itself stays in the map. Opening a gate uses the engine's \"open\" flag.",
+   "Distance: metres between the two items (stall centre, moved barrier middle, gate middle, exit centre)."
+  ]
+ },
+ "score": "Person-minutes spent at 4 or more people per m2. Lower is better.",
+ "venue": {
+  "venue": "Two crowds, one gate",
+  "testLayout": true,
+  "people": 700,
+  "minutes": 18.8,
+  "approved": {
+   "screenMean": {
+    "avoidQueues": 229.2833333332891,
+    "shortestWay": 215.652777777746
+   },
+   "confirmMean": null
+  },
+  "singlesTested": 33,
+  "singlesKept": 33,
+  "stallSpots": {
+   "tested": 506,
+   "fineAlone": 318,
+   "againstWall": 36,
+   "picked": 20
+  },
+  "skipped": {
+   "stall overlaps a wall or stall": 10,
+   "stall overlaps an exit": 12
+  },
+  "singles": [
+   {
+    "change": "Open back gate",
+    "item": "wall:7",
+    "kept": true,
+    "worsePct": [
+     -70.47200213224215,
+     -72.61286790751316
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 1 m right",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -0.5803106297395747,
+     2.8994654472831467
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 1 m left",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     0.3367982360492891,
+     0.09531783345133898
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 1 m down",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -2.487218628090566,
+     0.10562246409471772
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 1 m up",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -3.1911027113446635,
+     0.7342049333413609
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 2 m right",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -0.592425674201775,
+     6.354092870478814
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 2 m left",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     1.5240725933453336,
+     1.449088684226357
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 2 m down",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -2.0014053451561744,
+     1.4027178463311134
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 2 m up",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -1.9941363184788514,
+     4.366587235135463
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 3 m right",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     1.0818734704748778,
+     6.824241643583387
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 3 m left",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     1.3920186087073212,
+     3.263991756293002
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 3 m down",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     -2.1007487097462594,
+     4.701487731045562
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move media pen 3 m up",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     1.1606212594791987,
+     4.054872158172985
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 22 to 23, y 13 to 15 (against a wall)",
+    "item": "stall:22,13,across",
+    "kept": true,
+    "worsePct": [
+     -6.325264713716951,
+     -2.697237070906684
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 22 to 23, y 19 to 21 (against a wall)",
+    "item": "stall:22,19,across",
+    "kept": true,
+    "worsePct": [
+     -4.925977078332344,
+     -4.449024280282559
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 33.5 to 34.5, y 15 to 17",
+    "item": "stall:33.5,15,across",
+    "kept": true,
+    "worsePct": [
+     3.4394611228198766,
+     7.941005989560495
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 33.5 to 34.5, y 16 to 18",
+    "item": "stall:33.5,16,across",
+    "kept": true,
+    "worsePct": [
+     4.1397106927353,
+     10.072776453911308
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 33.5 to 34.5, y 17 to 19",
+    "item": "stall:33.5,17,across",
+    "kept": true,
+    "worsePct": [
+     3.5642460807805665,
+     7.1166355380894855
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 34.5 to 35.5, y 15 to 17",
+    "item": "stall:34.5,15,across",
+    "kept": true,
+    "worsePct": [
+     -1.9323495917215963,
+     4.333097185544449
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 34.5 to 35.5, y 16 to 18",
+    "item": "stall:34.5,16,across",
+    "kept": true,
+    "worsePct": [
+     1.5737442756403885,
+     6.068139370124809
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 34.5 to 35.5, y 17 to 19",
+    "item": "stall:34.5,17,across",
+    "kept": true,
+    "worsePct": [
+     0.5318504518907979,
+     5.0904875378334316
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 35.5 to 36.5, y 16.5 to 18.5",
+    "item": "stall:35.5,16.5,across",
+    "kept": true,
+    "worsePct": [
+     -1.055220372657995,
+     4.467057383908491
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 36 to 37, y 15 to 17",
+    "item": "stall:36,15,across",
+    "kept": true,
+    "worsePct": [
+     0.8965132902031367,
+     3.673600824367656
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 27 to 29, y 15 to 16",
+    "item": "stall:27,15,along",
+    "kept": true,
+    "worsePct": [
+     3.6829735165101747,
+     8.970180975068834
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 27 to 29, y 18 to 19",
+    "item": "stall:27,18,along",
+    "kept": true,
+    "worsePct": [
+     2.109229240869823,
+     10.16423005087135
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 28 to 30, y 14 to 15 (against a wall)",
+    "item": "stall:28,14,along",
+    "kept": true,
+    "worsePct": [
+     -3.3837319182936905,
+     0.33490049591009885
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 28 to 30, y 19 to 20 (against a wall)",
+    "item": "stall:28,19,along",
+    "kept": true,
+    "worsePct": [
+     -2.5332557970469347,
+     1.4284794229395734
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 31 to 33, y 18.5 to 19.5",
+    "item": "stall:31,18.5,along",
+    "kept": true,
+    "worsePct": [
+     5.411790361266773,
+     11.716365041531613
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 32 to 34, y 14.5 to 15.5",
+    "item": "stall:32,14.5,along",
+    "kept": true,
+    "worsePct": [
+     -0.237454871459204,
+     7.412893669086881
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 32 to 34, y 15.5 to 16.5",
+    "item": "stall:32,15.5,along",
+    "kept": true,
+    "worsePct": [
+     4.78665406701702,
+     11.5617955818808
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 32 to 34, y 18.5 to 19.5",
+    "item": "stall:32,18.5,along",
+    "kept": true,
+    "worsePct": [
+     2.3176080056197366,
+     8.939267083138672
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 32.5 to 34.5, y 17.5 to 18.5",
+    "item": "stall:32.5,17.5,along",
+    "kept": true,
+    "worsePct": [
+     5.221584163210141,
+     6.8087846976183055
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 33 to 35, y 16 to 17",
+    "item": "stall:33,16,along",
+    "kept": true,
+    "worsePct": [
+     1.1182186038614914,
+     7.200360662067026
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "pairsTested": 445,
+  "candidates": 0,
+  "blockedPairs": 0,
+  "confirmedClashes": 0,
+  "rechecks": [],
+  "allCandidates": [],
+  "blocked": []
+ },
+ "runId": "20261224-225834"
+}

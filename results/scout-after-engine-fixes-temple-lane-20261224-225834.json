@@ -1,0 +1,3269 @@
+{
+ "what": "Clash scout: candidates only. Person A's findClashes is the real tool.",
+ "format": 2,
+ "tag": "after-engine-fixes",
+ "note": null,
+ "createdAt": "2026-12-24T17:46:06.866Z",
+ "workers": 10,
+ "node": "v22.19.0",
+ "git": {
+  "commit": "574ee91c03776c6c4c5eefc7a7888fcd1718833d",
+  "branch": "c/clash-scout",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "rules": {
+  "singleUnderPct": 12,
+  "clashOverPct": 30,
+  "clashMinPersonMinutes": 30,
+  "confirmAloneUnderPct": 15,
+  "minPassShare": 0.2,
+  "repairMinPassShare": 0.01,
+  "spotSpacing": 1,
+  "pickingHistory": "Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that \"20% of the crowd passes\" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.",
+  "repairUnderPct": 12,
+  "repairCloseUnderPct": 15,
+  "stallPositionsPerDirection": 10,
+  "screenSeeds": [
+   5001,
+   5002,
+   5003
+  ],
+  "confirmSeeds": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019,
+   6020
+  ],
+  "trafficSeed": 4999,
+  "topPerVenue": 5,
+  "repairSteps": [
+   0.5,
+   1,
+   1.5,
+   2,
+   2.5,
+   3,
+   3.5,
+   4
+  ],
+  "inWords": [
+   "Single changes: each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another, and 1 x 2 m stalls (engine stalls, both ways round).",
+   "Stall spots: every spot on a 0.5 m grid where at least 20% of the crowd passes is tested alone first. Then, among spots that are fine alone, up to 10 each way are picked, half against a wall and half in the open, busiest first, at least 1 m apart.",
+   "Skipped: changes that stand on a wall, a stall, an exit, the starting crowd area, or (in pairs) the other item. Touching is allowed, as in the engine.",
+   "Kept alone: less than 12% worse than the approved plan in both habits on 3 crowds, nobody left inside.",
+   "Pairs: only two different items. Candidate: more than 30% AND at least 30 person-minutes worse in both habits on 3 crowds.",
+   "Blocked: a pair that leaves people inside (or with no way out at all). Listed apart, not re-tested.",
+   "Confirmed: on 20 new crowds the pair is still more than 30% and at least 30 person-minutes worse in both habits, nobody left inside, and each change alone is less than 15% worse in both habits.",
+   "Repair: slide a stall of the pair (it must stay where at least 1% of the crowd walks, so it is not pushed outside), or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the 3 smallest that pass checked on the same 20 crowds. Smallest under 12% in both habits; else under 15% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.",
+   "Locking an exit removes it as a destination; the opening itself stays in the map. Opening a gate uses the engine's \"open\" flag.",
+   "Distance: metres between the two items (stall centre, moved barrier middle, gate middle, exit centre)."
+  ]
+ },
+ "score": "Person-minutes spent at 4 or more people per m2. Lower is better.",
+ "venue": {
+  "venue": "Temple lane",
+  "testLayout": false,
+  "people": 450,
+  "minutes": 36,
+  "approved": {
+   "screenMean": {
+    "avoidQueues": 205.64444444442174,
+    "shortestWay": 218.23611111107698
+   },
+   "confirmMean": {
+    "avoidQueues": 206.96416666664277,
+    "shortestWay": 218.00916666663275
+   }
+  },
+  "singlesTested": 40,
+  "singlesKept": 40,
+  "stallSpots": {
+   "tested": 913,
+   "fineAlone": 814,
+   "againstWall": 194,
+   "picked": 20
+  },
+  "skipped": {
+   "barrier move overlaps a wall": 5,
+   "barrier move overlaps the crowd area": 2,
+   "stall overlaps the crowd area": 34,
+   "stall overlaps a wall or stall": 213,
+   "stall overlaps an exit": 34
+  },
+  "singles": [
+   {
+    "change": "Open the side lane gate",
+    "item": "wall:8",
+    "kept": true,
+    "worsePct": [
+     0.001350767235798063,
+     9.698975370704845
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 1 m right",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -0.9968662200121708,
+     1.4981225736639725
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 1 m left",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -1.8694618543317765,
+     -1.267740087824413
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 1 m up",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -6.1365355521887235,
+     2.235091962067936
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 2 m right",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -2.442187162306244,
+     1.1162731496204745
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 2 m left",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -0.3606548519556089,
+     0.28256857379218836
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 2 m up",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     0.048627620488398575,
+     -0.20238019474306687
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 3 m right",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     -2.119353792952691,
+     0.3983962324186987
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the shoe-stall barrier 3 m left",
+    "item": "wall:9",
+    "kept": true,
+    "worsePct": [
+     7.458936676026016,
+     7.299688156298179
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 1 m right",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     -4.8370974713598605,
+     -2.982244001779731
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 1 m left",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     1.6695483034350176,
+     -2.9389677337214724
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 1 m down",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     -1.1332937108268353,
+     -0.9622605485896145
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 1 m up",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     2.063972336285357,
+     2.7022210908144646
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 2 m right",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     -17.238491463137294,
+     -17.59053013427047
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 2 m down",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     -3.308028960446874,
+     -2.2083625023849174
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 2 m up",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     5.431435055106972,
+     5.028956914652853
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 3 m down",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     -1.2278474173320502,
+     0.5651371475843767
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Move the queue barrier 3 m up",
+    "item": "wall:10",
+    "kept": true,
+    "worsePct": [
+     4.643937756642064,
+     9.511869152923518
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Lock exit 1 (x 43 to 46, y 10 to 20)",
+    "item": "exit:0",
+    "kept": true,
+    "worsePct": [
+     -0.9509401339953545,
+     2.3063705212227266
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Lock exit 2 (x 26 to 34, y 27 to 30)",
+    "item": "exit:1",
+    "kept": true,
+    "worsePct": [
+     0,
+     0
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 28.5 to 29.5, y 12 to 14 (against a wall)",
+    "item": "stall:28.5,12,across",
+    "kept": true,
+    "worsePct": [
+     3.972606440455015,
+     10.47794819575358
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 29 to 30, y 13 to 15",
+    "item": "stall:29,13,across",
+    "kept": true,
+    "worsePct": [
+     0.8644910309048589,
+     9.611150003174828
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 29.5 to 30.5, y 12 to 14 (against a wall)",
+    "item": "stall:29.5,12,across",
+    "kept": true,
+    "worsePct": [
+     -1.1981305381447003,
+     5.143511741865902
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 30 to 31, y 13 to 15",
+    "item": "stall:30,13,across",
+    "kept": true,
+    "worsePct": [
+     1.5736438296940185,
+     10.014637561247476
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 30.5 to 31.5, y 12 to 14 (against a wall)",
+    "item": "stall:30.5,12,across",
+    "kept": true,
+    "worsePct": [
+     -0.13777825805046262,
+     4.592375739829805
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 31 to 32, y 13 to 15",
+    "item": "stall:31,13,across",
+    "kept": true,
+    "worsePct": [
+     1.4871947266035368,
+     10.60777699992837
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 31.5 to 32.5, y 12 to 14 (against a wall)",
+    "item": "stall:31.5,12,across",
+    "kept": true,
+    "worsePct": [
+     0.3782148260208732,
+     5.37898555335941
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 32 to 33, y 13 to 15",
+    "item": "stall:32,13,across",
+    "kept": true,
+    "worsePct": [
+     -1.0954722282247384,
+     7.295869662057769
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 32.5 to 33.5, y 12 to 14 (against a wall)",
+    "item": "stall:32.5,12,across",
+    "kept": true,
+    "worsePct": [
+     0.8577371947259377,
+     3.35772926875582
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 1 x 2 m at x 33 to 34, y 13 to 15",
+    "item": "stall:33,13,across",
+    "kept": true,
+    "worsePct": [
+     0.6645774800081139,
+     10.427034939214453
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 17 to 19, y 16 to 17 (against a wall)",
+    "item": "stall:17,16,along",
+    "kept": true,
+    "worsePct": [
+     -10.47114761183516,
+     -10.64596194233272
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 18 to 20, y 12 to 13 (against a wall)",
+    "item": "stall:18,12,along",
+    "kept": true,
+    "worsePct": [
+     -6.100064836822453,
+     -6.7778272767721
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 18 to 20, y 17 to 18 (against a wall)",
+    "item": "stall:18,17,along",
+    "kept": true,
+    "worsePct": [
+     -14.457261724648045,
+     -13.338000381839393
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5",
+    "item": "stall:21,13.5,along",
+    "kept": true,
+    "worsePct": [
+     -2.034255457098007,
+     0.44549099471741843
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 22 to 24, y 14 to 15 (against a wall)",
+    "item": "stall:22,14,along",
+    "kept": true,
+    "worsePct": [
+     4.444024205745305,
+     0.6873289632782961
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 26 to 28, y 13 to 14",
+    "item": "stall:26,13,along",
+    "kept": true,
+    "worsePct": [
+     8.164037173107797,
+     9.551326926741355
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)",
+    "item": "stall:27,12,along",
+    "kept": true,
+    "worsePct": [
+     4.987032634532422,
+     10.001909247112682
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 28 to 30, y 13 to 14",
+    "item": "stall:28,13,along",
+    "kept": true,
+    "worsePct": [
+     -0.6686297817154666,
+     -0.686056131864835
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 29 to 31, y 13 to 14",
+    "item": "stall:29,13,along",
+    "kept": true,
+    "worsePct": [
+     -0.09590447374099909,
+     -0.7687901737409046
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Stall 2 x 1 m at x 30 to 32, y 13 to 14",
+    "item": "stall:30,13,along",
+    "kept": true,
+    "worsePct": [
+     0.31743030041038883,
+     1.065359893081346
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "pairsTested": 687,
+  "candidates": 9,
+  "blockedPairs": 2,
+  "confirmedClashes": 5,
+  "rechecks": [
+   {
+    "changes": [
+     "Move the shoe-stall barrier 2 m right",
+     "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+    ],
+    "distanceM": 2.7,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       534.5083333330116,
+       532.7749999996798,
+       561.4583333329871,
+       524.5333333330207,
+       549.1166666663316,
+       545.2499999996685,
+       553.5833333329942,
+       554.1999999996603,
+       533.7999999996789,
+       534.4333333330117,
+       562.7499999996526,
+       532.5249999996801,
+       540.683333333006,
+       537.2999999996757,
+       554.0999999996604,
+       531.9249999996806,
+       540.8666666663391,
+       551.6499999996627,
+       541.5333333330052,
+       541.8999999996715
+      ],
+      "mean": 542.944583333004,
+      "lowest": 524.5333333330207,
+      "highest": 562.7499999996526,
+      "worsePct": 162.33748193112334,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       576.3416666663069,
+       576.0749999996405,
+       570.7833333329786,
+       579.8083333329704,
+       576.0499999996405,
+       572.5916666663103,
+       592.4333333329589,
+       586.2499999996312,
+       585.3333333329654,
+       593.8666666662909,
+       595.4916666662895,
+       565.7083333329832,
+       579.0249999996378,
+       570.4833333329789,
+       591.18333333296,
+       608.7916666662774,
+       579.7333333329705,
+       594.3166666662905,
+       576.9999999996396,
+       579.2499999996376
+      ],
+      "mean": 582.5258333329679,
+      "lowest": 565.7083333329832,
+      "highest": 608.7916666662774,
+      "worsePct": 167.2024494381621,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       212.04999999997148,
+       209.35833333330726,
+       206.69166666664302,
+       209.22499999997405,
+       207.64999999997548,
+       197.19166666665166,
+       205.5833333333107,
+       206.33333333331,
+       208.29166666664156,
+       205.70833333331058,
+       203.7416666666457,
+       205.1666666666444,
+       218.34999999996575,
+       193.82499999998805,
+       222.2499999999622,
+       212.0249999999715,
+       205.46666666664413,
+       209.89999999997343,
+       206.9166666666428,
+       206.24166666664343
+      ],
+      "mean": 207.59833333330886,
+      "lowest": 193.82499999998805,
+      "highest": 222.2499999999622,
+      "worsePct": 0.3064137511724637,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       221.39999999996297,
+       217.9749999999661,
+       217.1999999999668,
+       220.9249999999634,
+       222.1499999999623,
+       218.58333333329887,
+       224.92499999995977,
+       223.3833333332945,
+       219.28333333329823,
+       209.18333333330742,
+       227.54166666662405,
+       219.533333333298,
+       218.97499999996518,
+       213.8333333333032,
+       224.13333333329382,
+       219.19999999996497,
+       218.32499999996577,
+       227.96666666662367,
+       222.69166666662846,
+       221.5083333332962
+      ],
+      "mean": 220.43583333329715,
+      "lowest": 209.18333333330742,
+      "highest": 227.96666666662367,
+      "worsePct": 1.1131030423024018,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       222.2166666666289,
+       207.59999999997552,
+       221.0249999999633,
+       224.3833333332936,
+       224.55833333329343,
+       224.49999999996015,
+       226.33333333329182,
+       228.80833333328957,
+       223.1249999999614,
+       218.30833333329912,
+       218.19999999996588,
+       220.55833333329707,
+       223.29999999996124,
+       213.316666666637,
+       223.99166666662728,
+       227.3583333332909,
+       216.99999999996697,
+       227.11666666662444,
+       218.77499999996536,
+       227.8499999999571
+      ],
+      "mean": 221.91624999996247,
+      "lowest": 207.59999999997552,
+      "highest": 228.80833333328957,
+      "worsePct": 7.224479277808042,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       245.14166666660805,
+       239.0749999999469,
+       234.14166666661805,
+       241.22499999994494,
+       239.4999999999465,
+       238.06666666661448,
+       236.1916666666162,
+       237.11666666661534,
+       241.39999999994478,
+       230.22499999995495,
+       248.39999999993842,
+       236.24999999994947,
+       236.98333333328213,
+       239.8499999999462,
+       251.09166666660263,
+       238.64999999994728,
+       228.97499999995608,
+       237.79166666661473,
+       237.54166666661496,
+       245.14999999994137
+      ],
+      "mean": 239.1383333332802,
+      "lowest": 228.97499999995608,
+      "highest": 251.09166666660263,
+      "worsePct": 9.691870754662794,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move the shoe-stall barrier 2 m right, then 1 m more up",
+     "size": 1,
+     "worsePct": [
+      0.5141791856074063,
+      6.1679363635274385
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        211.90833333330494,
+        207.53333333330892,
+        207.82499999997532,
+        212.84166666663742,
+        204.73333333331146,
+        205.5583333333107,
+        206.73333333330964,
+        199.35833333331635,
+        208.21666666664163,
+        204.1666666666453,
+        212.08333333330478,
+        199.43333333331628,
+        212.9916666666373,
+        210.25833333330644,
+        208.73333333330783,
+        205.88333333331042,
+        203.76666666664568,
+        214.53333333330255,
+        210.0833333333066,
+        213.92499999996977
+       ],
+       "mean": 208.02833333330847,
+       "lowest": 199.35833333331635,
+       "highest": 214.53333333330255,
+       "worsePct": 0.5141791856074063,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        231.83333333328682,
+        226.79999999995806,
+        241.4999999999447,
+        219.16666666663167,
+        228.11666666662353,
+        229.35833333328907,
+        240.6916666666121,
+        229.63333333328882,
+        230.16666666662167,
+        233.49166666661864,
+        234.92499999995067,
+        235.89166666661646,
+        244.25833333327552,
+        225.53333333329255,
+        241.49166666661137,
+        227.75833333329052,
+        226.5583333332916,
+        228.89999999995615,
+        224.13333333329382,
+        228.90833333328948
+       ],
+       "mean": 231.45583333328713,
+       "lowest": 219.16666666663167,
+       "highest": 244.25833333327552,
+       "worsePct": 6.1679363635274385,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 44,
+     "checked": [
+      {
+       "size": 1,
+       "label": "Move the shoe-stall barrier 2 m right, then 1 m more up",
+       "screenWorsePct": [
+        1.3413118651383413,
+        6.272513205621196
+       ],
+       "worsePct": [
+        0.5141791856074063,
+        6.1679363635274385
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          211.90833333330494,
+          207.53333333330892,
+          207.82499999997532,
+          212.84166666663742,
+          204.73333333331146,
+          205.5583333333107,
+          206.73333333330964,
+          199.35833333331635,
+          208.21666666664163,
+          204.1666666666453,
+          212.08333333330478,
+          199.43333333331628,
+          212.9916666666373,
+          210.25833333330644,
+          208.73333333330783,
+          205.88333333331042,
+          203.76666666664568,
+          214.53333333330255,
+          210.0833333333066,
+          213.92499999996977
+         ],
+         "mean": 208.02833333330847,
+         "lowest": 199.35833333331635,
+         "highest": 214.53333333330255,
+         "worsePct": 0.5141791856074063,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          231.83333333328682,
+          226.79999999995806,
+          241.4999999999447,
+          219.16666666663167,
+          228.11666666662353,
+          229.35833333328907,
+          240.6916666666121,
+          229.63333333328882,
+          230.16666666662167,
+          233.49166666661864,
+          234.92499999995067,
+          235.89166666661646,
+          244.25833333327552,
+          225.53333333329255,
+          241.49166666661137,
+          227.75833333329052,
+          226.5583333332916,
+          228.89999999995615,
+          224.13333333329382,
+          228.90833333328948
+         ],
+         "mean": 231.45583333328713,
+         "lowest": 219.16666666663167,
+         "highest": 244.25833333327552,
+         "worsePct": 6.1679363635274385,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1,
+       "label": "Stall 2 x 1 m at x 26 to 28, y 13 to 14, then slid 1 m down",
+       "screenWorsePct": [
+        9.37972768531776,
+        7.803729396035595
+       ],
+       "worsePct": [
+        7.79080114511958,
+        7.886136286312251
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          220.41666666663053,
+          214.18333333330287,
+          226.5499999999583,
+          220.0833333332975,
+          223.91666666662735,
+          221.4416666666296,
+          214.79999999996897,
+          228.69999999995633,
+          223.4833333332944,
+          225.9999999999588,
+          224.04166666662724,
+          219.74999999996447,
+          232.01666666661998,
+          213.39999999997025,
+          236.15833333328288,
+          217.29166666663338,
+          217.44166666663324,
+          222.72499999996177,
+          228.9166666666228,
+          230.44999999995474
+         ],
+         "mean": 223.08833333329477,
+         "lowest": 213.39999999997025,
+         "highest": 236.15833333328288,
+         "worsePct": 7.79080114511958,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          237.7833333332814,
+          231.6666666666203,
+          233.9999999999515,
+          236.99999999994878,
+          225.1583333332929,
+          235.01666666661725,
+          238.46666666661412,
+          239.60833333327975,
+          238.85833333328043,
+          232.09999999995324,
+          238.54999999994737,
+          240.60833333327884,
+          233.52499999995194,
+          229.5333333332889,
+          240.93333333327854,
+          235.46666666661685,
+          233.80833333328502,
+          237.14166666661532,
+          233.42499999995204,
+          231.38333333328723
+         ],
+         "mean": 235.20166666661703,
+         "lowest": 225.1583333332929,
+         "highest": 240.93333333327854,
+         "worsePct": 7.886136286312251,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1.5,
+       "label": "Move the shoe-stall barrier 2 m right, then 1.5 m more up",
+       "screenWorsePct": [
+        -6.741679273822138,
+        -2.694584102333634
+       ],
+       "worsePct": [
+        -8.135868930605522,
+        -3.7068395442060122
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          196.34999999998576,
+          189.59166666665857,
+          188.41666666665964,
+          193.6166666666549,
+          190.4083333333245,
+          185.35833333332909,
+          194.53333333332074,
+          191.51666666665682,
+          190.99999999999062,
+          186.5916666666613,
+          197.08333333331842,
+          186.4666666666614,
+          189.39999999999208,
+          177.2750000000031,
+          194.74166666665388,
+          188.19999999999317,
+          187.74166666666025,
+          198.61666666665036,
+          188.97499999999246,
+          186.63333333332793
+         ],
+         "mean": 190.12583333332475,
+         "lowest": 177.2750000000031,
+         "highest": 198.61666666665036,
+         "worsePct": -8.135868930605522,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          206.716666666643,
+          209.0166666666409,
+          204.84999999997802,
+          208.1083333333084,
+          210.00833333330667,
+          213.65833333330335,
+          216.86666666663376,
+          212.30833333330457,
+          208.916666666641,
+          213.8416666666365,
+          219.6583333332979,
+          203.21666666664618,
+          210.4083333333063,
+          198.633333333317,
+          212.79166666663747,
+          198.5666666666504,
+          212.1249999999714,
+          218.63333333329882,
+          213.04999999997057,
+          207.18333333330924
+         ],
+         "mean": 209.92791666664002,
+         "lowest": 198.5666666666504,
+         "highest": 219.6583333332979,
+         "worsePct": -3.7068395442060122,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+    ],
+    "distanceM": 2.5,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       512.3999999996984,
+       533.9583333330121,
+       538.9833333330075,
+       519.7166666663584,
+       534.3499999996784,
+       524.6916666663539,
+       536.8083333330095,
+       520.4416666663577,
+       521.191666666357,
+       521.5166666663567,
+       538.4916666663413,
+       512.799999999698,
+       525.7666666663529,
+       507.94999999970236,
+       545.0749999996686,
+       522.2583333330227,
+       520.0749999996914,
+       526.6666666663521,
+       526.6999999996854,
+       526.5749999996855
+      ],
+      "mean": 525.8208333330196,
+      "lowest": 507.94999999970236,
+      "highest": 545.0749999996686,
+      "worsePct": 154.06370668018067,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       563.4999999996519,
+       559.7499999996553,
+       566.2833333329827,
+       577.3083333329727,
+       561.2083333329873,
+       566.0999999996495,
+       564.4416666663177,
+       561.3249999996539,
+       571.6999999996444,
+       569.6749999996463,
+       579.9333333329703,
+       569.23333333298,
+       567.1166666663153,
+       556.2083333329919,
+       576.0749999996405,
+       578.8499999996379,
+       566.9749999996487,
+       565.4666666663168,
+       555.0416666663263,
+       571.3416666663114
+      ],
+      "mean": 567.376666666315,
+      "lowest": 555.0416666663263,
+      "highest": 579.9333333329703,
+      "worsePct": 160.25358260917315,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       201.20833333331467,
+       197.04999999998512,
+       203.44166666664597,
+       197.66666666665122,
+       203.54166666664588,
+       204.60833333331158,
+       206.02499999997696,
+       207.32499999997577,
+       217.57499999996645,
+       197.97499999998428,
+       211.62499999997186,
+       198.48333333331715,
+       213.4166666666369,
+       197.12499999998505,
+       207.99999999997516,
+       203.2583333333128,
+       211.0249999999724,
+       210.7916666666393,
+       202.8666666666465,
+       201.4749999999811
+      ],
+      "mean": 204.72416666664478,
+      "lowest": 197.04999999998512,
+      "highest": 217.57499999996645,
+      "worsePct": -1.082312960777389,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       227.46666666662412,
+       215.46666666663504,
+       211.49999999997198,
+       218.70833333329875,
+       221.07499999996327,
+       211.3166666666388,
+       213.9999999999697,
+       220.09999999996415,
+       217.85833333329953,
+       221.6999999999627,
+       228.09999999995688,
+       216.69999999996725,
+       220.88333333329678,
+       216.6499999999673,
+       225.73333333329236,
+       220.99999999996334,
+       216.34166666663424,
+       219.1416666666317,
+       211.99999999997152,
+       219.42499999996477
+      ],
+      "mean": 218.7583333332987,
+      "lowest": 211.3166666666388,
+      "highest": 228.09999999995688,
+      "worsePct": 0.34363998455695216,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       222.2166666666289,
+       207.59999999997552,
+       221.0249999999633,
+       224.3833333332936,
+       224.55833333329343,
+       224.49999999996015,
+       226.33333333329182,
+       228.80833333328957,
+       223.1249999999614,
+       218.30833333329912,
+       218.19999999996588,
+       220.55833333329707,
+       223.29999999996124,
+       213.316666666637,
+       223.99166666662728,
+       227.3583333332909,
+       216.99999999996697,
+       227.11666666662444,
+       218.77499999996536,
+       227.8499999999571
+      ],
+      "mean": 221.91624999996247,
+      "lowest": 207.59999999997552,
+      "highest": 228.80833333328957,
+      "worsePct": 7.224479277808042,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       245.14166666660805,
+       239.0749999999469,
+       234.14166666661805,
+       241.22499999994494,
+       239.4999999999465,
+       238.06666666661448,
+       236.1916666666162,
+       237.11666666661534,
+       241.39999999994478,
+       230.22499999995495,
+       248.39999999993842,
+       236.24999999994947,
+       236.98333333328213,
+       239.8499999999462,
+       251.09166666660263,
+       238.64999999994728,
+       228.97499999995608,
+       237.79166666661473,
+       237.54166666661496,
+       245.14999999994137
+      ],
+      "mean": 239.1383333332802,
+      "lowest": 228.97499999995608,
+      "highest": 251.09166666660263,
+      "worsePct": 9.691870754662794,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move the shoe-stall barrier 3 m right, then 2.5 m more right",
+     "size": 2.5,
+     "worsePct": [
+      -0.5890713770897693,
+      2.1394360328868864
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        205.8749999999771,
+        196.63333333331883,
+        201.49166666664775,
+        202.78333333331324,
+        208.533333333308,
+        204.6166666666449,
+        212.19999999997134,
+        209.47499999997382,
+        204.60833333331158,
+        203.33333333331274,
+        204.41666666664509,
+        199.60833333331612,
+        216.79999999996716,
+        209.7916666666402,
+        209.35833333330726,
+        204.99166666664456,
+        200.20833333331558,
+        211.65833333330517,
+        203.98333333331215,
+        204.53333333331165
+       ],
+       "mean": 205.7449999999772,
+       "lowest": 196.63333333331883,
+       "highest": 216.79999999996716,
+       "worsePct": -0.5890713770897693,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        226.70833333329148,
+        212.63333333330428,
+        222.36666666662876,
+        215.79166666663474,
+        230.23333333328827,
+        220.5999999999637,
+        221.39166666662965,
+        216.4916666666341,
+        216.99166666663365,
+        223.4499999999611,
+        226.6499999999582,
+        216.34999999996757,
+        227.89166666662373,
+        224.49999999996015,
+        229.8833333332886,
+        223.80833333329412,
+        227.3333333332909,
+        225.01666666662635,
+        222.45833333329534,
+        222.91666666662826
+       ],
+       "mean": 222.67333333329512,
+       "lowest": 212.63333333330428,
+       "highest": 230.23333333328827,
+       "worsePct": 2.1394360328868864,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 34,
+     "checked": [
+      {
+       "size": 2.5,
+       "label": "Move the shoe-stall barrier 3 m right, then 2.5 m more right",
+       "screenWorsePct": [
+        -1.421007132049874,
+        2.636033857313596
+       ],
+       "worsePct": [
+        -0.5890713770897693,
+        2.1394360328868864
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          205.8749999999771,
+          196.63333333331883,
+          201.49166666664775,
+          202.78333333331324,
+          208.533333333308,
+          204.6166666666449,
+          212.19999999997134,
+          209.47499999997382,
+          204.60833333331158,
+          203.33333333331274,
+          204.41666666664509,
+          199.60833333331612,
+          216.79999999996716,
+          209.7916666666402,
+          209.35833333330726,
+          204.99166666664456,
+          200.20833333331558,
+          211.65833333330517,
+          203.98333333331215,
+          204.53333333331165
+         ],
+         "mean": 205.7449999999772,
+         "lowest": 196.63333333331883,
+         "highest": 216.79999999996716,
+         "worsePct": -0.5890713770897693,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          226.70833333329148,
+          212.63333333330428,
+          222.36666666662876,
+          215.79166666663474,
+          230.23333333328827,
+          220.5999999999637,
+          221.39166666662965,
+          216.4916666666341,
+          216.99166666663365,
+          223.4499999999611,
+          226.6499999999582,
+          216.34999999996757,
+          227.89166666662373,
+          224.49999999996015,
+          229.8833333332886,
+          223.80833333329412,
+          227.3333333332909,
+          225.01666666662635,
+          222.45833333329534,
+          222.91666666662826
+         ],
+         "mean": 222.67333333329512,
+         "lowest": 212.63333333330428,
+         "highest": 230.23333333328827,
+         "worsePct": 2.1394360328868864,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2.5,
+       "label": "Stall 2 x 1 m at x 26 to 28, y 13 to 14, then slid 2.5 m left",
+       "screenWorsePct": [
+        -0.11751674951361607,
+        3.1031629860601635
+       ],
+       "worsePct": [
+        -0.6404087664123431,
+        3.859164943367209
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          195.29166666665338,
+          206.57499999997646,
+          208.6916666666412,
+          218.15833333329925,
+          201.29999999998125,
+          203.43333333331265,
+          206.49999999997652,
+          205.76666666664386,
+          199.89999999998253,
+          201.74999999998084,
+          207.6249999999755,
+          201.84999999998075,
+          211.07499999997236,
+          205.15833333331108,
+          212.4416666666378,
+          204.7083333333115,
+          202.47499999998018,
+          206.59999999997643,
+          203.9333333333122,
+          209.54166666664042
+         ],
+         "mean": 205.63874999997734,
+         "lowest": 195.29166666665338,
+         "highest": 218.15833333329925,
+         "worsePct": -0.6404087664123431,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          224.59166666662674,
+          219.3416666666315,
+          229.32499999995576,
+          228.51666666662317,
+          225.05833333329298,
+          230.29166666662155,
+          231.68333333328695,
+          221.69166666662937,
+          225.18333333329286,
+          228.86666666662285,
+          233.58333333328522,
+          223.84166666662742,
+          225.9083333332922,
+          222.16666666662894,
+          232.1499999999532,
+          219.1083333332984,
+          231.07499999995417,
+          217.30833333330003,
+          226.00833333329211,
+          232.74999999995265
+         ],
+         "mean": 226.42249999995843,
+         "lowest": 217.30833333330003,
+         "highest": 233.58333333328522,
+         "worsePct": 3.859164943367209,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 3,
+       "label": "Move the shoe-stall barrier 3 m right, then 3 m more right",
+       "screenWorsePct": [
+        -9.853846985079647,
+        -9.539871444020076
+       ],
+       "worsePct": [
+        -11.26100734023113,
+        -7.595437500711
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          183.89999999999708,
+          177.67500000000274,
+          175.50833333333804,
+          187.7916666666602,
+          184.59166666666312,
+          178.55833333333527,
+          188.06666666665996,
+          193.69166666665484,
+          185.69166666666212,
+          173.2583333333401,
+          182.88333333333134,
+          178.96666666666823,
+          190.1833333333247,
+          182.45833333333172,
+          202.6083333333134,
+          182.86666666666468,
+          178.13333333333566,
+          186.7499999999945,
+          174.79166666667203,
+          184.7833333333296
+         ],
+         "mean": 183.65791666666394,
+         "lowest": 173.2583333333401,
+         "highest": 202.6083333333134,
+         "worsePct": -11.26100734023113,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          201.94166666664734,
+          211.17499999997227,
+          192.42499999998932,
+          207.30833333330912,
+          203.02499999997968,
+          195.17499999998682,
+          209.29166666664065,
+          204.2916666666452,
+          198.54166666665043,
+          201.4416666666478,
+          209.8249999999735,
+          196.80833333331867,
+          205.20833333331103,
+          197.09166666665175,
+          199.5666666666495,
+          198.68333333331697,
+          195.54999999998648,
+          195.8499999999862,
+          202.80833333331321,
+          202.9999999999797
+         ],
+         "mean": 201.45041666664778,
+         "lowest": 192.42499999998932,
+         "highest": 211.17499999997227,
+         "worsePct": -7.595437500711,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 1 x 2 m at x 28.5 to 29.5, y 12 to 14 (against a wall)"
+    ],
+    "distanceM": 3.6,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       389.4083333331435,
+       395.95833333313755,
+       386.3583333331463,
+       390.5083333331425,
+       394.0666666664726,
+       397.5666666664694,
+       389.2499999998103,
+       395.12499999980497,
+       376.5583333331552,
+       387.9916666664781,
+       393.56666666647305,
+       384.79166666648104,
+       400.91666666646637,
+       385.9749999998133,
+       397.29166666646967,
+       395.34999999980477,
+       385.91666666648,
+       372.43333333315894,
+       382.7166666664829,
+       392.45833333314073
+      ],
+      "mean": 389.71041666647653,
+      "lowest": 372.43333333315894,
+      "highest": 400.91666666646637,
+      "worsePct": 88.29849772699212,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       439.22499999976486,
+       427.7499999997753,
+       441.74999999976257,
+       439.8833333330976,
+       430.3999999997729,
+       440.2999999997639,
+       431.1499999997722,
+       432.42499999977105,
+       433.8749999997697,
+       428.28333333310815,
+       414.9416666664536,
+       425.7833333331104,
+       437.38333333309987,
+       429.2749999997739,
+       434.9416666664354,
+       418.48333333311706,
+       429.79999999977343,
+       435.73333333310137,
+       426.0333333331102,
+       432.58333333310424
+      ],
+      "mean": 431.4999999997719,
+      "lowest": 414.9416666664536,
+      "highest": 441.74999999976257,
+      "worsePct": 97.9274571787145,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       201.20833333331467,
+       197.04999999998512,
+       203.44166666664597,
+       197.66666666665122,
+       203.54166666664588,
+       204.60833333331158,
+       206.02499999997696,
+       207.32499999997577,
+       217.57499999996645,
+       197.97499999998428,
+       211.62499999997186,
+       198.48333333331715,
+       213.4166666666369,
+       197.12499999998505,
+       207.99999999997516,
+       203.2583333333128,
+       211.0249999999724,
+       210.7916666666393,
+       202.8666666666465,
+       201.4749999999811
+      ],
+      "mean": 204.72416666664478,
+      "lowest": 197.04999999998512,
+      "highest": 217.57499999996645,
+      "worsePct": -1.082312960777389,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       227.46666666662412,
+       215.46666666663504,
+       211.49999999997198,
+       218.70833333329875,
+       221.07499999996327,
+       211.3166666666388,
+       213.9999999999697,
+       220.09999999996415,
+       217.85833333329953,
+       221.6999999999627,
+       228.09999999995688,
+       216.69999999996725,
+       220.88333333329678,
+       216.6499999999673,
+       225.73333333329236,
+       220.99999999996334,
+       216.34166666663424,
+       219.1416666666317,
+       211.99999999997152,
+       219.42499999996477
+      ],
+      "mean": 218.7583333332987,
+      "lowest": 211.3166666666388,
+      "highest": 228.09999999995688,
+      "worsePct": 0.34363998455695216,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       212.42499999997113,
+       219.0833333332984,
+       206.22499999997677,
+       206.56666666664313,
+       222.65833333329516,
+       212.51666666663772,
+       209.80833333330685,
+       211.81666666663835,
+       212.56666666663767,
+       211.22499999997223,
+       217.66666666663303,
+       213.1249999999705,
+       217.24166666663342,
+       216.3249999999676,
+       212.19999999997134,
+       209.26666666664067,
+       210.51666666663954,
+       215.874999999968,
+       211.87499999997164,
+       226.15833333329198
+      ],
+      "mean": 213.75708333330326,
+      "lowest": 206.22499999997677,
+      "highest": 226.15833333329198,
+      "worsePct": 3.2821704240240974,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       246.47499999994017,
+       238.31666666661425,
+       245.16666666660802,
+       235.49166666661682,
+       237.17499999994862,
+       241.54999999994465,
+       238.40833333328084,
+       239.76666666661293,
+       241.98333333327759,
+       237.98333333328122,
+       245.95833333327397,
+       240.80833333327865,
+       242.43333333327718,
+       235.56666666661675,
+       248.56666666660493,
+       239.8833333332795,
+       246.8416666666065,
+       235.84999999994983,
+       240.09999999994596,
+       244.833333333275
+      ],
+      "mean": 241.1579166666116,
+      "lowest": 235.49166666661682,
+      "highest": 248.56666666660493,
+      "worsePct": 10.618246174655866,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move the shoe-stall barrier 3 m right, then 1 m more up",
+     "size": 1,
+     "worsePct": [
+      -0.890250727782283,
+      4.99692291225907
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        212.32499999997123,
+        205.616666666644,
+        204.82499999997805,
+        210.6999999999727,
+        207.44999999997566,
+        201.4166666666478,
+        211.27499999997218,
+        199.1833333333165,
+        211.49166666663865,
+        197.7916666666511,
+        199.4999999999829,
+        194.73333333332056,
+        208.0499999999751,
+        203.59166666664584,
+        206.90833333330949,
+        197.85833333331772,
+        207.15833333330926,
+        211.26666666663886,
+        207.73333333330874,
+        203.55833333331253
+       ],
+       "mean": 205.12166666664444,
+       "lowest": 194.73333333332056,
+       "highest": 212.32499999997123,
+       "worsePct": -0.890250727782283,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        225.04999999995965,
+        227.70833333329057,
+        234.04166666661814,
+        225.09166666662628,
+        232.2499999999531,
+        234.8666666666174,
+        222.34166666662878,
+        225.67499999995908,
+        230.0833333332884,
+        220.87499999996345,
+        239.32499999994667,
+        222.9916666666282,
+        232.7666666666193,
+        229.52499999995558,
+        233.71666666661844,
+        235.4166666666169,
+        224.88333333329314,
+        227.6583333332906,
+        226.01666666662544,
+        227.77499999995717
+       ],
+       "mean": 228.9029166666228,
+       "lowest": 220.87499999996345,
+       "highest": 239.32499999994667,
+       "worsePct": 4.99692291225907,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 44,
+     "checked": [
+      {
+       "size": 1,
+       "label": "Move the shoe-stall barrier 3 m right, then 1 m more up",
+       "screenWorsePct": [
+        0.20936892154729006,
+        1.587220772607451
+       ],
+       "worsePct": [
+        -0.890250727782283,
+        4.99692291225907
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          212.32499999997123,
+          205.616666666644,
+          204.82499999997805,
+          210.6999999999727,
+          207.44999999997566,
+          201.4166666666478,
+          211.27499999997218,
+          199.1833333333165,
+          211.49166666663865,
+          197.7916666666511,
+          199.4999999999829,
+          194.73333333332056,
+          208.0499999999751,
+          203.59166666664584,
+          206.90833333330949,
+          197.85833333331772,
+          207.15833333330926,
+          211.26666666663886,
+          207.73333333330874,
+          203.55833333331253
+         ],
+         "mean": 205.12166666664444,
+         "lowest": 194.73333333332056,
+         "highest": 212.32499999997123,
+         "worsePct": -0.890250727782283,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          225.04999999995965,
+          227.70833333329057,
+          234.04166666661814,
+          225.09166666662628,
+          232.2499999999531,
+          234.8666666666174,
+          222.34166666662878,
+          225.67499999995908,
+          230.0833333332884,
+          220.87499999996345,
+          239.32499999994667,
+          222.9916666666282,
+          232.7666666666193,
+          229.52499999995558,
+          233.71666666661844,
+          235.4166666666169,
+          224.88333333329314,
+          227.6583333332906,
+          226.01666666662544,
+          227.77499999995717
+         ],
+         "mean": 228.9029166666228,
+         "lowest": 220.87499999996345,
+         "highest": 239.32499999994667,
+         "worsePct": 4.99692291225907,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1.5,
+       "label": "Move the shoe-stall barrier 3 m right, then 1.5 m more up",
+       "screenWorsePct": [
+        -7.7466500972490415,
+        -3.220263476100161
+       ],
+       "worsePct": [
+        -6.8367309961009965,
+        -1.957868744049819
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          202.13333333331383,
+          193.10833333332204,
+          199.64166666664943,
+          190.68333333332424,
+          188.34999999999303,
+          196.54166666665225,
+          202.82499999997987,
+          190.67499999999092,
+          187.38333333332724,
+          188.9833333333258,
+          204.79166666664474,
+          189.45833333332536,
+          193.02499999998878,
+          182.65833333333154,
+          202.43333333331356,
+          190.8333333333241,
+          187.76666666666023,
+          198.19999999998407,
+          185.22499999999587,
+          181.5749999999992
+         ],
+         "mean": 192.81458333332228,
+         "lowest": 181.5749999999992,
+         "highest": 204.79166666664474,
+         "worsePct": -6.8367309961009965,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          212.45833333330444,
+          208.03333333330846,
+          220.3083333332973,
+          207.34166666664242,
+          216.3916666666342,
+          219.3083333332982,
+          210.4749999999729,
+          209.3416666666406,
+          197.1083333333184,
+          219.0499999999651,
+          220.274999999964,
+          214.7416666666357,
+          215.39999999996843,
+          217.1333333333002,
+          230.02499999995513,
+          207.87499999997527,
+          209.1499999999741,
+          216.10833333330112,
+          202.69166666664665,
+          221.5999999999628
+         ],
+         "mean": 213.74083333330327,
+         "lowest": 197.1083333333184,
+         "highest": 230.02499999995513,
+         "worsePct": -1.957868744049819,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2,
+       "label": "Move the shoe-stall barrier 3 m right, then 2 m more up",
+       "screenWorsePct": [
+        2.885238815644982,
+        0.3996690638321987
+       ],
+       "worsePct": [
+        -0.3796953578917514,
+        0.7140372537846619
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          204.36666666664513,
+          207.56666666664222,
+          204.65833333331153,
+          213.76666666663658,
+          206.94999999997611,
+          201.0583333333148,
+          209.274999999974,
+          207.11666666664263,
+          205.31666666664427,
+          201.90833333331403,
+          216.49999999996743,
+          197.533333333318,
+          208.97499999997427,
+          198.03333333331756,
+          213.91666666663644,
+          201.14166666664806,
+          199.07499999998328,
+          213.8999999999698,
+          201.84166666664743,
+          210.6666666666394
+         ],
+         "mean": 206.17833333331018,
+         "lowest": 197.533333333318,
+         "highest": 216.49999999996743,
+         "worsePct": -0.3796953578917514,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          224.99166666662637,
+          210.7916666666393,
+          225.86666666662558,
+          213.2583333333037,
+          221.09999999996325,
+          219.50833333329803,
+          216.79166666663383,
+          223.1249999999614,
+          217.22499999996677,
+          224.1583333332938,
+          227.7833333332905,
+          217.09166666663356,
+          219.99166666663092,
+          212.87499999997073,
+          219.77499999996445,
+          220.8583333332968,
+          225.73333333329236,
+          217.17499999996681,
+          217.1416666666335,
+          216.07499999996782
+         ],
+         "mean": 219.565833333298,
+         "lowest": 210.7916666666393,
+         "highest": 227.7833333332905,
+         "worsePct": 0.7140372537846619,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 2 m right",
+     "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+    ],
+    "distanceM": 4,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       380.9583333331512,
+       376.783333333155,
+       372.14999999982587,
+       379.4999999998192,
+       378.9916666664863,
+       382.9666666664827,
+       385.7249999998135,
+       374.83333333315676,
+       376.84166666648827,
+       376.3333333331554,
+       376.06666666648897,
+       373.4499999998247,
+       386.7916666664792,
+       372.2916666664924,
+       376.96666666648815,
+       371.3166666664933,
+       384.72499999981443,
+       371.84999999982614,
+       384.0083333331484,
+       373.3333333331581
+      ],
+      "mean": 377.7941666664874,
+      "lowest": 371.3166666664933,
+      "highest": 386.7916666664792,
+      "worsePct": 82.54085852214241,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       420.1833333331155,
+       418.0166666664508,
+       421.04166666644807,
+       398.64166666646844,
+       421.19999999978126,
+       415.4833333331198,
+       407.199999999794,
+       409.35833333312536,
+       404.9416666664627,
+       397.4999999998028,
+       412.4083333331226,
+       415.98333333311933,
+       419.1083333331165,
+       392.19999999980763,
+       408.38333333312625,
+       403.4166666664641,
+       407.6166666664603,
+       393.79166666647285,
+       398.1166666664689,
+       408.02499999979324
+      ],
+      "mean": 408.63083333312596,
+      "lowest": 392.19999999980763,
+      "highest": 421.19999999978126,
+      "worsePct": 87.43745484701616,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       212.04999999997148,
+       209.35833333330726,
+       206.69166666664302,
+       209.22499999997405,
+       207.64999999997548,
+       197.19166666665166,
+       205.5833333333107,
+       206.33333333331,
+       208.29166666664156,
+       205.70833333331058,
+       203.7416666666457,
+       205.1666666666444,
+       218.34999999996575,
+       193.82499999998805,
+       222.2499999999622,
+       212.0249999999715,
+       205.46666666664413,
+       209.89999999997343,
+       206.9166666666428,
+       206.24166666664343
+      ],
+      "mean": 207.59833333330886,
+      "lowest": 193.82499999998805,
+      "highest": 222.2499999999622,
+      "worsePct": 0.3064137511724637,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       221.39999999996297,
+       217.9749999999661,
+       217.1999999999668,
+       220.9249999999634,
+       222.1499999999623,
+       218.58333333329887,
+       224.92499999995977,
+       223.3833333332945,
+       219.28333333329823,
+       209.18333333330742,
+       227.54166666662405,
+       219.533333333298,
+       218.97499999996518,
+       213.8333333333032,
+       224.13333333329382,
+       219.19999999996497,
+       218.32499999996577,
+       227.96666666662367,
+       222.69166666662846,
+       221.5083333332962
+      ],
+      "mean": 220.43583333329715,
+      "lowest": 209.18333333330742,
+      "highest": 227.96666666662367,
+      "worsePct": 1.1131030423024018,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       216.47499999996745,
+       211.6416666666385,
+       212.71666666663754,
+       216.92499999996704,
+       229.19166666662255,
+       215.5499999999683,
+       209.19166666664074,
+       220.0833333332975,
+       215.75833333330144,
+       219.99166666663092,
+       216.12499999996777,
+       201.64999999998093,
+       221.78333333329596,
+       218.85833333329862,
+       220.21666666663072,
+       213.06666666663722,
+       216.54166666663406,
+       226.24166666662524,
+       215.3916666666351,
+       221.53333333329618
+      ],
+      "mean": 216.9466666666337,
+      "lowest": 201.64999999998093,
+      "highest": 229.19166666662255,
+      "worsePct": 4.823298719178638,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       234.8083333332841,
+       239.22499999994676,
+       244.88333333327495,
+       235.17499999995044,
+       250.83333333326954,
+       238.7833333332805,
+       253.74166666660022,
+       243.13333333327654,
+       251.6666666666021,
+       237.5833333332816,
+       239.09166666661355,
+       234.23333333328463,
+       237.64166666661487,
+       239.21666666661343,
+       244.16666666660893,
+       239.3666666666133,
+       251.44999999993564,
+       245.04999999994146,
+       236.24166666661614,
+       240.61666666661216
+      ],
+      "mean": 241.845416666611,
+      "lowest": 234.23333333328463,
+      "highest": 253.74166666660022,
+      "worsePct": 10.933599886846629,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move the shoe-stall barrier 2 m right, then 1.5 m more up",
+     "size": 1.5,
+     "worsePct": [
+      -11.217924197819233,
+      -8.791488125492709
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        185.099999999996,
+        184.8416666666629,
+        187.31666666666064,
+        187.19166666666075,
+        188.00833333332668,
+        182.57499999999828,
+        186.87499999999437,
+        183.29999999999762,
+        171.70000000000817,
+        177.758333333336,
+        187.5333333333271,
+        178.72500000000178,
+        187.09166666666084,
+        177.86666666666923,
+        189.43333333332538,
+        183.0333333333312,
+        185.44999999999567,
+        186.9833333333276,
+        183.0999999999978,
+        181.058333333333
+       ],
+       "mean": 183.74708333333052,
+       "lowest": 171.70000000000817,
+       "highest": 189.43333333332538,
+       "worsePct": -11.217924197819233,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        200.81666666664836,
+        195.67499999998637,
+        200.61666666664854,
+        192.8083333333223,
+        195.4249999999866,
+        199.3416666666497,
+        209.76666666664022,
+        198.64166666665034,
+        199.57499999998282,
+        194.52499999998741,
+        204.7416666666448,
+        202.1916666666471,
+        198.16666666665077,
+        188.29166666665975,
+        200.22499999998223,
+        199.3083333333164,
+        190.26666666665795,
+        205.7499999999772,
+        196.19166666665257,
+        204.53333333331165
+       ],
+       "mean": 198.84291666665013,
+       "lowest": 188.29166666665975,
+       "highest": 209.76666666664022,
+       "worsePct": -8.791488125492709,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 44,
+     "checked": [
+      {
+       "size": 1.5,
+       "label": "Move the shoe-stall barrier 2 m right, then 1.5 m more up",
+       "screenWorsePct": [
+        -11.981305381447099,
+        -9.544962769673985
+       ],
+       "worsePct": [
+        -11.217924197819233,
+        -8.791488125492709
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          185.099999999996,
+          184.8416666666629,
+          187.31666666666064,
+          187.19166666666075,
+          188.00833333332668,
+          182.57499999999828,
+          186.87499999999437,
+          183.29999999999762,
+          171.70000000000817,
+          177.758333333336,
+          187.5333333333271,
+          178.72500000000178,
+          187.09166666666084,
+          177.86666666666923,
+          189.43333333332538,
+          183.0333333333312,
+          185.44999999999567,
+          186.9833333333276,
+          183.0999999999978,
+          181.058333333333
+         ],
+         "mean": 183.74708333333052,
+         "lowest": 171.70000000000817,
+         "highest": 189.43333333332538,
+         "worsePct": -11.217924197819233,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          200.81666666664836,
+          195.67499999998637,
+          200.61666666664854,
+          192.8083333333223,
+          195.4249999999866,
+          199.3416666666497,
+          209.76666666664022,
+          198.64166666665034,
+          199.57499999998282,
+          194.52499999998741,
+          204.7416666666448,
+          202.1916666666471,
+          198.16666666665077,
+          188.29166666665975,
+          200.22499999998223,
+          199.3083333333164,
+          190.26666666665795,
+          205.7499999999772,
+          196.19166666665257,
+          204.53333333331165
+         ],
+         "mean": 198.84291666665013,
+         "lowest": 188.29166666665975,
+         "highest": 209.76666666664022,
+         "worsePct": -8.791488125492709,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2,
+       "label": "Move the shoe-stall barrier 2 m right, then 2 m more up",
+       "screenWorsePct": [
+        0.38226712772825355,
+        1.234646471073972
+       ],
+       "worsePct": [
+        0.49928127654908677,
+        2.5635389949179928
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          201.64999999998093,
+          208.63333333330792,
+          214.59999999996916,
+          207.53333333330892,
+          204.82499999997805,
+          216.29166666663428,
+          213.76666666663658,
+          203.79166666664565,
+          200.78333333331506,
+          207.816666666642,
+          212.2499999999713,
+          203.7416666666457,
+          209.28333333330733,
+          200.25833333331553,
+          210.06666666663995,
+          208.54166666664133,
+          204.81666666664472,
+          204.66666666664486,
+          205.9416666666437,
+          220.69166666663028
+         ],
+         "mean": 207.99749999997516,
+         "lowest": 200.25833333331553,
+         "highest": 220.69166666663028,
+         "worsePct": 0.49928127654908677,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          224.73333333329327,
+          218.89166666663192,
+          220.5333333332971,
+          221.64166666662942,
+          227.51666666662408,
+          223.49166666662774,
+          227.79999999995715,
+          227.43333333329082,
+          222.71666666662844,
+          224.73333333329327,
+          239.04999999994692,
+          224.49166666662683,
+          223.03333333329482,
+          220.78333333329687,
+          223.9666666666273,
+          215.84999999996802,
+          221.12499999996322,
+          218.2083333332992,
+          225.47499999995927,
+          220.48333333329714
+         ],
+         "mean": 223.59791666662764,
+         "lowest": 215.84999999996802,
+         "highest": 239.04999999994692,
+         "worsePct": 2.5635389949179928,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 2,
+       "label": "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall), then slid 2 m down",
+       "screenWorsePct": [
+        5.598930192344799,
+        2.501113727484898
+       ],
+       "worsePct": [
+        3.7550783750780643,
+        4.728203324780192
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          218.48333333329896,
+          206.86666666664286,
+          210.4083333333063,
+          212.10833333330476,
+          224.04999999996056,
+          214.0999999999696,
+          221.68333333329605,
+          218.433333333299,
+          212.94166666663733,
+          201.3833333333145,
+          215.20833333330194,
+          217.25833333330007,
+          221.44999999996293,
+          199.55833333331617,
+          224.13333333329382,
+          217.8499999999662,
+          205.9083333333104,
+          214.11666666663626,
+          224.82499999995986,
+          213.94999999996975
+         ],
+         "mean": 214.7358333333024,
+         "lowest": 199.55833333331617,
+         "highest": 224.82499999995986,
+         "worsePct": 3.7550783750780643,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          234.39166666661782,
+          224.3833333332936,
+          227.6833333332906,
+          223.5166666666277,
+          231.274999999954,
+          234.35833333328452,
+          223.99166666662728,
+          223.85833333329407,
+          222.20833333329557,
+          228.6249999999564,
+          236.79166666661564,
+          221.74999999996265,
+          231.3749999999539,
+          229.47499999995563,
+          223.91666666662735,
+          231.77499999995354,
+          229.80833333328866,
+          235.14999999995047,
+          225.46666666662594,
+          226.54166666662496
+         ],
+         "mean": 228.31708333329007,
+         "lowest": 221.74999999996265,
+         "highest": 236.79166666661564,
+         "worsePct": 4.728203324780192,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m left",
+     "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5"
+    ],
+    "distanceM": 2.2,
+    "confirmed": true,
+    "pair": {
+     "avoidQueues": {
+      "scores": [
+       330.6166666665303,
+       314.8916666665446,
+       331.43333333319623,
+       331.7499999998626,
+       329.10833333319835,
+       327.8333333331995,
+       336.3083333331918,
+       332.82499999986163,
+       321.066666666539,
+       333.5583333331943,
+       331.76666666652926,
+       327.8916666665328,
+       329.69166666653115,
+       325.3416666665351,
+       340.2166666665216,
+       328.024999999866,
+       328.53333333319887,
+       325.5416666665349,
+       316.71666666654295,
+       325.70833333320144
+      ],
+      "mean": 328.4412499998656,
+      "lowest": 314.8916666665446,
+      "highest": 340.2166666665216,
+      "worsePct": 58.694741843348176,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       338.7333333331896,
+       341.14999999985406,
+       347.45833333318166,
+       343.8249999998516,
+       336.00833333319207,
+       341.47499999985376,
+       350.23333333317913,
+       345.4916666665168,
+       344.28333333318454,
+       341.4249999998538,
+       349.3749999998466,
+       340.1666666665216,
+       342.7749999998526,
+       342.708333333186,
+       350.0583333331793,
+       353.1083333331765,
+       338.91666666652276,
+       348.3416666665142,
+       343.7249999998517,
+       335.4916666665259
+      ],
+      "mean": 343.7374999998517,
+      "lowest": 335.4916666665259,
+      "highest": 353.1083333331765,
+      "worsePct": 57.67112239159906,
+      "heldOn": 20,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "first": {
+     "avoidQueues": {
+      "scores": [
+       212.2833333333046,
+       210.96666666663913,
+       221.07499999996327,
+       218.64166666663215,
+       214.47499999996927,
+       220.4999999999638,
+       217.5583333332998,
+       214.8416666666356,
+       217.32499999996668,
+       215.24166666663524,
+       223.73333333329418,
+       216.1999999999677,
+       223.66666666662758,
+       213.8333333333032,
+       219.81666666663108,
+       215.66666666663485,
+       214.53333333330255,
+       219.60833333329794,
+       216.39999999996752,
+       221.97499999996245
+      ],
+      "mean": 217.4170833332999,
+      "lowest": 210.96666666663913,
+      "highest": 223.73333333329418,
+      "worsePct": 5.050592493865688,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       232.33333333328636,
+       234.49999999995106,
+       234.04999999995147,
+       226.40833333329175,
+       234.53333333328436,
+       226.08333333329205,
+       232.1166666666199,
+       228.80833333328957,
+       234.6083333332843,
+       237.133333333282,
+       235.86666666661648,
+       230.55833333328798,
+       230.73333333328782,
+       234.39166666661782,
+       238.01666666661453,
+       238.19166666661437,
+       228.22499999995676,
+       236.12499999994958,
+       232.5083333332862,
+       231.46666666662048
+      ],
+      "mean": 232.8329166666192,
+      "lowest": 226.08333333329205,
+      "highest": 238.19166666661437,
+      "worsePct": 6.799599405218634,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "second": {
+     "avoidQueues": {
+      "scores": [
+       203.07499999997964,
+       203.88333333331224,
+       205.28333333331096,
+       201.91666666664736,
+       209.274999999974,
+       199.64166666664943,
+       205.0666666666445,
+       201.97499999998064,
+       199.3416666666497,
+       201.5416666666477,
+       210.07499999997327,
+       204.11666666664536,
+       211.4083333333054,
+       204.55833333331162,
+       211.9249999999716,
+       199.03333333331665,
+       203.04166666664634,
+       201.0916666666481,
+       204.82499999997805,
+       208.19999999997498
+      ],
+      "mean": 204.46374999997835,
+      "lowest": 199.03333333331665,
+      "highest": 211.9249999999716,
+      "worsePct": -1.208139895391574,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     },
+     "shortestWay": {
+      "scores": [
+       221.84999999996256,
+       221.60833333329612,
+       219.96666666663094,
+       213.63333333330337,
+       224.95833333329307,
+       215.7499999999681,
+       213.85833333330316,
+       218.12499999996595,
+       222.5083333332953,
+       226.21666666662526,
+       226.491666666625,
+       219.64999999996456,
+       223.16666666662803,
+       220.81666666663017,
+       218.38333333329905,
+       222.63333333329518,
+       218.2416666666325,
+       223.1583333332947,
+       214.14166666663624,
+       217.4916666666332
+      ],
+      "mean": 220.1324999999641,
+      "lowest": 213.63333333330337,
+      "highest": 226.491666666625,
+      "worsePct": 0.9739651620145984,
+      "heldOn": 0,
+      "of": 20,
+      "peopleLeft": 0
+     }
+    },
+    "repair": {
+     "status": "under12",
+     "label": "Move the shoe-stall barrier 3 m left, then 0.5 m more up",
+     "size": 0.5,
+     "worsePct": [
+      -2.919990175430613,
+      -3.029880242036481
+     ],
+     "detail": {
+      "avoidQueues": {
+       "scores": [
+        203.29999999997943,
+        191.9333333333231,
+        206.5583333333098,
+        205.93333333331037,
+        197.56666666665132,
+        197.09166666665175,
+        202.84999999997984,
+        195.49999999998653,
+        207.24999999997584,
+        194.84999999998712,
+        202.47499999998018,
+        193.95833333332126,
+        205.09166666664447,
+        198.6916666666503,
+        198.3749999999839,
+        207.22499999997586,
+        207.0416666666427,
+        199.48333333331624,
+        203.9083333333122,
+        199.33333333331638
+       ],
+       "mean": 200.92083333331496,
+       "lowest": 191.9333333333231,
+       "highest": 207.24999999997584,
+       "worsePct": -2.919990175430613,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      },
+      "shortestWay": {
+       "scores": [
+        214.36666666663604,
+        212.71666666663754,
+        215.79166666663474,
+        210.5333333333062,
+        203.02499999997968,
+        207.18333333330924,
+        212.6749999999709,
+        210.75833333330598,
+        212.216666666638,
+        210.02499999997332,
+        212.29999999997125,
+        209.7583333333069,
+        212.45833333330444,
+        208.00833333330849,
+        213.24166666663706,
+        213.9999999999697,
+        210.19999999997316,
+        213.69166666663665,
+        211.6666666666385,
+        213.45833333330353
+       ],
+       "mean": 211.40374999997206,
+       "lowest": 203.02499999997968,
+       "highest": 215.79166666663474,
+       "worsePct": -3.029880242036481,
+       "heldOn": 0,
+       "of": 20,
+       "peopleLeft": 0
+      }
+     },
+     "tried": 36,
+     "checked": [
+      {
+       "size": 0.5,
+       "label": "Move the shoe-stall barrier 3 m left, then 0.5 m more up",
+       "screenWorsePct": [
+        -3.0527339528828086,
+        -2.9567873735101733
+       ],
+       "worsePct": [
+        -2.919990175430613,
+        -3.029880242036481
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          203.29999999997943,
+          191.9333333333231,
+          206.5583333333098,
+          205.93333333331037,
+          197.56666666665132,
+          197.09166666665175,
+          202.84999999997984,
+          195.49999999998653,
+          207.24999999997584,
+          194.84999999998712,
+          202.47499999998018,
+          193.95833333332126,
+          205.09166666664447,
+          198.6916666666503,
+          198.3749999999839,
+          207.22499999997586,
+          207.0416666666427,
+          199.48333333331624,
+          203.9083333333122,
+          199.33333333331638
+         ],
+         "mean": 200.92083333331496,
+         "lowest": 191.9333333333231,
+         "highest": 207.24999999997584,
+         "worsePct": -2.919990175430613,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          214.36666666663604,
+          212.71666666663754,
+          215.79166666663474,
+          210.5333333333062,
+          203.02499999997968,
+          207.18333333330924,
+          212.6749999999709,
+          210.75833333330598,
+          212.216666666638,
+          210.02499999997332,
+          212.29999999997125,
+          209.7583333333069,
+          212.45833333330444,
+          208.00833333330849,
+          213.24166666663706,
+          213.9999999999697,
+          210.19999999997316,
+          213.69166666663665,
+          211.6666666666385,
+          213.45833333330353
+         ],
+         "mean": 211.40374999997206,
+         "lowest": 203.02499999997968,
+         "highest": 215.79166666663474,
+         "worsePct": -3.029880242036481,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 0.5,
+       "label": "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5, then slid 0.5 m down",
+       "screenWorsePct": [
+        12.475686189745803,
+        11.184369630234038
+       ],
+       "worsePct": [
+        12.225143644018862,
+        11.334768033445718
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          230.77499999995445,
+          225.1583333332929,
+          236.83333333328227,
+          231.29166666662064,
+          230.29999999995488,
+          234.32499999995122,
+          236.00833333328302,
+          232.46666666661957,
+          234.17499999995135,
+          233.90833333328493,
+          240.80833333327865,
+          231.274999999954,
+          230.60833333328793,
+          232.8999999999525,
+          234.1249999999514,
+          227.30833333329093,
+          227.67499999995727,
+          234.3499999999512,
+          231.7333333332869,
+          229.29166666662246
+         ],
+         "mean": 232.26583333328645,
+         "lowest": 225.1583333332929,
+         "highest": 240.80833333327865,
+         "worsePct": 12.225143644018862,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          244.7666666666084,
+          235.27499999995035,
+          242.5666666666104,
+          236.57499999994917,
+          243.9583333332758,
+          239.14999999994683,
+          244.49999999994196,
+          242.0833333332775,
+          245.40833333327447,
+          245.46666666660775,
+          249.27499999993762,
+          244.16666666660893,
+          244.14166666660896,
+          243.22499999994312,
+          242.3416666666106,
+          247.01666666660634,
+          240.66666666661212,
+          245.933333333274,
+          232.4083333332863,
+          245.47499999994108
+         ],
+         "mean": 242.71999999994364,
+         "lowest": 232.4083333332863,
+         "highest": 249.27499999993762,
+         "worsePct": 11.334768033445718,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      },
+      {
+       "size": 1,
+       "label": "Move the shoe-stall barrier 3 m left, then 1 m more up",
+       "screenWorsePct": [
+        -5.365247460553309,
+        -5.748106663268116
+       ],
+       "worsePct": [
+        -6.163909211332026,
+        -4.753240498293519
+       ],
+       "detail": {
+        "avoidQueues": {
+         "scores": [
+          199.96666666664913,
+          195.59999999998644,
+          201.94999999998066,
+          189.39999999999208,
+          190.2499999999913,
+          198.71666666665027,
+          195.75833333331963,
+          187.18333333332743,
+          194.73333333332056,
+          193.27499999998855,
+          196.99999999998516,
+          192.2833333333228,
+          189.98333333332488,
+          190.52499999999105,
+          192.09999999998962,
+          198.99999999998334,
+          192.61666666665582,
+          194.5499999999874,
+          190.85833333332408,
+          198.39166666665056
+         ],
+         "mean": 194.207083333321,
+         "lowest": 187.18333333332743,
+         "highest": 201.94999999998066,
+         "worsePct": -6.163909211332026,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        },
+        "shortestWay": {
+         "scores": [
+          204.34166666664515,
+          210.28333333330642,
+          207.8833333333086,
+          209.09999999997416,
+          206.40833333330994,
+          208.95833333330762,
+          213.98333333330305,
+          210.09166666663992,
+          207.38333333330905,
+          200.91666666664827,
+          212.2499999999713,
+          202.56666666664677,
+          212.2499999999713,
+          202.18333333331378,
+          211.41666666663872,
+          210.5083333333062,
+          203.6166666666458,
+          208.89999999997434,
+          200.43333333331537,
+          209.45833333330717
+         ],
+         "mean": 207.64666666664215,
+         "lowest": 200.43333333331537,
+         "highest": 213.98333333330305,
+         "worsePct": -4.753240498293519,
+         "heldOn": 0,
+         "of": 20,
+         "peopleLeft": 0
+        }
+       }
+      }
+     ]
+    }
+   }
+  ],
+  "allCandidates": [
+   {
+    "changes": [
+     "Move the shoe-stall barrier 2 m right",
+     "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+    ],
+    "distanceM": 2.7,
+    "mean": [
+     541.2972222218942,
+     582.8861111107454
+    ],
+    "worsePct": [
+     163.2199589365456,
+     167.08967097295385
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+    ],
+    "distanceM": 2.5,
+    "mean": [
+     529.5555555552382,
+     568.5222222218696
+    ],
+    "worsePct": [
+     157.5102658308661,
+     160.5078597338574
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 1 x 2 m at x 28.5 to 29.5, y 12 to 14 (against a wall)"
+    ],
+    "distanceM": 3.6,
+    "mean": [
+     382.7333333331496,
+     415.08611111089795
+    ],
+    "worsePct": [
+     86.11411281601072,
+     90.20047094755506
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 2 m right",
+     "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+    ],
+    "distanceM": 4,
+    "mean": [
+     378.1861111109315,
+     399.2055555553568
+    ],
+    "worsePct": [
+     83.9029068510244,
+     82.92369375669945
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m left",
+     "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5"
+    ],
+    "distanceM": 2.2,
+    "mean": [
+     325.74722222209033,
+     341.0361111109653
+    ],
+    "worsePct": [
+     58.4031229738025,
+     56.26933112704984
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 1 m left",
+     "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5"
+    ],
+    "distanceM": 2.2,
+    "mean": [
+     324.12499999986954,
+     339.98611111096625
+    ],
+    "worsePct": [
+     57.61427490810179,
+     55.78820085275503
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m left",
+     "Stall 2 x 1 m at x 18 to 20, y 12 to 13 (against a wall)"
+    ],
+    "distanceM": 4,
+    "mean": [
+     300.42777777766884,
+     321.63333333320514
+    ],
+    "worsePct": [
+     46.090879619587106,
+     47.37860370390372
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Stall 2 x 1 m at x 26 to 28, y 13 to 14",
+     "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+    ],
+    "distanceM": 1.4,
+    "mean": [
+     294.3388888887855,
+     323.03055555542613
+    ],
+    "worsePct": [
+     43.12999783873796,
+     48.01883790488334
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 2 x 1 m at x 28 to 30, y 13 to 14"
+    ],
+    "distanceM": 3.2,
+    "mean": [
+     268.6972222221422,
+     294.71944444434075
+    ],
+    "worsePct": [
+     30.661065485171115,
+     35.046140138712225
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "blocked": [
+   {
+    "changes": [
+     "Move the shoe-stall barrier 3 m right",
+     "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+    ],
+    "distanceM": 3.6,
+    "mean": [
+     1441.313888887639,
+     645.2166666662442
+    ],
+    "worsePct": [
+     600.8766479354973,
+     195.65073505999396
+    ],
+    "peopleLeft": 373,
+    "noWayOut": false
+   },
+   {
+    "changes": [
+     "Lock exit 1 (x 43 to 46, y 10 to 20)",
+     "Lock exit 2 (x 26 to 34, y 27 to 30)"
+    ],
+    "distanceM": 19.8,
+    "mean": [
+     null,
+     null
+    ],
+    "worsePct": null,
+    "peopleLeft": 2700,
+    "noWayOut": true
+   }
+  ]
+ },
+ "runId": "20261224-225834"
+}
