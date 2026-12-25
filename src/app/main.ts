@@ -28,6 +28,12 @@ const clone = (l: Layout): Layout => structuredClone(l);
 let layout: Layout, worlds: World[] = [], mode: 'run' | 'edit' = 'run', playing = true, tool: Tool = 'select', sel: Sel = null;
 let found: Found | null = null, picked: Result | null = null, finder: Finder | null = null, undo: string[] = [], image: HTMLImageElement | null = null, note = '';
 let applied: Applied | null = null, planning = false, intro = false;
+/** One line about an example venue, from its own numbers, shown when it is opened from the venue menu. */
+let story = '';
+const venueStory = (l: Layout, name: string) => {
+  const people = l.spawns.reduce((s, q) => s + q.count, 0), exits = l.exits.length;
+  return `${name}: ${people} people leave through ${exits === 1 ? 'one exit' : `${exits} exits`}. Watch where they get packed tight, then press "Find a fix", or change the layout in Edit layout.`;
+};
 const BLANK: Layout = { width: 40, height: 30, walls: [], exits: [], spawns: [] };
 let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
 // Approval: Plan 1 is frozen once approved; changes on the day are compared with it.
@@ -53,6 +59,7 @@ function restart() {
   paint();
 }
 function setLayout(l: Layout, own = true) {
+  story = ''; // a venue's one-line story is set again by the venue menu
   finder?.cancel(); finder = null; stopAhead(); intro = false; layout = l; found = picked = null; applied = null;
   if (own) { save(); venue.value = 'own'; }
   restart(); headStart();
@@ -88,7 +95,7 @@ venue.onchange = () => {
   undo = []; image = null; sel = null;
   if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
-  else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
+  else { setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false); story = venueStory(layout, venue.selectedOptions[0]?.text ?? ''); paint(); }
 };
 $('m-run').onclick = () => setMode('run');
 $('m-edit').onclick = () => setMode('edit');
@@ -138,6 +145,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     if (approved?.ready) p.append(exampleBox(approved));
+    if (story && !approved && !intro && !found) p.append(el('p', 'lead', story));
     if (intro) p.append(el('p', 'tagline', 'CrushPoint checks changes to an event layout for dangerous crowding, before people arrive.'), el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
       el('div', 'stack', '', btn('Try the example: two small changes, one clash', 'go', () => openExample('ready-temple'), 'try-example'), btn('Find a fix for this venue', '', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
