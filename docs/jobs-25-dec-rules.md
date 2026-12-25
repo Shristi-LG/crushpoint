@@ -38,3 +38,13 @@ All three jobs run from one fixed code version: `main` at `7dfe379` plus the cla
 ## Time limits
 
 The jobs run one after another (1, 2, 3). No job starts more than 3 hours after the first one started. A job still running at 3 hours may finish, up to 4 hours in total; then it is stopped, whatever is complete is saved and marked incomplete, and the scheduled task is removed. If a job fails, the reason is saved and the next job runs.
+
+## Added 25 Dec, about 13:30: repairs for the 20 newly confirmed clashes
+
+Written before running. The re-check (job 2) gave no repairs. To say whether all 46 confirmed clashes have a repair under 12%, the 20 newly confirmed ones get a repair search with **exactly the same rule as the first overnight run** (`node scripts/scout.ts --recheck <overnight summary> --repairs`). The repair code was moved into one function, `repairOf`, used by both, so the rule cannot differ:
+
+- Slide a stall of the pair, or move a moved barrier further, 0.5 to 4 m in four directions. A slid stall must stay where at least 1% of the crowd walks.
+- Screen on crowds 5001 to 5003; the 3 smallest that are under 15% there are checked on crowds 6001 to 6020, both habits.
+- The smallest under 12% worse in both habits is the repair; else the smallest under 15% ("close to the limit"); else "no repair found".
+
+The confirm runs come from the job 2 cache, so the confirmed/failed result is the same. Results: `results/recheck-repairs-after-engine-fixes-*.json`.

@@ -68,7 +68,7 @@ if (!isMainThread) {
 } else {
   const { values: o } = parseArgs({ options: {
     estimate: { type: 'boolean', default: false }, stalls: { type: 'string', default: '10' }, spacing: { type: 'string', default: '1' }, tag: { type: 'string' }, note: { type: 'string' },
-    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' }, first: { type: 'string' }, recheck: { type: 'string' }, map: { type: 'string' }, cache: { type: 'string' },
+    workers: { type: 'string' }, only: { type: 'string' }, out: { type: 'string', default: 'results' }, resume: { type: 'string' }, first: { type: 'string' }, recheck: { type: 'string' }, repairs: { type: 'boolean', default: false }, map: { type: 'string' }, cache: { type: 'string' },
   } });
   if (o.resume && !/^\d{8}-\d{6}$/.test(o.resume)) { console.error('--resume takes the run id printed at the start, like 20261224-230000'); process.exit(1); }
   if (o.tag && !/^[a-z0-9-]+$/.test(o.tag)) { console.error('--tag may use only a-z, 0-9 and -'); process.exit(1); }
@@ -210,6 +210,22 @@ if (!isMainThread) {
     return out;
   }
 
+  // ---------- the smallest repair for one confirmed pair (the same rule for the first run and for --recheck --repairs)
+  async function repairOf(L: Layout, pm: Mod[], passOf: (way: 'across' | 'along', x1: number, y1: number) => number, ref: Got, detail: (c: Got) => any, name: string) {
+    const opts = repairsFor(L, pm, 0, 1, passOf);
+    if (!opts.length) return { status: 'none', label: 'No repair found', why: 'neither change can be moved a little (a gate or an exit)', tried: 0 };
+    const R = await run([...jobsFor('ref', L, SCREEN), ...opts.flatMap((p, i) => jobsFor(`r${i}`, applyMods(L, p.mods), SCREEN))], `${name}: repairs`);
+    const rref = collect(R, 'ref', SCREEN), screened = opts.map((p, i) => { const g = collect(R, `r${i}`, SCREEN); return { ...p, i, g, worse: g.stranded || g.left ? null : worsePcts({ mean: g.mean, ref: rref.mean, left: 0 }) }; });
+    const passing = screened.filter(p => p.worse && p.worse.every(w => w < BORDERLINE)).sort((p, q) => p.size - q.size || Math.max(...p.worse!) - Math.max(...q.worse!)).slice(0, REPAIR_CHECKS);
+    const R2 = await run(passing.flatMap(p => jobsFor(`r${p.i}`, applyMods(L, p.mods), CONFIRM)), `${name}: repair checks`);
+    const checked = passing.map(p => { const g = collect(R2, `r${p.i}`, CONFIRM), worse = g.stranded || g.left ? null : worsePcts({ mean: g.mean, ref: ref.mean, left: 0 }); return { size: p.size, label: p.label, screenWorsePct: p.worse, worsePct: worse, detail: detail(g) }; });
+    const ok = (p: (typeof checked)[number], line: number) => !!p.worsePct && p.worsePct.every(w => w < line);
+    const best12 = checked.filter(p => ok(p, MARGIN)).sort((p, q) => p.size - q.size)[0], best15 = checked.filter(p => ok(p, BORDERLINE)).sort((p, q) => p.size - q.size)[0];
+    const pick = best12 ?? best15;
+    return pick ? { status: best12 ? 'under12' : 'close', label: best12 ? pick.label : `${pick.label} (close to the limit)`, size: pick.size, worsePct: pick.worsePct, detail: pick.detail, tried: opts.length, checked }
+      : { status: 'none', label: 'No repair found', tried: opts.length, checked, why: passing.length ? 'none held on the 20 crowds' : `none was under ${BORDERLINE}% on the 3 screening crowds` };
+  }
+
   const t0 = Date.now(), started = new Date(), git = gitState();
   // One id for the whole run: every venue file carries it, so --resume <id> skips the venues already saved.
   const runId = o.resume ?? stamp(started);
@@ -253,7 +269,7 @@ if (!isMainThread) {
   // that the first run did not re-check (it re-checked only the best few per venue). No repairs: only confirmed or failed.
   if (o.recheck) {
     const src = JSON.parse(readFileSync(o.recheck, 'utf8')), key = (c: string[]) => c.join(' + '), rows: any[] = [];
-    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), recheckName = (name: string) => ['recheck', o.tag, slug(name), runId].filter(Boolean).join('-');
+    const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), recheckName = (name: string) => [o.repairs ? 'recheck-repairs' : 'recheck', o.tag, slug(name), runId].filter(Boolean).join('-');
     console.log(`Re-check run id ${runId}. If this stops, start it again with the same options and --resume ${runId}`);
     for (const sv of src.venues) {
       const checked = new Set((sv.rechecks ?? []).map((r: any) => key(r.changes))), todo = (sv.allCandidates ?? []).filter((c: any) => !checked.has(key(c.changes)));
@@ -273,8 +289,11 @@ if (!isMainThread) {
         if (pair.stranded || pair.left > 0) why.push('people were left inside');
         else if (!isClash(st(pair))) why.push('together it was not more than 30% and at least 30 person-minutes worse in both habits');
         for (const [g, m] of [[A1, w.a], [B1, w.b]] as [Got, Mod][]) if (g.stranded || !fineAlone(st(g), RULES.confirmAloneUnderPct)) why.push(`${m.label} alone was 15% or more worse (or left people inside)`);
-        return { changes: w.c.changes, distanceM: w.c.distanceM, screenWorsePct: w.c.worsePct, confirmed: why.length === 0, why, pair: detail(pair), first: detail(A1), second: detail(B1) };
+        return { changes: w.c.changes, distanceM: w.c.distanceM, screenWorsePct: w.c.worsePct, confirmed: why.length === 0, why, pair: detail(pair), first: detail(A1), second: detail(B1), w, repair: undefined as any };
       });
+      // --repairs: the smallest repair for each confirmed one, with the same rule as the first run
+      if (o.repairs) for (const r of rechecked.filter((q: any) => q.confirmed)) r.repair = await repairOf(v.layout, [r.w.a, r.w.b], p.passOf, ref, detail, v.name);
+      for (const r of rechecked as any[]) delete r.w;
       const out = { venue: v.name, minutes: +((Date.now() - vt) / 60000).toFixed(1), unchecked: todo.length, rechecked: rechecked.length, confirmed: rechecked.filter((r: any) => r.confirmed).length,
         notRebuilt: want.filter((w: any) => !(w.a && w.b)).map((w: any) => w.c.changes), approvedConfirmMean: Object.fromEntries(HN.map((h, hi) => [h, ref.mean[hi]])), rechecks: rechecked };
       rows.push(out);
@@ -282,7 +301,7 @@ if (!isMainThread) {
     }
     pool.forEach(w => w.terminate());
     const total = (k: string) => rows.reduce((a, r) => a + (r[k] ?? 0), 0);
-    const path = saveNew(o.out!, ['recheck', o.tag, runId].filter(Boolean).join('-'), json(header({ from: o.recheck, runId, durationMin: +((Date.now() - t0) / 60000).toFixed(1),
+    const path = saveNew(o.out!, [o.repairs ? 'recheck-repairs' : 'recheck', o.tag, runId].filter(Boolean).join('-'), json(header({ from: o.recheck, runId, durationMin: +((Date.now() - t0) / 60000).toFixed(1),
       totals: { unchecked: total('unchecked'), rechecked: total('rechecked'), confirmed: total('confirmed'), notRebuilt: rows.reduce((a, r) => a + (r.notRebuilt?.length ?? 0), 0) }, venues: rows })));
     console.log(`Saved ${path}`);
     process.exit(0);
@@ -317,20 +336,7 @@ if (!isMainThread) {
       return { a: c.a, b: c.b, changes: c.changes, distanceM: c.distanceM, confirmed, pair: detail(pair), first: detail(A1), second: detail(B1), repair: null as any };
     });
     // smallest repair for each confirmed clash
-    for (const r of rechecks.filter(q => q.confirmed)) {
-      const opts = repairsFor(L, mods, r.a, r.b, s.passOf);
-      if (!opts.length) { r.repair = { status: 'none', label: 'No repair found', why: 'neither change can be moved a little (a gate or an exit)', tried: 0 }; continue; }
-      const R = await run([...jobsFor('ref', L, SCREEN), ...opts.flatMap((p, i) => jobsFor(`r${i}`, applyMods(L, p.mods), SCREEN))], `${v.name}: repairs`);
-      const rref = collect(R, 'ref', SCREEN), screened = opts.map((p, i) => { const g = collect(R, `r${i}`, SCREEN); return { ...p, i, g, worse: g.stranded || g.left ? null : worsePcts({ mean: g.mean, ref: rref.mean, left: 0 }) }; });
-      const passing = screened.filter(p => p.worse && p.worse.every(w => w < BORDERLINE)).sort((p, q) => p.size - q.size || Math.max(...p.worse!) - Math.max(...q.worse!)).slice(0, REPAIR_CHECKS);
-      const R2 = await run(passing.flatMap(p => jobsFor(`r${p.i}`, applyMods(L, p.mods), CONFIRM)), `${v.name}: repair checks`);
-      const checked = passing.map(p => { const g = collect(R2, `r${p.i}`, CONFIRM), worse = g.stranded || g.left ? null : worsePcts({ mean: g.mean, ref: ref!.mean, left: 0 }); return { size: p.size, label: p.label, screenWorsePct: p.worse, worsePct: worse, detail: detail(g) }; });
-      const ok = (p: (typeof checked)[number], line: number) => !!p.worsePct && p.worsePct.every(w => w < line);
-      const best12 = checked.filter(p => ok(p, MARGIN)).sort((p, q) => p.size - q.size)[0], best15 = checked.filter(p => ok(p, BORDERLINE)).sort((p, q) => p.size - q.size)[0];
-      const pick = best12 ?? best15;
-      r.repair = pick ? { status: best12 ? 'under12' : 'close', label: best12 ? pick.label : `${pick.label} (close to the limit)`, size: pick.size, worsePct: pick.worsePct, detail: pick.detail, tried: opts.length, checked }
-        : { status: 'none', label: 'No repair found', tried: opts.length, checked, why: passing.length ? 'none held on the 20 crowds' : `none was under ${BORDERLINE}% on the 3 screening crowds` };
-    }
+    for (const r of rechecks.filter(q => q.confirmed)) r.repair = await repairOf(L, [mods[r.a], mods[r.b]], s.passOf, ref!, detail, v.name);
     const out = {
       venue: v.name, testLayout: v.testLayout, people: L.spawns.reduce((a, q) => a + q.count, 0), minutes: +((Date.now() - vt) / 60000).toFixed(1),
       approved: { screenMean: Object.fromEntries(HN.map((h, hi) => [h, s.ref.mean[hi]])), confirmMean: ref ? Object.fromEntries(HN.map((h, hi) => [h, ref.mean[hi]])) : null },
