@@ -13,6 +13,7 @@ import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
 import { crowdFor, deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
+import { READY, openReady } from './ready-events.ts';
 import { packPlan, unpackPlan } from './plan-link.ts';
 import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
@@ -78,8 +79,14 @@ function setMode(m: typeof mode) {
 
 const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
+for (const r of READY) venue.add(new Option(r.name, r.id));
 venue.onchange = () => {
   undo = []; image = null; sel = null;
+  const ready = READY.find(r => r.id === venue.value);
+  if (ready) { // a ready-made event replaces any approval, and leaves "My layout" untouched
+    resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
+    setLayout(clone(current(approved)), false); venue.value = ready.id; note = ready.story; setMode('run'); return;
+  }
   if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was cleared because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
@@ -237,7 +244,7 @@ function approvalBox(): HTMLElement {
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
     box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
-    box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a))); }, paint));
+    box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) venue.value = a.ready; }, paint));
     return box;
   }
   if (!approving) {
@@ -473,7 +480,7 @@ function frame(now: number) {
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
-if (!shared && approved) { layout = clone(current(approved)); venue.value = 'own'; intro = false; prepareDesk(approved); }
+if (!shared && approved) { layout = clone(current(approved)); venue.value = approved.ready ?? 'own'; intro = false; prepareDesk(approved); }
 // A link from the printed sheet's QR code (#z=, compressed). It opens the plan to look at, like a shared link.
 if (location.hash.startsWith('#z=')) unpackPlan(location.hash.slice(3)).then(l => { if (l) { setLayout(l, false); venue.value = 'own'; } else note = 'That link is damaged, so here is an example venue.'; paint(); });
 restart(); headStart(); requestAnimationFrame(frame);

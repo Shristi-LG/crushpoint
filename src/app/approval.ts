@@ -6,7 +6,7 @@ import { applyChanges, planProblems, type Change } from '../sim/changes.ts';
 export interface Measure { item: string; drawn: number; real: number }
 /** Plan 1 is frozen when approved. Every change accepted at the change desk is added to `changes`,
  *  so the plan in use is Plan 1 + changes (the same shape the desk functions take). */
-export interface Approved { at: string; measures: Measure[]; plan1: Layout; changes: Accepted[] }
+export interface Approved { at: string; measures: Measure[]; plan1: Layout; changes: Accepted[]; /** set when opened from a ready-made event */ ready?: string }
 /** repairs: the id of the change this one repairs. A change and its repair are undone together. */
 export interface Accepted { change: Change; at: string; repairs?: string }
 
@@ -63,6 +63,7 @@ export function parse(raw: unknown): Approved | null {
   const plan1 = cleanLayout(a.plan1);
   if (!plan1) return null;
   const out: Approved = { at: a.at, plan1, measures: a.measures.filter(m => m && typeof m.item === 'string').map(m => ({ item: m.item, drawn: Number(m.drawn), real: Number(m.real) })), changes: a.changes.filter(c => c && c.change && typeof c.change.kind === 'string').map(c => ({ change: c.change, at: String(c.at), ...(typeof c.repairs === 'string' ? { repairs: c.repairs } : {}) })) };
+  if (typeof (a as Approved).ready === 'string') out.ready = (a as Approved).ready!.slice(0, 40);
   try { current(out); } catch { return null; }
   return out;
 }

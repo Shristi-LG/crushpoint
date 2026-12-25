@@ -64,3 +64,11 @@ test('the screen says when the newest plan is not in a day file yet', () => {
   assert.match(savedLine(b, { plan: 1, at: new Date().toISOString(), approvedAt: a.at }).text, /Plan 2 is not in a file yet/);
   assert.equal(savedLine(b, { plan: 2, at: '', approvedAt: 'another day' }).behind, true, 'a file from another approval does not count');
 });
+test('the Temple lane event opens approved, with every owner, ready for the desk', async () => {
+  const { READY, openReady } = await import('../src/app/ready-events.ts');
+  const a = openReady(READY.find(r => r.id === 'ready-temple')!);
+  assert.deepEqual(approvalProblems(a.plan1), [], 'no missing names or owners');
+  assert.equal(scaleCheck(a.measures).ok, true);
+  assert.equal(version(a), 1); assert.equal(a.ready, 'ready-temple');
+  assert.equal(parse(JSON.parse(JSON.stringify(a)))!.ready, 'ready-temple', 'kept after a reload');
+});
