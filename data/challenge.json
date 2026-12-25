@@ -28,7 +28,7 @@
  {
   "layout": "Zigzag queue",
   "people": 320,
-  "tried": 36,
+  "tried": 30,
   "finishes": true,
   "before": 45,
   "fix": "Remove second rail",
@@ -93,7 +93,7 @@
  {
   "layout": "Footbridge",
   "people": 300,
-  "tried": 13,
+  "tried": 11,
   "finishes": true,
   "before": 62,
   "fix": "(none helps)",
