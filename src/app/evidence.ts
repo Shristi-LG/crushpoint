@@ -196,21 +196,31 @@ const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).
 const num = (n: number) => n.toLocaleString('en-GB');
 
 function showScout(c: any) {
-  const m = c.perMap as any[], notRechecked = c.suspected - c.rechecked, notConf = m.flatMap(x => x.notConfirmed);
-  const aloneTooBig = notConf.filter((x: any) => Math.max(...x.alone.flat().map((v: number | null) => v ?? 0)) >= 15).length;
+  const m = c.perMap as any[], notRechecked = c.suspected - c.rechecked, failed = (c.failed ?? []) as any[];
   const noSpots = m.filter(x => x.stallSpots === 0).map(x => x.venue);
-  const repaired = m.reduce((a, x) => a + x.repairs.under12, 0);
+  const rep = c.repairs ?? { under12: m.reduce((a, x) => a + x.repairs.under12, 0), close: 0, of: c.confirmed };
   const top = m.filter(x => x.best).sort((a, b) => Math.min(...b.best.worsePct) - Math.min(...a.best.worsePct))[0];
+  const by = (r: string) => failed.filter(f => f.reason === r), under = by('underLine'), alone = by('aloneTooBig'), inside = by('leftInside');
+  const lows = under.map(f => Math.min(...f.together)), g = c.gaps;
+  const why = [
+    under.length ? `${under.length} ${under.length === 1 ? 'was' : 'were'} just under the 30% line together (${lows.length > 1 ? `${Math.min(...lows).toFixed(1)}% to ${Math.max(...lows).toFixed(1)}%` : `${lows[0].toFixed(1)}%`} in at least one way of walking)` : '',
+    alone.length ? `${alone.length} failed because one of the two changes was already 15% or more worse on its own, so it is a problem alone, not a clash` : '',
+    inside.length ? `${inside.length} left people inside, which is a blockage, not a clash` : '',
+  ].filter(Boolean);
+  const alsoAlone = under.filter(f => f.aloneTooBig).length;
   slot('scout').replaceChildren(
     el('p', 'We tried many small changes in each example venue and test layout: moving a barrier 1 to 3 m, adding a 1 m by 2 m stall, opening a shut gate, or locking an exit. Each change was first tested alone. Then we tried pairs of changes that were each fine alone.'),
-    el('p', `${num(c.pairsTested)} pairs tested on ${c.maps} maps. ${c.rechecked} suspected clashes were re-checked on ${c.recheckCrowds} new crowds, and ${c.confirmed} were confirmed, on ${c.mapsWithClash.length} of the ${c.maps} maps.`),
-    el('p', `Not every suspected clash was re-checked. ${c.suspected} pairs looked like clashes on the first 3 crowds, and we re-checked at most ${c.topPerMap} per map, so ${notRechecked} were not re-checked.${notConf.length ? ` ${notConf.length} re-checked pair${notConf.length > 1 ? 's were' : ' was'} not confirmed${aloneTooBig === notConf.length ? ', because one of the two changes was already 15% worse or more on its own' : ''}.` : ''}`),
+    el('p', notRechecked === 0
+      ? `${num(c.pairsTested)} pairs tested on ${c.maps} maps. All ${c.suspected} suspected clashes were re-checked on ${c.recheckCrowds} new crowds. ${c.confirmed} were confirmed, on ${c.mapsWithClash.length} of the ${c.maps} maps, and ${failed.length} failed.`
+      : `${num(c.pairsTested)} pairs tested on ${c.maps} maps. ${c.rechecked} suspected clashes were re-checked on ${c.recheckCrowds} new crowds, and ${c.confirmed} were confirmed, on ${c.mapsWithClash.length} of the ${c.maps} maps. ${notRechecked} were not re-checked.`),
+    el('p', `${c.recheck ? `The first run re-checked at most ${c.topPerMap} per map; the other ${c.recheck.rechecked} were re-checked later with the same rule and the same crowds. ` : ''}${why.length ? `Why ${failed.length} failed: ${why.join('; ')}.${alsoAlone ? ` ${alsoAlone} of those under the line also had a change that was 15% or more worse alone.` : ''}` : ''}`),
     el('p', `No clash found on: ${list(c.mapsWithNone)}.${noSpots.length ? ` ${list(noSpots)} had no spot busy enough for a stall, so only barrier and gate changes were tried there.` : ''}`),
     el('p', `Confirmed means: more than 30% worse in both ways of walking on the new crowds, everyone still gets out, and each change alone is less than 15% worse. ${c.leftPeopleInside} other pairs left people inside; we list them apart and did not re-check them.`),
     el('div', '', 'scroll'),
-    el('p', `A repair under 12% was found for ${repaired} of the ${c.confirmed} confirmed clashes (sliding a stall or moving a barrier a little further, 0.5 to 4 m).${top ? ` The biggest: on the ${top.venue}, ${top.best.changes.join(' plus ').toLowerCase()} scored ${both(top.best.worsePct)} together, while each alone was under 15%.${top.best.repair ? ` Repair: ${top.best.repair.label.toLowerCase()}, ${both(top.best.repair.worsePct)}.` : ''}` : ''}`),
+    el('p', `A repair under 12% was found for ${rep.under12} of the ${c.confirmed} confirmed clashes (sliding a stall or moving a barrier a little further, 0.5 to 4 m).${rep.close ? ` For the other ${rep.close}, the best repair is only “close to the limit” (12% to 15% worse in one way of walking).` : ''}${top ? ` The biggest: on the ${top.venue}, ${top.best.changes.join(' plus ').toLowerCase()} scored ${both(top.best.worsePct)} together, while each alone was under 15%.${top.best.repair ? ` Repair: ${top.best.repair.label.toLowerCase()}, ${both(top.best.repair.worsePct)}.` : ''}` : ''}`),
+    ...(g ? [el('p', `Narrow gaps: ${g.under09} of the ${g.of} confirmed clashes leave a gap under 0.9 m (${g.inClash} in the clash, ${g.afterRepair} after the repair; in ${g.betweenItems} the gap is between the two changed items). Our model is less reliable in gaps this narrow, so these results are less reliable. The narrow gaps are ${g.sizes[0]} m to ${g.sizes.at(-1)} m. In ${g.allAtLeast1m} clashes every gap is at least 1 m, before and after the repair.`, 'untested')] : []),
     el('p', `These are clashes in our model, not in real places. All venues are made up.`, 'soft'),
-    el('p', `From results/${c.file} (code version ${c.git.commit.slice(0, 7)})`, 'file small soft'));
+    el('p', `From results/${c.file} (code version ${c.git.commit.slice(0, 7)})${c.recheck ? `, results/${c.recheck.file} (code version ${c.recheck.git.commit.slice(0, 7)})` : ''}${g ? ` and results/${g.file}` : ''}`, 'file small soft'));
   slot('scout').children[5].append(table(['Map', 'Pairs tested', 'Suspected', 'Re-checked', 'Confirmed', 'Biggest confirmed (avoid queues / shortest way)'],
     m.map(x => [x.venue, num(x.pairsTested), String(x.suspected), String(x.rechecked), String(x.confirmed), x.best ? both(x.best.worsePct) : '–']), `Every map in the clash search, compared with its approved plan, ${c.recheckCrowds} crowds each`));
 }
