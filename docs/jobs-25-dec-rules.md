@@ -18,22 +18,9 @@ All three jobs run from one fixed code version: `main` at `7dfe379` plus the cla
 - The changes are rebuilt from the same map, walkway runs (seed 4999) and labels as in the search; a pair that cannot be rebuilt is listed as such, not dropped. No repairs are searched in this job.
 - Script: `node scripts/scout.ts --recheck results/scout-after-engine-fixes-20261224-225834.json --tag after-engine-fixes --workers 10 --cache results/recheck-runs-cache.jsonl`.
 
-## Job 3: a real place, from published sizes
+## Job 3
 
-**Wording for every result:** "Based on published sizes. Not measured or visited by us, and not checked by the temple. The objects and changes are invented examples." We never say the real place is unsafe.
-
-- **Published sizes** (source: http://www.bharatonline.com/punjab/golden-temple/architecture.html, read on 25 December 2026): "The doorframe of the arch is about 10ft in height and 8ft 6inches in breadth." We take the doorframe breadth, 8 ft 6 in (2.59 m), as the width of the arch opening. The bridge "is 202 feet in length and 21 feet in width" (61.6 m by 6.4 m).
-- **Our assumptions** (not from the source):
-  - One-way crowd: from an open area in front of the arch, through the arch, along the bridge, leaving at the far end of the bridge.
-  - Open area: 38 m wide and 29 m deep, closed on the other three sides. The map is 40 m wide.
-  - Arch passage: 3 m deep, as wide as the opening, centred on the bridge.
-  - The crowd starts in a 34 m by 20 m area in the open area, 7 m back from the wall with the arch.
-  - Neutral example objects only: two queue rails (movable barriers, 5 m long, 6 m apart, at right angles to the wall, ending 1 m before it, centred on the arch) and a small water table (1.2 m by 0.6 m, at x 8 to 9.2, y 25 to 25.6, at the side of the open area).
-  - The rest of the temple (the circular path, the tank, the shrine) is not in the map.
-- **Crowd number, fixed before the clash search:** find the largest crowd that the starting plan clears in time (everyone out within the usual 10 minutes, and everyone placed) on all 20 crowds, seeds 6001 to 6020, in both habits. Search: 200, 400, 800 and so on until one fails, then halve the gap down to steps of 100. **Use 80% of that number, rounded down to the nearest 100**, because at its exact limit almost any small change would look like a clash. The number is written to `docs/real-place-crowd.md` and committed before the clash search runs, and is not changed afterwards, even if no clash is found.
-- **Clash search:** exactly the same as for the other maps (`scripts/scout.ts`, same rules, crowds and repair search), on this map only: `node scripts/scout.ts --map data/real-place.json --tag after-engine-fixes --workers 10 --cache results/real-place-runs-cache.jsonl`. The layout is not adjusted to create a clash.
-- **Expected to run long:** a test before the run found about 1,950 stall spots on this map, almost all on the long bridge, where everyone walks, so the search may not finish within the time limit. We do not shorten the search, change its rules or shorten the bridge to make it fit. If it is stopped, it is reported as incomplete. The search keeps every finished crowd run in a cache file (`--cache`), so a closed window loses no finished work; the results are the same with or without the cache.
-- The real place is not put on the trust page yet.
+Removed on 25 December at the team's request. Its rules, scripts and results are no longer in this project.
 
 ## Time limits
 
