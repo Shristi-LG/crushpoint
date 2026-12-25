@@ -19,14 +19,11 @@ An event layout gets approved. Then, on the day, different people make small cha
 - **Find a fix:** tests every single barricade move, removal and gate opening, re-tests the best five on new random crowds, with people avoiding queues and with everyone taking the shortest way, and shows before and after.
 - **Printable plan:** one A4 page for volunteers with the map, the spots to watch and what to do.
 - **Does it work?** a page with the evidence and the limits.
+- **Approve a plan as Plan 1**, with an owner's name or role for every stall, gate and barrier. Once approved, the plan is locked.
+- **The change desk** for the control room: enter a change before it is made, and CrushPoint tests it on the site as it is now, with all earlier changes, against Plan 1. The answer is "no problem found" (up to 15% worse), "borderline" (15 to 30% worse: stop until the safety officer decides) or "clash" (more than 30% worse: stop), with the items and owners involved and the smallest repair. It also says when a change leaves a gap under 1 m.
+- **The clash search** on the approved plan: it tries pairs of changes by itself and lists pairs that are fine alone but a clash together, with owners, scores and what was tested. It can take several minutes.
 
 Everything runs in your browser. Nothing you draw leaves your device. All example venues are made up.
-
-**Being built (not in `main` yet)**
-
-- Approving a plan as Plan 1, with an owner's name or role for every stall, gate and barrier.
-- The change desk for the control room: enter a change before it is made, and CrushPoint tests it on the site as it is now, with all earlier changes, against Plan 1. The answer is "no problem found" (up to 15% worse), "borderline" (15 to 30% worse: stop until the safety officer decides) or "clash" (more than 30% worse: stop), with the items and owners involved and the smallest repair.
-- A clash finder that searches pairs of changes by itself.
 
 ## How it works, in simple words
 
@@ -81,13 +78,15 @@ The ten layouts and their pass rules were written before the first run, on 20 De
 
 We tried many small changes in every example venue and test layout (moving a barrier 1 to 3 m, adding a 1 m by 2 m stall, opening a shut gate, locking an exit), first each alone, then in pairs of changes that were each fine alone (`results/scout-after-engine-fixes-20261224-225834.json`, code version `574ee91`).
 
-**4,431 pairs tested on 13 maps. 28 suspected clashes were re-checked on 20 new crowds, and 26 were confirmed, on 8 of the 13 maps.**
+**4,431 pairs tested on 13 maps. All 53 suspected clashes were re-checked on 20 new crowds. 46 were confirmed, on 8 of the 13 maps, and 7 failed.**
 
-- Not every suspected clash was re-checked: 53 pairs looked like clashes on the first 3 crowds, and we re-checked at most 5 per map, so 25 were not re-checked. 2 re-checked pairs were not confirmed, because one of the two changes was already 15% or more worse on its own.
+- The first run re-checked at most 5 suspected clashes per map (28 of 53). The other 25 were re-checked later with the same rule and the same 20 crowds (`results/recheck-after-engine-fixes-20261225-113554.json`).
+- **Why 7 failed:** 4 were just under the 30% line together (28.8% to 29.9% in at least one way of walking); 2 failed because one of the two changes was already 15% or more worse on its own (15.5% and 16.5%), so it is a problem alone, not a clash; and 1 left people inside, which is a blockage, not a clash. Two of the four under the line also had a change that was 15.5% worse alone.
 - Confirmed means more than 30% worse in both ways of walking on the 20 new crowds, everyone still gets out, and each change alone is less than 15% worse. 22 other pairs left people inside; they are listed apart and were not re-checked.
 - **No clash found on:** Open-air stage, Subway corner, Open ground, Two crowds, one gate, and Exhibition stalls. Open ground had no spot busy enough for a stall, so only barrier and gate changes were tried there.
 - The search found our Temple lane example again by itself. The biggest clash was two stalls on the Footbridge, +184.7% and +188.5%. On the College fest exit, moving the front barricade 1 m down and adding a stall 4.6 m away is +75.0% and +75.3% together, while each alone stays under 10%.
-- All 26 confirmed clashes have a repair under 12% (sliding a stall or moving a barrier a little further).
+- **Repairs:** 43 of the 46 have a repair under 12% (sliding a stall or moving a barrier a little further). The other 3 have only a repair "close to the limit" (12% to 15% worse in one way of walking) (`results/recheck-repairs-after-engine-fixes-20261225-130000.json`).
+- **Narrow gaps, less reliable:** our model is less reliable in gaps under 0.9 m (it let 14% fewer people through a 0.9 m gap than the real crowd did). **19 of the 46 confirmed clashes leave a gap under 0.9 m, in the clash or after its repair: 12 in the clash, 19 after the repair.** In 7 of them the gap is between the two changed items. The narrow gaps are 0.5 m to 0.86 m; our College fest exit example leaves 0.54 m, and 0.86 m after its 0.5 m repair. In 27 clashes every gap is at least 1 m, before and after the repair. The Temple lane example keeps every gap at least 1 m (`results/gaps-after-engine-fixes-20261225-133108.json`; gaps are straight-line distances between walls, barriers and stalls; touching is not a gap).
 - The rule for picking stall spots was changed once, after a failed first test on the Temple lane; the change and the failed test are recorded in the results file.
 
 ### How often the app misses a problem
