@@ -11,7 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { deskBox, deskGhost, deskPlace, deskPlacing, resetDesk } from './desk-panel.ts';
+import { deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
@@ -263,7 +263,7 @@ function approvalBox(): HTMLElement {
   });
   const chk = scaleCheck(measures), filled = measures.filter(m => m.item && Number.isFinite(m.real)).length;
   if (filled >= 2) box.append(el('p', chk.ok ? 'soft' : 'warn', chk.message));
-  const go = btn('Approve as Plan 1', 'go', () => { approved = approve(layout, measures.map(m => ({ ...m }))); store(approved); approving = false; measures = [noMeasure(), noMeasure()]; paint(); }, 'approve-go');
+  const go = btn('Approve as Plan 1', 'go', () => { approved = approve(layout, measures.map(m => ({ ...m }))); store(approved); prepareDesk(approved); approving = false; measures = [noMeasure(), noMeasure()]; paint(); }, 'approve-go');
   go.disabled = need.length > 0 || !chk.ok || issues().length > 0;
   box.append(go, btn('Cancel', 'quiet', () => { approving = false; paint(); }));
   return box;
@@ -297,7 +297,7 @@ async function openDay(f: File) {
   let a: Approved | null = null;
   try { a = readDayFile(JSON.parse(await f.text())); } catch { /* reported below */ }
   if (!a) { note = 'That is not a CrushPoint day file, or it is damaged.'; paint(); return; }
-  resetDesk(); approved = a; store(a); approving = false; undo = [];
+  resetDesk(); approved = a; store(a); approving = false; undo = []; prepareDesk(a);
   storeSaved({ plan: version(a), at: new Date().toISOString(), approvedAt: a.at }); // the file just opened holds this plan
   setLayout(clone(current(a))); note = `Day file opened: Plan ${version(a)}, first approved ${when(a.at)}.`; paint();
 }
@@ -467,5 +467,5 @@ function frame(now: number) {
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
-if (!shared && approved) { layout = clone(current(approved)); venue.value = 'own'; intro = false; }
+if (!shared && approved) { layout = clone(current(approved)); venue.value = 'own'; intro = false; prepareDesk(approved); }
 restart(); headStart(); requestAnimationFrame(frame);

@@ -1,4 +1,5 @@
 // Change desk: turning the form into a Change, and a TestResult into plain words. No DOM here, so it can be tested.
+import { MAX_PER_MINUTE } from '../sim/check.ts';
 import { ChangeError, TINY, type Change, type Habit, type HabitResult, type TestResult, type Verdict } from '../sim/changes.ts';
 import type { Layout } from '../sim/types.ts';
 
@@ -7,18 +8,21 @@ export type Kind = Change['kind'];
 export const KINDS: [Kind, string][] = [
   ['move', 'Something was moved'], ['addStall', 'A stall was added'], ['remove', 'Something was removed'],
   ['lockGate', 'A gate was locked shut'], ['openGate', 'A gate was opened'],
-  ['fallenPerson', 'Someone has fallen'], ['collapse', 'Something collapsed'], ['rain', 'It is raining'],
+  ['gateSpeed', 'A gate is letting people through slowly'],
+  ['fallenPerson', 'Someone has fallen'], ['collapse', 'Something collapsed'], ['sittingCrowd', 'People are sitting or waiting'], ['rain', 'It is raining'],
 ];
 /** Things that happen, not choices: the control room records them rather than approving them. */
-export const EVENTS: Kind[] = ['fallenPerson', 'collapse', 'rain'];
+export const EVENTS: Kind[] = ['fallenPerson', 'collapse', 'sittingCrowd', 'rain'];
 export const DIRS = ['left', 'right', 'up', 'down'] as const;
 export type Dir = typeof DIRS[number];
 
 export interface Form {
   kind: Kind; item: string; dist: number; dir: Dir;
   name: string; x: number; y: number; w: number; h: number; owner: string;
+  /** gateSpeed: how many people the gate lets through in a minute */
+  perMinute: number;
 }
-export const blankForm = (): Form => ({ kind: 'move', item: '', dist: 2, dir: 'right', name: '', x: NaN, y: NaN, w: 1, h: 2, owner: '' });
+export const blankForm = (): Form => ({ kind: 'move', item: '', dist: 2, dir: 'right', name: '', x: NaN, y: NaN, w: 1, h: 2, owner: '', perMinute: NaN });
 /** The editor's own snap: every position lands on a half metre, so the same click gives the same stall every time. */
 export const snapHalf = (v: number) => Math.round(v * 2) / 2;
 /** Where a stall goes when the map is clicked at (x, y): centred on the click, snapped, and kept on the map. */
@@ -32,8 +36,10 @@ export function placeAt(f: Form, x: number, y: number, l: { width: number; heigh
 export function itemsFor(kind: Kind, l: Layout): string[] {
   const gates = l.walls.filter(w => w.kind === 'gate'), names = (a: { name?: string }[]) => a.map(i => i.name).filter((n): n is string => !!n);
   if (kind === 'openGate') return names(gates.filter(g => !g.open));
-  if (kind === 'lockGate') return names(gates.filter(g => g.open));
-  if (kind === 'move' || kind === 'remove') return names([...l.walls.filter(w => w.kind === 'barricade'), ...(l.stalls ?? [])]);
+  if (kind === 'lockGate' || kind === 'gateSpeed') return names(gates.filter(g => g.open));
+  // Something that happened (a fall, a collapse, people sitting) can be cleared away, but nobody moves it.
+  if (kind === 'move') return names([...l.walls.filter(w => w.kind === 'barricade'), ...(l.stalls ?? []).filter(s => !s.event)]);
+  if (kind === 'remove') return names([...l.walls.filter(w => w.kind === 'barricade'), ...(l.stalls ?? [])]);
   return [];
 }
 const ok = (v: number) => Number.isFinite(v);
@@ -62,6 +68,10 @@ export function toChange(f: Form, l: Layout, id = `c${Date.now()}`): Change {
       return { id, kind: 'fallenPerson', at: { x: f.x, y: f.y, w: 1, h: 1 }, label: `Someone fallen ${m(f.x)} across, ${m(f.y)} down` };
     case 'collapse': need([f.x, f.y, f.w, f.h].every(ok), 'Say where it is and how big, in metres.');
       return { id, kind: 'collapse', at: { x: f.x, y: f.y, w: f.w, h: f.h }, label: `Collapse ${m(f.w)} by ${m(f.h)}, ${m(f.x)} across, ${m(f.y)} down` };
+    case 'sittingCrowd': need([f.x, f.y, f.w, f.h].every(ok), 'Say where they are sitting and how big the area is, in metres.');
+      return { id, kind: 'sittingCrowd', at: { x: f.x, y: f.y, w: f.w, h: f.h }, label: `People sitting ${m(f.w)} by ${m(f.h)}, ${m(f.x)} across, ${m(f.y)} down` };
+    case 'gateSpeed': need(!!f.item, 'Choose the gate.'); need(ok(f.perMinute) && f.perMinute > 0 && f.perMinute <= MAX_PER_MINUTE, 'Say how many people it lets through in a minute.');
+      return { id, kind: 'gateSpeed', itemId: f.item, perMinute: f.perMinute, label: `${f.item} slowed to ${f.perMinute} people a minute`, ...owner };
     case 'rain': return { id, kind: 'rain', label: 'Rain' };
   }
 }
@@ -69,19 +79,25 @@ export function toChange(f: Form, l: Layout, id = `c${Date.now()}`): Change {
 export const VERDICT: Record<Verdict, string> = { noProblem: 'No problem found', borderline: 'Borderline', clash: 'Clash' };
 export const HABIT: Record<Habit, string> = { avoidQueues: 'people avoid queues', shortestWay: 'everyone takes the shortest way' };
 
+/** Better, worse or about the same as Plan 1. A change smaller than TINY person-minutes either way is "little change". */
+function compared(h: HabitResult): string {
+  const d = h.score - h.plan1Score, p = h.worsePct ?? 0;
+  if (d <= -TINY && Math.round(-p) > 0) return `${Math.round(-p)}% better than Plan 1`;
+  if (d < TINY || Math.round(p) === 0) return 'little change from Plan 1';
+  return `${Math.round(p)}% worse than Plan 1`;
+}
 /** One line comparing this habit with Plan 1. Never says "safe". */
 export function habitLine(h: HabitResult): string {
   const s = Math.round(h.score), p = Math.round(h.plan1Score), stuck = h.stuck > h.plan1Stuck ? ' Some people do not get out.' : '';
   if (h.worsePct === null) return `When ${HABIT[h.habit]}: ${s} person-minutes packed tight. Plan 1 had none, so there is no percentage.${stuck}`;
-  const d = h.score - h.plan1Score < TINY ? 'little change from Plan 1' : `${Math.round(h.worsePct)}% worse than Plan 1`;
-  return `When ${HABIT[h.habit]}: ${d} (${s} person-minutes packed tight, Plan 1 ${p}).${stuck}`;
+  return `When ${HABIT[h.habit]}: ${compared(h)} (${s} person-minutes packed tight, Plan 1 ${p}).${stuck}`;
 }
 /** The headline number: the worse habit decides. */
 export function headline(r: TestResult): string {
   const w = r.worst;
   if (w.stuck > w.plan1Stuck) return 'Some people do not get out';
   if (w.worsePct === null) return `${Math.round(w.score)} person-minutes packed tight, where Plan 1 had none`;
-  return w.score - w.plan1Score < TINY ? 'Little change from Plan 1' : `${Math.round(w.worsePct)}% worse than Plan 1`;
+  return compared(w).replace(/^./, c => c.toUpperCase());
 }
 export const heldLine = (r: TestResult) => `${r.heldOn.crowds} of ${r.heldOn.of} crowds on their own give the same answer.`;
 /** Who to talk to: "Meena (front barricade)". Items with no owner are still listed. */

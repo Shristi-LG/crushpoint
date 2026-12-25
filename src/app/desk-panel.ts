@@ -1,14 +1,17 @@
 // The change desk screen. The control room enters a change, the desk tests it against Plan 1,
 // and an accepted change makes the next plan version. Screens call `desk` only (see desk.ts).
 import { desk } from './desk.ts';
-import { ChangeError, weatherText, type Change, type RepairAnswer, type TestResult } from '../sim/changes.ts';
+import { ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
+import { crowdText } from '../sim/crowd-number.ts';
 import { accept, current, undoLast, version, type Approved } from './approval.ts';
 import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, placeAt, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
 import type { Layout, Rect } from '../sim/types.ts';
 /** findRepair's extra-room option ("3 m if you have space"). Optional, so this works before and after a/repair is merged. */
 type Roomier = { roomier?: { repair: Change; result: TestResult } };
 
-type Busy = { what: 'test' | 'repair'; ctrl: AbortController };
+type Busy = { what: 'test' | 'repair' | 'crowd'; ctrl: AbortController; progress: number; quick?: TestResult };
+/** The crowd number for the plan version it was found for. */
+let crowd: { plan: number; result: CrowdNumber } | null = null;
 let form: Form = blankForm(), busy: Busy | null = null, error = '', tested: { change: Change; result: TestResult } | null = null, repair: RepairAnswer | null = null;
 
 /** True while the form is waiting for a new stall's place, so a click on the map places it (and does not test). */
@@ -25,7 +28,9 @@ export function deskGhost(): Rect | null {
   return s && [s.x, s.y, s.w, s.h].every(Number.isFinite) && s.w > 0 && s.h > 0 ? { x: s.x, y: s.y, w: s.w, h: s.h } : null;
 }
 /** Call when the approval is cleared, so no old answer is left on screen. */
-export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; }
+export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; crowd = null; }
+/** Call as soon as a plan is approved or reopened: Plan 1 is tested in the background, so the first change is answered sooner. */
+export function prepareDesk(a: Approved) { desk.prepare(a.plan1).catch(() => { /* only a head start; the test itself runs Plan 1 if needed */ }); }
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', ...kids: Node[]): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e;
@@ -47,9 +52,10 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
   box.append(el('h3', '', 'Change desk'), el('p', 'soft', `Tell the desk what changed on site. It tests the change on top of everything accepted so far, against Plan 1.`));
 
   if (busy) {
-    const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = 0; p.setAttribute('aria-label', busy.what === 'test' ? 'Testing the change' : 'Looking for a repair');
-    box.append(el('p', '', busy.what === 'test' ? 'Testing this change with 20 crowds and both walking habits. This can take up to a minute.' : 'Trying small moves to find a repair…'), p,
-      btn('Cancel', 'quiet', () => busy?.ctrl.abort(), 'desk-cancel'));
+    const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = busy.progress; p.setAttribute('aria-label', busy.what === 'test' ? 'Testing the change' : busy.what === 'repair' ? 'Looking for a repair' : 'Finding the largest crowd');
+    box.append(el('p', '', busy.what === 'test' ? 'Testing this change with 20 crowds and both walking habits. This can take up to a minute.' : busy.what === 'repair' ? 'Trying small moves to find a repair…' : 'Trying bigger crowds on this plan. This takes about a minute.'), p);
+    if (busy.quick) box.append(el('div', `stack result ${busy.quick.verdict}`, '', el('p', 'small soft', 'First look, from 5 crowds. The full answer may differ.'), el('p', 'lead', `${VERDICT[busy.quick.verdict]}: ${headline(busy.quick).replace(/^./, c => c.toLowerCase())}`)));
+    box.append(btn('Cancel', 'quiet', () => busy?.ctrl.abort(), 'desk-cancel'));
     return box;
   }
   if (error) box.append(el('p', 'warn', error));
@@ -59,8 +65,8 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
   const f = form, set = (k: Partial<Form>, redraw = false) => { form = { ...form, ...k }; error = ''; if (redraw) repaint(); };
   box.append(row('What changed?', pick(KINDS, f.kind, k => set({ kind: k as Kind, item: '' }, true)), 'desk-kind'));
   const items = itemsFor(f.kind, site);
-  if (['move', 'remove', 'openGate', 'lockGate'].includes(f.kind)) {
-    if (!items.length) box.append(el('p', 'soft', f.kind === 'openGate' ? 'Every gate is already open.' : f.kind === 'lockGate' ? 'No gate is standing open.' : 'There are no barricades or stalls on the plan.'));
+  if (['move', 'remove', 'openGate', 'lockGate', 'gateSpeed'].includes(f.kind)) {
+    if (!items.length) box.append(el('p', 'soft', f.kind === 'openGate' ? 'Every gate is already open.' : f.kind === 'lockGate' || f.kind === 'gateSpeed' ? 'No gate is standing open.' : 'There are no barricades or stalls on the plan.'));
     else box.append(row(f.kind.endsWith('Gate') ? 'Which gate?' : 'Which one?', pick([['', 'Choose…'], ...items.map((n): [string, string] => [n, n])], items.includes(f.item) ? f.item : '', v => set({ item: v })), 'desk-item'));
   }
   if (f.kind === 'move') box.append(el('div', 'two', '', row('How far, m', num(f.dist, n => set({ dist: n })), 'desk-dist'), row('Which way', pick(DIRS.map((d): [Dir, string] => [d, d]), f.dir, d => set({ dir: d })), 'desk-dir')));
@@ -72,13 +78,15 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
       el('div', 'two', '', row('Metres across', num(f.x, n => set({ x: n }, true)), 'desk-x'), row('Metres down', num(f.y, n => set({ y: n }, true)), 'desk-y')),
       el('p', 'small soft', 'The top-left corner of the stall, from the top-left of the map.'));
   }
-  if (f.kind === 'fallenPerson' || f.kind === 'collapse') {
+  if (f.kind === 'gateSpeed' && items.length) box.append(row('People per minute', num(f.perMinute, n => set({ perMinute: n }), 1), 'desk-rate'));
+  if (f.kind === 'fallenPerson' || f.kind === 'collapse' || f.kind === 'sittingCrowd') {
     box.append(el('p', 'small soft', 'Where, in metres from the top-left corner of the map.'), el('div', 'two', '', row('Across, m', num(f.x, n => set({ x: n })), 'desk-x'), row('Down, m', num(f.y, n => set({ y: n })), 'desk-y')));
-    if (f.kind === 'collapse') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
+    if (f.kind !== 'fallenPerson') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
   }
   if (!EVENTS.includes(f.kind)) box.append(row('Who did it (optional)', text(f.owner, s => set({ owner: s }), 'Name or role'), 'desk-owner'));
   box.append(btn('Test this change', 'go', () => run(a, 'test', save, repaint), 'desk-test'));
   if (a.changes.length) box.append(logView(a, save));
+  box.append(crowdView(a, repaint));
   return box;
 }
 
@@ -94,7 +102,8 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
   const done = (changes: Change[]) => { let next = accept(a, changes[0]); if (changes[1]) next = accept(next, changes[1], new Date(), changes[0].id); tested = null; repair = null; form = blankForm(); save(next); };
   const back = btn(event ? 'Back' : 'Don’t make this change', 'quiet', () => { tested = null; repair = null; repaint(); }, 'desk-reject');
   const n = version(a) + 1;
-  if (v === 'noProblem') out.append(el('div', 'row', '', btn(`Accept: this becomes Plan ${n}`, '', () => done([t.change]), 'desk-accept'), back));
+  // Something that has happened is recorded, not approved, even when no problem is found.
+  if (v === 'noProblem') out.append(el('div', 'row', '', event ? btn(`Record it: Plan ${n}`, '', () => done([t.change]), 'desk-record') : btn(`Accept: this becomes Plan ${n}`, '', () => done([t.change]), 'desk-accept'), back));
   else {
     if (event) out.append(el('p', 'soft', 'This has happened, so record it. Then look for a repair, or follow the rules on the printed sheet.'));
     if (repair && 'none' in repair) out.append(el('p', 'warn', event ? 'No repair found. Follow the rules on the printed sheet.' : 'No repair found. Don’t make this change.'));
@@ -117,6 +126,26 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
   return out;
 }
 
+/** "Largest crowd with no problem found" for the plan as it stands now. Never called a safe number. */
+function crowdView(a: Approved, repaint: () => void): HTMLElement {
+  const box = el('div', 'stack crowd'), n = version(a);
+  box.append(el('h4', '', 'Largest crowd with no problem found'));
+  if (crowd && crowd.plan === n) box.append(el('p', '', crowdText(crowd.result)), ...(crowd.result.fake ? [el('p', 'fake', 'Test data: made-up number.')] : []));
+  else box.append(el('p', 'small soft', `How many people Plan ${n} takes before it is clearly worse than planned, in our tests.`));
+  box.append(btn(crowd && crowd.plan === n ? 'Find it again' : 'Find the largest crowd', 'quiet', () => runCrowd(a, repaint), 'desk-crowd'));
+  return box;
+}
+async function runCrowd(a: Approved, repaint: () => void) {
+  const ctrl = new AbortController(), n = version(a);
+  busy = { what: 'crowd', ctrl, progress: 0 }; error = ''; repaint();
+  try { crowd = { plan: n, result: await desk.safeNumber(current(a), { signal: ctrl.signal, onProgress: p => progress(p) }) }; }
+  catch (e) {
+    if (e instanceof ChangeError) error = e.message;
+    else if ((e as Error)?.name === 'AbortError' || ctrl.signal.aborted) error = 'Cancelled.';
+    else { error = 'The crowd test stopped with an error. Try again.'; console.error(e); }
+  } finally { if (busy?.ctrl === ctrl) busy = null; repaint(); }
+}
+function progress(p: number) { if (busy) busy.progress = p; const b = document.getElementById('desk-prog') as HTMLProgressElement | null; if (b) b.value = p; }
 function logView(a: Approved, save: (a: Approved) => void): HTMLElement {
   const ol = el('ol', 'log');
   a.changes.forEach((c, i) => ol.append(el('li', '', '', el('span', '', c.change.label + (c.repairs ? ' (repair)' : '')), el('small', 'soft', ` Plan ${i + 2}, ${new Date(c.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`))));
@@ -129,8 +158,8 @@ async function run(a: Approved, what: Busy['what'], save: (a: Approved) => void,
   try { change = what === 'test' ? toChange(form, current(a)) : tested!.change; }
   catch (e) { error = e instanceof ChangeError ? e.message : 'Something went wrong with that change.'; repaint(); return; }
   const ctrl = new AbortController(), soFar = a.changes.map(c => c.change);
-  busy = { what, ctrl }; error = ''; repaint();
-  const o = { signal: ctrl.signal, onProgress: (p: number) => { const b = document.getElementById('desk-prog') as HTMLProgressElement | null; if (b) b.value = p; } };
+  busy = { what, ctrl, progress: 0 }; error = ''; repaint();
+  const o = { signal: ctrl.signal, onProgress: progress, onQuick: (r: TestResult) => { if (busy?.ctrl === ctrl) { busy.quick = r; repaint(); } } };
   try {
     if (what === 'test') { tested = { change, result: await desk.testChange(a.plan1, soFar, change, o) }; repair = null; }
     else repair = await desk.findRepair(a.plan1, [...soFar, change], o);

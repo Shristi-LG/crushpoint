@@ -52,3 +52,24 @@ test('a click places a 1 x 2 m stall on the half-metre grid, and the demo spot i
   const c = toChange({ ...f, kind: 'addStall', name: 'flower stall', ...placeAt(f, 29, 13, temple) }, temple, 'd');
   assert.doesNotThrow(() => applyChanges(temple, [c]), 'touching the wall is allowed');
 });
+test('people sitting and a slow gate: new events from the engine', () => {
+  const l = structuredClone(fest), gate = l.walls.find(w => w.kind === 'gate')!;
+  assert.deepEqual(itemsFor('gateSpeed', l), [], 'only open gates can be slowed');
+  gate.open = true;
+  assert.deepEqual(itemsFor('gateSpeed', l), [gate.name]);
+  const slow = toChange({ ...blankForm(), kind: 'gateSpeed', item: gate.name!, perMinute: 40 }, l, 'g');
+  assert.equal(slow.label, `${gate.name} slowed to 40 people a minute`);
+  assert.throws(() => toChange({ ...blankForm(), kind: 'gateSpeed', item: gate.name! }, l), /people it lets through/);
+  const sit = toChange({ ...blankForm(), kind: 'sittingCrowd', x: 5, y: 6, w: 2, h: 3 }, l, 's');
+  assert.deepEqual(sit.kind === 'sittingCrowd' && sit.at, { x: 5, y: 6, w: 2, h: 3 });
+  const after = applyChanges(l, [sit]).layout, area = after.stalls!.find(s => s.event)!.name!;
+  assert.ok(!itemsFor('move', after).includes(area), 'nobody moves people sitting');
+  assert.ok(itemsFor('remove', after).includes(area), 'but they can be cleared');
+});
+test('an improvement is called better, not "little change"', () => {
+  const better = judge(runs(314), runs(122));
+  assert.equal(headline(better), '61% better than Plan 1');
+  assert.match(habitLine(better.habits[0]), /61% better than Plan 1 \(122 person-minutes packed tight, Plan 1 314\)/);
+  assert.equal(headline(judge(runs(100), runs(97))), 'Little change from Plan 1');
+  assert.equal(headline(judge(runs(100), runs(120))), '20% worse than Plan 1');
+});
