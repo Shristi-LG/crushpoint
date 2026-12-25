@@ -10,6 +10,12 @@ import type { Layout, Rect } from '../sim/types.ts';
 /** findRepair's extra-room option ("3 m if you have space"). Optional, so this works before and after a/repair is merged. */
 type Roomier = { roomier?: { repair: Change; result: TestResult } };
 
+/** What each verdict means, in the words of the printed volunteer sheet: always compared with Plan 1, never a safety rating. */
+const MEANS = {
+  noProblem: 'Compared with Plan 1: at most 15% worse in our tests, or too small a rise to count. It says nothing about crowding that Plan 1 already had.',
+  borderline: 'Compared with Plan 1: 15 to 30% worse in our tests. Stop until the safety officer decides.',
+  clash: 'Compared with Plan 1: more than 30% worse in our tests, or some people could not get out. Do not make this change as it is.',
+} as const;
 type Busy = { what: 'test' | 'repair' | 'crowd'; ctrl: AbortController; progress: number; quick?: TestResult };
 /** The crowd number for the plan version it was found for. */
 let crowd: { plan: number; result: CrowdNumber } | null = null;
@@ -43,7 +49,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', 
   const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; e.append(...kids); return e;
 }
 function btn(text: string, cls: string, on: () => void, id = '') { const b = el('button', cls, text); b.onclick = on; if (id) b.id = id; return b; }
-const row = (label: string, input: HTMLElement, id: string) => { input.id = id; const l = el('label', 'field', label); l.htmlFor = id; return el('div', 'field-wrap', '', l, input); };
+const row = (label: string, input: HTMLElement, id: string) => { input.id = id; const l = el('label', 'field-label', label); l.htmlFor = id; return el('div', 'field-wrap', '', l, input); };
 function num(v: number, set: (n: number) => void, step = 0.5) {
   const i = el('input'); i.type = 'number'; i.step = String(step); i.min = '0'; if (Number.isFinite(v)) i.value = String(v);
   i.oninput = () => set(i.valueAsNumber); return i;
@@ -100,8 +106,8 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
 function resultView(a: Approved, t: { change: Change; result: TestResult }, save: (a: Approved) => void, repaint: () => void): HTMLElement {
   const r = t.result, v = r.verdict, event = EVENTS.includes(t.change.kind), out = el('div', `stack result ${v}`);
   if (r.fake) out.append(el('p', 'fake', 'Test data: made-up numbers while the real test is being built. Do not save, share or quote them.'));
-  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
-  out.append(el('details', '', '', el('summary', '', 'Both walking habits'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
+  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'small', MEANS[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
+  out.append(el('details', '', '', el('summary', '', 'Both ways of walking'), el('p', 'small soft', 'Every change is tested twice: once with people avoiding queues, once with everyone taking the shortest way. The worse one decides.'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
   if (r.weather) out.append(el('p', 'warn', weatherText(r.weather)));
   const who = talkTo(r);
   if (who.length) out.append(el('p', '', `Talk to: ${who.join(', ')}.`));

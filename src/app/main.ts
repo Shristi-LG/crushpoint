@@ -138,11 +138,12 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     if (approved?.ready) p.append(exampleBox(approved));
-    if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
-      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Try the example', '', () => openExample('ready-temple'), 'try-example'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
+    if (intro) p.append(el('p', 'tagline', 'CrushPoint checks changes to an event layout for dangerous crowding, before people arrive.'), el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
+      el('div', 'stack', '', btn('Try the example: two small changes, one clash', 'go', () => openExample('ready-temple'), 'try-example'), btn('Find a fix for this venue', '', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
-    p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list);
+    p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list,
+      el('p', 'small soft', 'Packed tight means 4 or more people per m². One person-minute is one person packed tight for one minute.'));
   }
   if (finder) {
     const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = finder.progress; b.setAttribute('aria-label', 'Testing changes');
@@ -279,7 +280,8 @@ function approvalBox(): HTMLElement {
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
-    box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
+    box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day'),
+      el('p', 'small soft', 'A day file is one file with Plan 1 and every change accepted today, so the day can carry on on another computer.')));
     box.append(clashBox(approved, paint));
     box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) { venue.value = a.ready; document.getElementById('example')?.scrollIntoView({ block: 'start' }); } }, paint));
     return box;
