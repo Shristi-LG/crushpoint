@@ -1,0 +1,3535 @@
+{
+ "what": "Narrowest walking gaps created by the changes in each confirmed clash, for the clash and after its repair. Geometry only, no crowd runs.",
+ "git": {
+  "commit": "4c6c1b8730684bc1a2639566e8d6d562ae8fb65c",
+  "branch": "c/small-fixes",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "createdAt": "2026-12-25T08:22:59.875Z",
+ "from": {
+  "scout": "results/scout-after-engine-fixes-20261224-225834.json",
+  "recheck": "results/recheck-repairs-after-engine-fixes-20261225-130000.json"
+ },
+ "rules": [
+  "Gap: straight-line distance between two solid things (walls, barricades and shut gates are lines; stalls are boxes). Open gates, exits and the crowd area are not solid.",
+  "For each changed item (a moved barrier or a new or slid stall): its distance to the other changed item and to every other solid thing. Touching (distance 0) is no passage and is not counted.",
+  "Narrow: under 0.9 m, where our model is less reliable (it let 14% fewer people through a 0.9 m gap than the real crowd did). Gaps under 0.23 m let no body centre through in the engine, so nobody walks there; they are counted as narrow too, and listed."
+ ],
+ "counts": {
+  "first26": {
+   "clashes": 26,
+   "twoItemsUnder09": 4,
+   "twoItemsTouching": 15,
+   "anyGapUnder09InClash": 6,
+   "anyGapUnder09AfterRepair": 12,
+   "anyGapUnder09InClashOrRepair": 12,
+   "allGapsAtLeast1mBothWays": 14,
+   "repairUnder12": 26,
+   "repairCloseOnly": 0,
+   "noRepair": 0
+  },
+  "all46": {
+   "clashes": 46,
+   "twoItemsUnder09": 7,
+   "twoItemsTouching": 21,
+   "anyGapUnder09InClash": 12,
+   "anyGapUnder09AfterRepair": 19,
+   "anyGapUnder09InClashOrRepair": 19,
+   "allGapsAtLeast1mBothWays": 27,
+   "repairUnder12": 43,
+   "repairCloseOnly": 3,
+   "noRepair": 0
+  }
+ },
+ "festChoice": {
+  "rule": "Every gap at least 1 m in the clash and after the repair; each change alone under 12% worse and together over 30% worse in both habits (20 re-check crowds); repair under 12%. Several: widest narrowest gap, then the stronger clash (higher of the lower habit).",
+  "chosen": {
+   "changes": [
+    "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall)",
+    "Stall 1 x 2 m at x 30 to 31, y 16 to 18 (against a wall)"
+   ],
+   "narrowest": 1.2,
+   "together": [
+    37.9,
+    34.1
+   ],
+   "alone": [
+    [
+     7.5,
+     7.3
+    ],
+    [
+     7.1,
+     6.7
+    ]
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall), then slid 1.5 m right",
+    "status": "under12",
+    "worsePct": [
+     10.5,
+     11.5
+    ]
+   },
+   "qualifies": true,
+   "why": []
+  },
+  "candidates": [
+   {
+    "changes": [
+     "Move the front barricade 1 m down",
+     "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall)"
+    ],
+    "narrowest": 0.54,
+    "together": [
+     75,
+     75.3
+    ],
+    "alone": [
+     [
+      -1.5,
+      6.1
+     ],
+     [
+      9,
+      6.4
+     ]
+    ],
+    "repair": {
+     "label": "Move the front barricade 1 m down, then 0.5 m more left",
+     "status": "under12",
+     "worsePct": [
+      -11.6,
+      -6.7
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.54 m)",
+     "a gap under 1 m after the repair (0.86 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Move the front barricade 1 m up",
+     "Stall 1 x 2 m at x 29 to 30, y 8.5 to 10.5 (against a wall)"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     74.9,
+     73.4
+    ],
+    "alone": [
+     [
+      -1.1,
+      6
+     ],
+     [
+      8.9,
+      6.8
+     ]
+    ],
+    "repair": {
+     "label": "Move the front barricade 1 m up, then 0.5 m more left",
+     "status": "under12",
+     "worsePct": [
+      -10.6,
+      -5.7
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.5 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 31.5 to 32.5, y 14 to 16",
+     "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+    ],
+    "narrowest": 1,
+    "together": [
+     40.4,
+     54.5
+    ],
+    "alone": [
+     [
+      4.2,
+      2.9
+     ],
+     [
+      5.8,
+      5.8
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m down",
+     "status": "under12",
+     "worsePct": [
+      9.1,
+      7.3
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   },
+   {
+    "changes": [
+     "Stall 2 x 1 m at x 27.5 to 29.5, y 18.5 to 19.5",
+     "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall)"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     40.6,
+     40.5
+    ],
+    "alone": [
+     [
+      10,
+      8.7
+     ],
+     [
+      5.5,
+      4.6
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall), then slid 0.5 m left",
+     "status": "under12",
+     "worsePct": [
+      9,
+      11.3
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.5 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall)",
+     "Stall 2 x 1 m at x 27.5 to 29.5, y 18.5 to 19.5"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     40.4,
+     40.2
+    ],
+    "alone": [
+     [
+      9,
+      6.4
+     ],
+     [
+      10,
+      8.7
+     ]
+    ],
+    "repair": {
+     "label": "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall), then slid 0.5 m down",
+     "status": "under12",
+     "worsePct": [
+      11,
+      10.9
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.5 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 31.5 to 32.5, y 14 to 16",
+     "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)"
+    ],
+    "narrowest": 1,
+    "together": [
+     40.9,
+     54.6
+    ],
+    "alone": [
+     [
+      4.2,
+      2.9
+     ],
+     [
+      6.4,
+      6.2
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall), then slid 1 m right",
+     "status": "under12",
+     "worsePct": [
+      8.9,
+      9
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   },
+   {
+    "changes": [
+     "Move the front barricade 1 m up",
+     "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall)"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     34.6,
+     44
+    ],
+    "alone": [
+     [
+      -1.1,
+      6
+     ],
+     [
+      5.7,
+      3.7
+     ]
+    ],
+    "repair": {
+     "label": "Move the front barricade 1 m up, then 0.5 m more left (close to the limit)",
+     "status": "close",
+     "worsePct": [
+      11.2,
+      12.3
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.5 m)",
+     "repair not under 12%"
+    ]
+   },
+   {
+    "changes": [
+     "Move the front barricade 1 m down",
+     "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall)"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     34.3,
+     44.3
+    ],
+    "alone": [
+     [
+      -1.5,
+      6.1
+     ],
+     [
+      5.5,
+      4.6
+     ]
+    ],
+    "repair": {
+     "label": "Move the front barricade 1 m down, then 1 m more left",
+     "status": "under12",
+     "worsePct": [
+      -10.2,
+      -3.5
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.54 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 30 to 31, y 16 to 18 (against a wall)",
+     "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)"
+    ],
+    "narrowest": 1,
+    "together": [
+     39,
+     34.7
+    ],
+    "alone": [
+     [
+      7.1,
+      6.7
+     ],
+     [
+      6.4,
+      6.2
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall), then slid 1 m right",
+     "status": "under12",
+     "worsePct": [
+      9.9,
+      11.3
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   },
+   {
+    "changes": [
+     "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)",
+     "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+    ],
+    "narrowest": 1,
+    "together": [
+     39.7,
+     35
+    ],
+    "alone": [
+     [
+      6.4,
+      6.2
+     ],
+     [
+      5.8,
+      5.8
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m right",
+     "status": "under12",
+     "worsePct": [
+      8,
+      7.2
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall)",
+     "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+    ],
+    "narrowest": 1,
+    "together": [
+     38.5,
+     34.2
+    ],
+    "alone": [
+     [
+      7.5,
+      7.3
+     ],
+     [
+      5.8,
+      5.8
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m right",
+     "status": "under12",
+     "worsePct": [
+      9,
+      7.2
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   },
+   {
+    "changes": [
+     "Stall 2 x 1 m at x 27 to 29, y 11 to 12 (against a wall)",
+     "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall)"
+    ],
+    "narrowest": 0.5,
+    "together": [
+     33.7,
+     40.7
+    ],
+    "alone": [
+     [
+      4.2,
+      10
+     ],
+     [
+      5.7,
+      3.7
+     ]
+    ],
+    "repair": {
+     "label": "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall), then slid 0.5 m left",
+     "status": "under12",
+     "worsePct": [
+      1.5,
+      11.8
+     ]
+    },
+    "qualifies": false,
+    "why": [
+     "a gap under 1 m in the clash (0.5 m)",
+     "a gap under 1 m after the repair (0.5 m)"
+    ]
+   },
+   {
+    "changes": [
+     "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall)",
+     "Stall 1 x 2 m at x 30 to 31, y 16 to 18 (against a wall)"
+    ],
+    "narrowest": 1.2,
+    "together": [
+     37.9,
+     34.1
+    ],
+    "alone": [
+     [
+      7.5,
+      7.3
+     ],
+     [
+      7.1,
+      6.7
+     ]
+    ],
+    "repair": {
+     "label": "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall), then slid 1.5 m right",
+     "status": "under12",
+     "worsePct": [
+      10.5,
+      11.5
+     ]
+    },
+    "qualifies": true,
+    "why": []
+   }
+  ]
+ },
+ "examples": [
+  {
+   "example": "Temple lane demo (barrier 3 m right, stall at x 28.5 to 29.5)",
+   "repair": "stall slid 2.5 m along the lane",
+   "clash": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "the side lane gate"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 4,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "the side lane gate"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "example": "Fest clash (stall x 29 to 30, y 19.5 to 21.5; barricade 1 m down)",
+   "repair": "barricade 0.5 m left",
+   "clash": {
+    "between": 0.54,
+    "narrowest": {
+     "m": 0.54,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.54,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 19.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.86,
+    "narrowest": {
+     "m": 0.86,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.86,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 19.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "example": "Fest clash with the repair \"barricade 1 m left\"",
+   "repair": "barricade 1 m left",
+   "clash": {
+    "between": 0.54,
+    "narrowest": {
+     "m": 0.54,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.54,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 19.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 1.3,
+    "narrowest": {
+     "m": 1.3,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": []
+   }
+  }
+ ],
+ "clashes": [
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 2 m right",
+    "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+   ],
+   "worsePct": {
+    "together": [
+     162.3,
+     167.2
+    ],
+    "first": [
+     0.3,
+     1.1
+    ],
+    "second": [
+     7.2,
+     9.7
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 2 m right, then 1 m more up",
+    "status": "under12",
+    "worsePct": [
+     0.5,
+     6.2
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 26, y 13",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 3 m right",
+    "Stall 2 x 1 m at x 26 to 28, y 13 to 14"
+   ],
+   "worsePct": {
+    "together": [
+     154.1,
+     160.3
+    ],
+    "first": [
+     -1.1,
+     0.3
+    ],
+    "second": [
+     7.2,
+     9.7
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 3 m right, then 2.5 m more right",
+    "status": "under12",
+    "worsePct": [
+     -0.6,
+     2.1
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "the side lane gate"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 26, y 13",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 3 m right",
+    "Stall 1 x 2 m at x 28.5 to 29.5, y 12 to 14 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     88.3,
+     97.9
+    ],
+    "first": [
+     -1.1,
+     0.3
+    ],
+    "second": [
+     3.3,
+     10.6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 3 m right, then 1 m more up",
+    "status": "under12",
+    "worsePct": [
+     -0.9,
+     5
+    ]
+   },
+   "clash": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "the side lane gate"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 2 m right",
+    "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     82.5,
+     87.4
+    ],
+    "first": [
+     0.3,
+     1.1
+    ],
+    "second": [
+     4.8,
+     10.9
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 2 m right, then 1.5 m more up",
+    "status": "under12",
+    "worsePct": [
+     -11.2,
+     -8.8
+    ]
+   },
+   "clash": {
+    "between": 1.41,
+    "narrowest": {
+     "m": 1.41,
+     "between": [
+      "the shoe-stall barrier",
+      "stall at x 27, y 12"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the shoe-stall barrier",
+       "wall 6 (20,12 to 42,12)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 3 m left",
+    "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5"
+   ],
+   "worsePct": {
+    "together": [
+     58.7,
+     57.7
+    ],
+    "first": [
+     5.1,
+     6.8
+    ],
+    "second": [
+     -1.2,
+     1
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 3 m left, then 0.5 m more up",
+    "status": "under12",
+    "worsePct": [
+     -2.9,
+     -3
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 5 (20,18 to 20,27)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 7 (20,18 to 28,18)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the shoe-stall barrier",
+       "wall 7 (20,18 to 28,18)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "College fest exit",
+   "changes": [
+    "Move the front barricade 1 m down",
+    "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     75,
+     75.3
+    ],
+    "first": [
+     -1.5,
+     6.1
+    ],
+    "second": [
+     9,
+     6.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the front barricade 1 m down, then 0.5 m more left",
+    "status": "under12",
+    "worsePct": [
+     -11.6,
+     -6.7
+    ]
+   },
+   "clash": {
+    "between": 0.54,
+    "narrowest": {
+     "m": 0.54,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.54,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 19.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.86,
+    "narrowest": {
+     "m": 0.86,
+     "between": [
+      "the front barricade",
+      "stall at x 29, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.86,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 19.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "College fest exit",
+   "changes": [
+    "Move the front barricade 1 m up",
+    "Stall 1 x 2 m at x 29 to 30, y 8.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     74.9,
+     73.4
+    ],
+    "first": [
+     -1.1,
+     6
+    ],
+    "second": [
+     8.9,
+     6.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the front barricade 1 m up, then 0.5 m more left",
+    "status": "under12",
+    "worsePct": [
+     -10.6,
+     -5.7
+    ]
+   },
+   "clash": {
+    "between": 0.54,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 29, y 8.5",
+      "Gate B"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 29, y 8.5",
+       "Gate B"
+      ]
+     },
+     {
+      "m": 0.54,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 8.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.86,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 29, y 8.5",
+      "Gate B"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 29, y 8.5",
+       "Gate B"
+      ]
+     },
+     {
+      "m": 0.86,
+      "between": [
+       "the front barricade",
+       "stall at x 29, y 8.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 31.5 to 32.5, y 14 to 16",
+    "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     40.4,
+     54.5
+    ],
+    "first": [
+     4.2,
+     2.9
+    ],
+    "second": [
+     5.8,
+     5.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m down",
+    "status": "under12",
+    "worsePct": [
+     9.1,
+     7.3
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 16",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 31.5, y 14",
+      "stall at x 30, y 17"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 2 x 1 m at x 27.5 to 29.5, y 18.5 to 19.5",
+    "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     40.6,
+     40.5
+    ],
+    "first": [
+     10,
+     8.7
+    ],
+    "second": [
+     5.5,
+     4.6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall), then slid 0.5 m left",
+    "status": "under12",
+    "worsePct": [
+     9,
+     11.3
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 27.5, y 18.5",
+      "wall 6 (30,17 to 30,28)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "wall 6 (30,17 to 30,28)"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "the front barricade"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 27.5, y 18.5",
+      "wall 6 (30,17 to 30,28)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "wall 6 (30,17 to 30,28)"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "the front barricade"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 19.5",
+       "wall 6 (30,17 to 30,28)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall)",
+    "Stall 2 x 1 m at x 27.5 to 29.5, y 18.5 to 19.5"
+   ],
+   "worsePct": {
+    "together": [
+     40.4,
+     40.2
+    ],
+    "first": [
+     9,
+     6.4
+    ],
+    "second": [
+     10,
+     8.7
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 29 to 30, y 19.5 to 21.5 (against a wall), then slid 0.5 m down",
+    "status": "under12",
+    "worsePct": [
+     11,
+     10.9
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 27.5, y 18.5",
+      "wall 6 (30,17 to 30,28)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "wall 6 (30,17 to 30,28)"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "the front barricade"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 29, y 20",
+      "stall at x 27.5, y 18.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 29, y 20",
+       "stall at x 27.5, y 18.5"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "wall 6 (30,17 to 30,28)"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 18.5",
+       "the front barricade"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Market street",
+   "changes": [
+    "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall)",
+    "Stall 2 x 1 m at x 57 to 59, y 9 to 10"
+   ],
+   "worsePct": {
+    "together": [
+     59.8,
+     103.6
+    ],
+    "first": [
+     3.5,
+     12.2
+    ],
+    "second": [
+     -1.2,
+     12.3
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall), then slid 2 m left",
+    "status": "under12",
+    "worsePct": [
+     -6.9,
+     6.5
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 57, y 9",
+      "wall 5 (60,6 to 60,10)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 57, y 9",
+      "wall 5 (60,6 to 60,10)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Market street",
+   "changes": [
+    "Stall 2 x 1 m at x 56 to 58, y 9 to 10",
+    "Stall 2 x 1 m at x 58 to 60, y 8.5 to 9.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     56.2,
+     93.7
+    ],
+    "first": [
+     -1.2,
+     9
+    ],
+    "second": [
+     3.7,
+     11.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 58 to 60, y 8.5 to 9.5 (against a wall), then slid 2 m right",
+    "status": "under12",
+    "worsePct": [
+     0.3,
+     11.3
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 56, y 9",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 56, y 9",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Market street",
+   "changes": [
+    "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall)",
+    "Stall 2 x 1 m at x 58 to 60, y 8.5 to 9.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     54.1,
+     103.3
+    ],
+    "first": [
+     3.5,
+     12.2
+    ],
+    "second": [
+     3.7,
+     11.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall), then slid 2 m left",
+    "status": "under12",
+    "worsePct": [
+     0.3,
+     6.4
+    ]
+   },
+   "clash": {
+    "between": 1,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 55, y 9.5",
+      "stall at x 58, y 8.5"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 3,
+    "narrowest": {
+     "m": 2.5,
+     "between": [
+      "stall at x 58, y 8.5",
+      "wall 1 (2,6 to 60,6)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 53 to 54, y 18 to 20 (against a wall)",
+    "Stall 1 x 2 m at x 54 to 55, y 8.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     47.6,
+     58
+    ],
+    "first": [
+     5.1,
+     12.7
+    ],
+    "second": [
+     2.6,
+     8.5
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 54 to 55, y 8.5 to 10.5 (against a wall), then slid 1.5 m down",
+    "status": "under12",
+    "worsePct": [
+     1.2,
+     10.6
+    ]
+   },
+   "clash": {
+    "between": 7.5,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 53, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 6,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 53, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Hall with four doors",
+   "changes": [
+    "Stall 1 x 2 m at x 13 to 14, y 5 to 7 (against a wall)",
+    "Stall 2 x 1 m at x 11 to 13, y 6 to 7"
+   ],
+   "worsePct": {
+    "together": [
+     49.6,
+     52.9
+    ],
+    "first": [
+     -3.1,
+     -3.4
+    ],
+    "second": [
+     6.2,
+     8.6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 11 to 13, y 6 to 7, then slid 1 m left",
+    "status": "under12",
+    "worsePct": [
+     1,
+     4.7
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 11, y 6",
+      "wall 1 (5,5 to 11,5)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 13, y 5",
+      "stall at x 10, y 6"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Zigzag queue",
+   "changes": [
+    "Move third rail 1 m left",
+    "Stall 2 x 1 m at x 17.5 to 19.5, y 7 to 8 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     130.6,
+     43.5
+    ],
+    "first": [
+     7.3,
+     1.1
+    ],
+    "second": [
+     3.8,
+     4.3
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move third rail 1 m left, then 1.5 m more right",
+    "status": "under12",
+    "worsePct": [
+     0,
+     2.4
+    ]
+   },
+   "clash": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1.5,
+     "between": [
+      "third rail",
+      "stall at x 17.5, y 7"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 3,
+    "narrowest": {
+     "m": 3,
+     "between": [
+      "third rail",
+      "stall at x 17.5, y 7"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Zigzag queue",
+   "changes": [
+    "Move third rail 1 m right",
+    "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     111.7,
+     35.9
+    ],
+    "first": [
+     4.2,
+     2
+    ],
+    "second": [
+     8.2,
+     4
+    ]
+   },
+   "heldOn": [
+    20,
+    18
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 24.5 to 26.5, y 14 to 15 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     10.2,
+     4
+    ]
+   },
+   "clash": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1.5,
+     "between": [
+      "third rail",
+      "stall at x 24.5, y 14"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2.5,
+    "narrowest": {
+     "m": 2.5,
+     "between": [
+      "third rail",
+      "stall at x 25.5, y 14"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Stadium funnel",
+   "changes": [
+    "Stall 2 x 1 m at x 29 to 31, y 13 to 14 (against a wall)",
+    "Stall 2 x 1 m at x 29.5 to 31.5, y 11 to 12 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     45.4,
+     48.9
+    ],
+    "first": [
+     10,
+     11.3
+    ],
+    "second": [
+     6.5,
+     7.3
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 29 to 31, y 13 to 14 (against a wall), then slid 1 m down",
+    "status": "under12",
+    "worsePct": [
+     5.1,
+     8.2
+    ]
+   },
+   "clash": {
+    "between": 1,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 29, y 13",
+      "stall at x 29.5, y 11"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 2,
+     "between": [
+      "stall at x 29, y 14",
+      "stall at x 29.5, y 11"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Stadium funnel",
+   "changes": [
+    "Move ticket check 2 m down",
+    "Stall 2 x 1 m at x 29.5 to 31.5, y 20 to 21 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     38.3,
+     48.5
+    ],
+    "first": [
+     1.6,
+     2.9
+    ],
+    "second": [
+     6.6,
+     6.5
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 29.5 to 31.5, y 20 to 21 (against a wall), then slid 1 m left",
+    "status": "under12",
+    "worsePct": [
+     -0.6,
+     4
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1.02,
+     "between": [
+      "ticket check",
+      "wall 5 (24,30 to 34,18)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "ticket check",
+      "stall at x 28.5, y 20"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "ticket check",
+       "stall at x 28.5, y 20"
+      ]
+     },
+     {
+      "m": 0.77,
+      "between": [
+       "stall at x 28.5, y 20",
+       "wall 5 (24,30 to 34,18)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Stadium funnel",
+   "changes": [
+    "Move ticket check 2 m up",
+    "Stall 2 x 1 m at x 29.5 to 31.5, y 11 to 12 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     39.8,
+     49.5
+    ],
+    "first": [
+     2.4,
+     2.7
+    ],
+    "second": [
+     6.5,
+     7.3
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 29.5 to 31.5, y 11 to 12 (against a wall), then slid 1 m left",
+    "status": "under12",
+    "worsePct": [
+     0.2,
+     5.1
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1.02,
+     "between": [
+      "ticket check",
+      "wall 4 (24,2 to 34,14)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "ticket check",
+      "stall at x 28.5, y 11"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "ticket check",
+       "stall at x 28.5, y 11"
+      ]
+     },
+     {
+      "m": 0.77,
+      "between": [
+       "stall at x 28.5, y 11",
+       "wall 4 (24,2 to 34,14)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "One door, no options",
+   "changes": [
+    "Stall 1 x 2 m at x 16 to 17, y 9.5 to 11.5",
+    "Stall 1 x 2 m at x 17 to 18, y 11 to 13 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     99.3,
+     110.2
+    ],
+    "first": [
+     2.4,
+     11.4
+    ],
+    "second": [
+     2.2,
+     2
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 16 to 17, y 9.5 to 11.5, then slid 0.5 m left",
+    "status": "under12",
+    "worsePct": [
+     -3.5,
+     6.5
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 16, y 9.5",
+      "wall 5 (18,11 to 18,18)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 15.5, y 9.5",
+      "stall at x 17, y 11"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 15.5, y 9.5",
+       "stall at x 17, y 11"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 41 to 42, y 10 to 12",
+    "Stall 2 x 1 m at x 40 to 42, y 9 to 10 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     184.7,
+     188.5
+    ],
+    "first": [
+     1.9,
+     1.5
+    ],
+    "second": [
+     1,
+     -0.3
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 40 to 42, y 9 to 10 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     1.7,
+     0.6
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 41, y 10",
+      "wall 7 (22,12 to 40,12)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 41, y 10",
+      "wall 7 (22,12 to 40,12)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 40 to 41, y 11.5 to 13.5 (against a wall)",
+    "Stall 1 x 2 m at x 40.5 to 41.5, y 9 to 11"
+   ],
+   "worsePct": {
+    "together": [
+     148.3,
+     162.9
+    ],
+    "first": [
+     1.2,
+     0.9
+    ],
+    "second": [
+     5,
+     8.5
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 40.5 to 41.5, y 9 to 11, then slid 1 m up",
+    "status": "under12",
+    "worsePct": [
+     7.4,
+     4.6
+    ]
+   },
+   "clash": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 40, y 11.5",
+      "stall at x 40.5, y 9"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40, y 11.5",
+       "stall at x 40.5, y 9"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40.5, y 9",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 40.5, y 8",
+      "wall 6 (22,9.5 to 40,9.5)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40.5, y 8",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 40.5 to 41.5, y 9 to 11",
+    "Stall 2 x 1 m at x 40 to 42, y 11.5 to 12.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     142.5,
+     158.1
+    ],
+    "first": [
+     5,
+     8.5
+    ],
+    "second": [
+     1.9,
+     0.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 40.5 to 41.5, y 9 to 11, then slid 1 m up",
+    "status": "under12",
+    "worsePct": [
+     6.4,
+     4.6
+    ]
+   },
+   "clash": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 40.5, y 9",
+      "wall 6 (22,9.5 to 40,9.5)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40.5, y 9",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40.5, y 9",
+       "stall at x 40, y 11.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 40.5, y 8",
+      "wall 6 (22,9.5 to 40,9.5)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40.5, y 8",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 40 to 41, y 11.5 to 13.5 (against a wall)",
+    "Stall 1 x 2 m at x 41 to 42, y 10 to 12"
+   ],
+   "worsePct": {
+    "together": [
+     119.9,
+     123.2
+    ],
+    "first": [
+     1.2,
+     0.9
+    ],
+    "second": [
+     1.9,
+     1.5
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 41 to 42, y 10 to 12, then slid 0.5 m right",
+    "status": "under12",
+    "worsePct": [
+     4.4,
+     7.2
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 41, y 10",
+      "wall 7 (22,12 to 40,12)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 40, y 11.5",
+      "stall at x 41.5, y 10"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 40, y 11.5",
+       "stall at x 41.5, y 10"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "first 26 (overnight run)",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 20 to 21, y 9 to 11 (against a wall)",
+    "Stall 1 x 2 m at x 21 to 22, y 7.5 to 9.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     95.9,
+     107.3
+    ],
+    "first": [
+     -2.5,
+     7.6
+    ],
+    "second": [
+     8.1,
+     6.7
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 20 to 21, y 9 to 11 (against a wall), then slid 2 m down",
+    "status": "under12",
+    "worsePct": [
+     -3.6,
+     3.5
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 20, y 9",
+      "wall 4 (22,2 to 22,9.5)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 20, y 11",
+      "wall 5 (22,12 to 22,20)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 1 m left",
+    "Stall 2 x 1 m at x 21 to 23, y 13.5 to 14.5"
+   ],
+   "worsePct": {
+    "together": [
+     54.7,
+     54.3
+    ],
+    "first": [
+     -0.7,
+     0.9
+    ],
+    "second": [
+     -1.2,
+     1
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the shoe-stall barrier 1 m left, then 0.5 m more up",
+    "status": "under12",
+    "worsePct": [
+     0.5,
+     4.6
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1.5,
+     "between": [
+      "stall at x 21, y 13.5",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 7 (20,18 to 28,18)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the shoe-stall barrier",
+       "wall 7 (20,18 to 28,18)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Temple lane",
+   "changes": [
+    "Move the shoe-stall barrier 3 m left",
+    "Stall 2 x 1 m at x 18 to 20, y 12 to 13 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     45.1,
+     49.3
+    ],
+    "first": [
+     5.1,
+     6.8
+    ],
+    "second": [
+     -5.7,
+     -4.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 18 to 20, y 12 to 13 (against a wall), then slid 1 m up",
+    "status": "under12",
+    "worsePct": [
+     -4.3,
+     -6.3
+    ]
+   },
+   "clash": {
+    "between": 1.41,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 5 (20,18 to 20,27)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2.24,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "the shoe-stall barrier",
+      "wall 5 (20,18 to 20,27)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Temple lane",
+   "changes": [
+    "Stall 2 x 1 m at x 26 to 28, y 13 to 14",
+    "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     42.1,
+     49.7
+    ],
+    "first": [
+     7.2,
+     9.7
+    ],
+    "second": [
+     4.8,
+     10.9
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 27 to 29, y 12 to 13 (against a wall), then slid 2 m right",
+    "status": "under12",
+    "worsePct": [
+     8.8,
+     11.6
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 26, y 13",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 1,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 26, y 13",
+      "wall 6 (20,12 to 42,12)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 31.5 to 32.5, y 14 to 16",
+    "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     40.9,
+     54.6
+    ],
+    "first": [
+     4.2,
+     2.9
+    ],
+    "second": [
+     6.4,
+     6.2
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     8.9,
+     9
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 13",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 31, y 13",
+      "wall 5 (30,8 to 30,13)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Move the front barricade 1 m up",
+    "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     34.6,
+     44
+    ],
+    "first": [
+     -1.1,
+     6
+    ],
+    "second": [
+     5.7,
+     3.7
+    ]
+   },
+   "heldOn": [
+    19,
+    20
+   ],
+   "repair": {
+    "label": "Move the front barricade 1 m up, then 0.5 m more left (close to the limit)",
+    "status": "close",
+    "worsePct": [
+     11.2,
+     12.3
+    ]
+   },
+   "clash": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the front barricade",
+      "stall at x 28, y 9.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the front barricade",
+       "stall at x 28, y 9.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the front barricade",
+      "stall at x 28, y 9.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the front barricade",
+       "stall at x 28, y 9.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Move the front barricade 1 m down",
+    "Stall 2 x 1 m at x 28 to 30, y 19.5 to 20.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     34.3,
+     44.3
+    ],
+    "first": [
+     -1.5,
+     6.1
+    ],
+    "second": [
+     5.5,
+     4.6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Move the front barricade 1 m down, then 1 m more left",
+    "status": "under12",
+    "worsePct": [
+     -10.2,
+     -3.5
+    ]
+   },
+   "clash": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "the front barricade",
+      "stall at x 28, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "the front barricade",
+       "stall at x 28, y 19.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.54,
+    "narrowest": {
+     "m": 0.54,
+     "between": [
+      "the front barricade",
+      "stall at x 28, y 19.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.54,
+      "between": [
+       "the front barricade",
+       "stall at x 28, y 19.5"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 30 to 31, y 16 to 18 (against a wall)",
+    "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     39,
+     34.7
+    ],
+    "first": [
+     7.1,
+     6.7
+    ],
+    "second": [
+     6.4,
+     6.2
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     9.9,
+     11.3
+    ]
+   },
+   "clash": {
+    "between": 2,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 16",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 31, y 13",
+      "wall 5 (30,8 to 30,13)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 2 x 1 m at x 30 to 32, y 13 to 14 (against a wall)",
+    "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     39.7,
+     35
+    ],
+    "first": [
+     6.4,
+     6.2
+    ],
+    "second": [
+     5.8,
+     5.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     8,
+     7.2
+    ]
+   },
+   "clash": {
+    "between": 2,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 13",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 31, y 16",
+      "wall 6 (30,17 to 30,28)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall)",
+    "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     38.5,
+     34.2
+    ],
+    "first": [
+     7.5,
+     7.3
+    ],
+    "second": [
+     5.8,
+     5.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 30 to 32, y 16 to 17 (against a wall), then slid 1 m right",
+    "status": "under12",
+    "worsePct": [
+     9,
+     7.2
+    ]
+   },
+   "clash": {
+    "between": 2,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 12",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 31, y 16",
+      "wall 6 (30,17 to 30,28)"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 2 x 1 m at x 27 to 29, y 11 to 12 (against a wall)",
+    "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     33.7,
+     40.7
+    ],
+    "first": [
+     4.2,
+     10
+    ],
+    "second": [
+     5.7,
+     3.7
+    ]
+   },
+   "heldOn": [
+    16,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 28 to 30, y 9.5 to 10.5 (against a wall), then slid 0.5 m left",
+    "status": "under12",
+    "worsePct": [
+     1.5,
+     11.8
+    ]
+   },
+   "clash": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 27, y 11",
+      "stall at x 28, y 9.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27, y 11",
+       "stall at x 28, y 9.5"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 0.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 27, y 11",
+      "stall at x 27.5, y 9.5"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27, y 11",
+       "stall at x 27.5, y 9.5"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 27.5, y 9.5",
+       "wall 5 (30,8 to 30,13)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "College fest exit",
+   "changes": [
+    "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall)",
+    "Stall 1 x 2 m at x 30 to 31, y 16 to 18 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     37.9,
+     34.1
+    ],
+    "first": [
+     7.5,
+     7.3
+    ],
+    "second": [
+     7.1,
+     6.7
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 30 to 31, y 12 to 14 (against a wall), then slid 1.5 m right",
+    "status": "under12",
+    "worsePct": [
+     10.5,
+     11.5
+    ]
+   },
+   "clash": {
+    "between": 2,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 12",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2.06,
+    "narrowest": {
+     "m": 1.2,
+     "between": [
+      "stall at x 30, y 16",
+      "the front barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 2 x 1 m at x 56 to 58, y 16 to 17",
+    "Stall 2 x 1 m at x 58 to 60, y 15.5 to 16.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     46.7,
+     77.8
+    ],
+    "first": [
+     -1.3,
+     11.4
+    ],
+    "second": [
+     1.6,
+     9.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 58 to 60, y 15.5 to 16.5 (against a wall), then slid 2 m right",
+    "status": "under12",
+    "worsePct": [
+     -1,
+     11.5
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 56, y 16",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 56, y 16",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 54 to 55, y 8.5 to 10.5 (against a wall)",
+    "Stall 1 x 2 m at x 56 to 57, y 18 to 20 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     47.5,
+     54.4
+    ],
+    "first": [
+     2.6,
+     8.5
+    ],
+    "second": [
+     4.3,
+     10.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 54 to 55, y 8.5 to 10.5 (against a wall), then slid 1.5 m down",
+    "status": "under12",
+    "worsePct": [
+     1.7,
+     9.4
+    ]
+   },
+   "clash": {
+    "between": 7.57,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 56, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 6.08,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 56, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 53 to 54, y 18 to 20 (against a wall)",
+    "Stall 1 x 2 m at x 55.5 to 56.5, y 8 to 10"
+   ],
+   "worsePct": {
+    "together": [
+     43.2,
+     57.1
+    ],
+    "first": [
+     5.1,
+     12.7
+    ],
+    "second": [
+     1.7,
+     11.5
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 53 to 54, y 18 to 20 (against a wall), then slid 3 m up",
+    "status": "under12",
+    "worsePct": [
+     -4.4,
+     11.6
+    ]
+   },
+   "clash": {
+    "between": 8.14,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 55.5, y 8",
+      "police barricade"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 55.5, y 8",
+       "police barricade"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 5.22,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 55.5, y 8",
+      "police barricade"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 55.5, y 8",
+       "police barricade"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 55.5 to 56.5, y 8 to 10",
+    "Stall 1 x 2 m at x 56 to 57, y 18 to 20 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     43.4,
+     52.4
+    ],
+    "first": [
+     1.7,
+     11.5
+    ],
+    "second": [
+     4.3,
+     10.4
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 56 to 57, y 18 to 20 (against a wall), then slid 2.5 m right (close to the limit)",
+    "status": "close",
+    "worsePct": [
+     0.8,
+     14.6
+    ]
+   },
+   "clash": {
+    "between": 8,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 55.5, y 8",
+      "police barricade"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 55.5, y 8",
+       "police barricade"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 8.25,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "stall at x 55.5, y 8",
+      "police barricade"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 55.5, y 8",
+       "police barricade"
+      ]
+     },
+     {
+      "m": 0.5,
+      "between": [
+       "stall at x 58.5, y 18",
+       "wall 6 (60,15 to 60,20)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 56 to 57, y 18 to 20 (against a wall)",
+    "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     39.5,
+     46.2
+    ],
+    "first": [
+     4.3,
+     10.4
+    ],
+    "second": [
+     3.5,
+     12.2
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall), then slid 2.5 m down",
+    "status": "under12",
+    "worsePct": [
+     7.6,
+     12
+    ]
+   },
+   "clash": {
+    "between": 7.5,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 56, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 5,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 56, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Market street",
+   "changes": [
+    "Stall 1 x 2 m at x 53 to 54, y 18 to 20 (against a wall)",
+    "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     39.4,
+     49
+    ],
+    "first": [
+     5.1,
+     12.7
+    ],
+    "second": [
+     3.5,
+     12.2
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 55 to 57, y 9.5 to 10.5 (against a wall), then slid 2.5 m down (close to the limit)",
+    "status": "close",
+    "worsePct": [
+     5.3,
+     14
+    ]
+   },
+   "clash": {
+    "between": 7.57,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 53, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 5.1,
+    "narrowest": {
+     "m": 2.24,
+     "between": [
+      "stall at x 53, y 18",
+      "police barricade"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Footbridge",
+   "changes": [
+    "Move luggage trolley 1 m right",
+    "Stall 1 x 2 m at x 20 to 21, y 9 to 11 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     91.5,
+     102.5
+    ],
+    "first": [
+     5.2,
+     5.3
+    ],
+    "second": [
+     -2.5,
+     7.6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 1 x 2 m at x 20 to 21, y 9 to 11 (against a wall), then slid 1.5 m down",
+    "status": "under12",
+    "worsePct": [
+     1.2,
+     9.1
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "luggage trolley",
+      "wall 6 (22,9.5 to 40,9.5)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "luggage trolley",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     }
+    ]
+   },
+   "repaired": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 0.5,
+     "between": [
+      "luggage trolley",
+      "wall 6 (22,9.5 to 40,9.5)"
+     ]
+    },
+    "under": [
+     {
+      "m": 0.5,
+      "between": [
+       "luggage trolley",
+       "wall 6 (22,9.5 to 40,9.5)"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 1 x 2 m at x 19.5 to 20.5, y 10 to 12",
+    "Stall 2 x 1 m at x 20 to 22, y 12 to 13 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     65,
+     92.4
+    ],
+    "first": [
+     -8.4,
+     -1.6
+    ],
+    "second": [
+     -8.3,
+     -6
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 20 to 22, y 12 to 13 (against a wall), then slid 1 m left",
+    "status": "under12",
+    "worsePct": [
+     -15.1,
+     1.8
+    ]
+   },
+   "clash": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 19.5, y 10",
+      "luggage trolley"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 0,
+    "narrowest": {
+     "m": 1,
+     "between": [
+      "stall at x 19.5, y 10",
+      "luggage trolley"
+     ]
+    },
+    "under": []
+   }
+  },
+  {
+   "source": "20 confirmed in the re-check",
+   "venue": "Footbridge",
+   "changes": [
+    "Stall 2 x 1 m at x 40 to 42, y 9 to 10 (against a wall)",
+    "Stall 2 x 1 m at x 40 to 42, y 11.5 to 12.5 (against a wall)"
+   ],
+   "worsePct": {
+    "together": [
+     66.4,
+     52.6
+    ],
+    "first": [
+     1,
+     -0.3
+    ],
+    "second": [
+     1.9,
+     0.8
+    ]
+   },
+   "heldOn": [
+    20,
+    20
+   ],
+   "repair": {
+    "label": "Stall 2 x 1 m at x 40 to 42, y 9 to 10 (against a wall), then slid 0.5 m up",
+    "status": "under12",
+    "worsePct": [
+     2.1,
+     1.1
+    ]
+   },
+   "clash": {
+    "between": 1.5,
+    "narrowest": {
+     "m": 1.5,
+     "between": [
+      "stall at x 40, y 9",
+      "stall at x 40, y 11.5"
+     ]
+    },
+    "under": []
+   },
+   "repaired": {
+    "between": 2,
+    "narrowest": {
+     "m": 2,
+     "between": [
+      "stall at x 40, y 8.5",
+      "stall at x 40, y 11.5"
+     ]
+    },
+    "under": []
+   }
+  }
+ ]
+}
