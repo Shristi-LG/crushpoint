@@ -25,7 +25,17 @@ export const VARIANTS: { id: string; label: string; params: Params; seeds: numbe
 export const stall: Change = { id: 'stall', kind: 'addStall', stall: { x: 29, y: 19.5, w: 1, h: 2, name: 'new stall' }, owner: 'stall vendor', label: 'New 1 m by 2 m stall at x 29 to 30, y 19.5 to 21.5' };
 export const barrier: Change = { id: 'barrier', kind: 'move', itemId: 'the front barricade', dx: 0, dy: 1, owner: 'police', label: 'Move the front barricade 1 m down' };
 export const repair: Change = { id: 'repair', kind: 'move', itemId: 'the front barricade', dx: -0.5, dy: 0, owner: 'police', label: 'Move the front barricade 0.5 m left' };
-export const LAYOUTS: { id: string; label: string; changes: Change[] }[] = [
+/** --clash <file>: another clash on the same venue, { name, first, second, repaired: Change[] } in the app's own change
+ *  format. "stall" and "barrier" below are then the first and second change, whatever they are. */
+const clashFile = (() => { const i = process.argv.indexOf('--clash'); return i > 0 ? JSON.parse(readFileSync(process.argv[i + 1], 'utf8')) : null; })();
+export const NAME: string = clashFile?.name ?? 'stall first, then the front barricade 1 m down; repair the barricade 0.5 m left';
+export const LAYOUTS: { id: string; label: string; changes: Change[] }[] = clashFile ? [
+  { id: 'plan1', label: 'Approved plan', changes: [] },
+  { id: 'stall', label: `${clashFile.first.label} alone`, changes: [clashFile.first] },
+  { id: 'barrier', label: `${clashFile.second.label} alone`, changes: [clashFile.second] },
+  { id: 'clash', label: 'Both', changes: [clashFile.first, clashFile.second] },
+  { id: 'repaired', label: 'Both, with the repair', changes: clashFile.repaired },
+] : [
   { id: 'plan1', label: 'Approved plan', changes: [] },
   { id: 'stall', label: 'Stall alone', changes: [stall] },
   { id: 'barrier', label: 'Barricade 1 m down alone', changes: [barrier] },
@@ -49,7 +59,7 @@ export function verdicts(runs: Record<string, Record<Habit, Runs>>) {
 }
 
 {
-  const { values: o } = parseArgs({ options: { 'run-id': { type: 'string' }, workers: { type: 'string' }, tag: { type: 'string', default: 'after-engine-fixes' }, finish: { type: 'boolean', default: false } } });
+  const { values: o } = parseArgs({ options: { 'run-id': { type: 'string' }, workers: { type: 'string' }, tag: { type: 'string', default: 'after-engine-fixes' }, finish: { type: 'boolean', default: false }, clash: { type: 'string' } } });
   if (!o['run-id']) { console.error('Give --run-id'); process.exit(1); }
   const runId = o['run-id'], progress = `results/fest-strength-progress-${runId}.jsonl`, git = gitState(), t0 = Date.now();
   const done = new Map<string, any>(existsSync(progress) ? readFileSync(progress, 'utf8').trim().split('\n').filter(Boolean).map(l => { const x = JSON.parse(l); return [x.variant, x]; }) : []);
@@ -70,8 +80,8 @@ export function verdicts(runs: Record<string, Record<Habit, Runs>>) {
   }
   const rows = VARIANTS.map(v => done.get(v.id)).filter(Boolean), missing = VARIANTS.filter(v => !done.has(v.id)).map(v => v.id);
   const settings = rows.filter(r => r.variant !== 'base' && r.variant !== 'base-50' && r.variant !== 'rain');
-  const path = saveNew('results', `fest-strength-${o.tag}-${stamp(new Date())}`, json({
-    what: 'College fest exit clash strength: stall first, then the front barricade 1 m down; repair the barricade 0.5 m left. Settings checks, rain, and 50 new crowds. The app\'s own judge.',
+  const path = saveNew('results', `fest-strength-${clashFile ? 'chosen-' : ''}${o.tag}-${stamp(new Date())}`, json({
+    what: `College fest exit clash strength: ${NAME}. Settings checks, rain, and 50 new crowds. The app's own judge.`, clash: clashFile, layouts: LAYOUTS,
     rules: 'docs/jobs-25-dec-rules.md', tag: o.tag, runId, git, node: process.version, complete: missing.length === 0, missing,
     summary: {
       clashHoldsIn: `${settings.filter(r => r.clashHolds).length} of ${settings.length} settings cases`,

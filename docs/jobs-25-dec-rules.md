@@ -58,3 +58,7 @@ Written before running. Script: `scripts/gaps.ts` (geometry only, no crowd runs)
 - Done for all 46 confirmed clashes, for the clash and after its repair, and for the Temple lane demo and the fest clash.
 - **Best College fest exit clash** (Person C's rule): every gap at least 1 m in the clash and after its repair; each change alone under 12% worse and both together over 30% worse, in both habits, on the 20 re-check crowds; the repair under 12%. If several qualify, the one with the widest narrowest gap; if still tied, the stronger clash (the higher of its lower habit). If none qualifies: the current clash with the repair "barricade 1 m left".
 - The chosen clash then gets the same 15 strength cases (12 settings, rain, engine as it is) on crowds 7001 to 7020 and 50 new crowds 9001 to 9050, with the app's own judge (`scripts/fest-strength.ts --clash <file>`).
+
+## Added 25 Dec, about 13:35: strength of the chosen College fest exit clash
+
+Written before running. The clash chosen by the rule (see the c/unchecked-clashes rules, "choosing the best College fest exit clash") is in `data/fest-chosen-clash.json`: two 1 x 2 m stalls against the outside of the exit wall, at x 30 to 31, y 12 to 14 and y 16 to 18. Repair: stall A slid 1.5 m right. The same 15 cases as job 1 (12 settings, rain, engine as it is on 7001 to 7020) and 50 new crowds (9001 to 9050), with the app's own applyChanges, judge and under: `node scripts/fest-strength.ts --clash data/fest-chosen-clash.json --run-id <id>`. Results: `results/fest-strength-chosen-after-engine-fixes-*.json`.
