@@ -6,7 +6,7 @@ Try it: **https://crushpoint.pages.dev**
 
 A planning aid, not a safety certificate. When CrushPoint finds nothing, we say "no problem found in our tests compared with the approved plan".
 
-> Draft README, 24 December. Parts marked *to be added* are waiting for test runs. Parts marked *being built* are not in `main` yet.
+> Draft README, 25 December. Parts marked *to be added* or *being measured again* are waiting for test runs. Parts marked *being built* are not in `main` yet.
 
 ## The problem
 
@@ -71,11 +71,34 @@ The model was tuned on recordings of real people walking through gaps of 3 width
 
 The ten layouts and their pass rules were written before the first run, on 20 December, before we had the idea of clashes. The first run was made before the engine fixes, so it is being measured again on the fixed model, with 20 crowds. Known failures from the first run: two of the seven recommended fixes did not hold up (Exhibition stalls and Market street); both were small gains, so the app now marks gains that small as possibly chance.
 
-### To be added
+### Looking for more clashes in every venue
+
+We tried many small changes in every example venue and test layout (moving a barrier 1 to 3 m, adding a 1 m by 2 m stall, opening a shut gate, locking an exit), first each alone, then in pairs of changes that were each fine alone (`results/scout-after-engine-fixes-20261224-225834.json`, code version `574ee91`).
+
+**4,431 pairs tested on 13 maps. 28 suspected clashes were re-checked on 20 new crowds, and 26 were confirmed, on 8 of the 13 maps.**
+
+- Not every suspected clash was re-checked: 53 pairs looked like clashes on the first 3 crowds, and we re-checked at most 5 per map, so 25 were not re-checked. 2 re-checked pairs were not confirmed, because one of the two changes was already 15% or more worse on its own.
+- Confirmed means more than 30% worse in both ways of walking on the 20 new crowds, everyone still gets out, and each change alone is less than 15% worse. 22 other pairs left people inside; they are listed apart and were not re-checked.
+- **No clash found on:** Open-air stage, Subway corner, Open ground, Two crowds, one gate, and Exhibition stalls. Open ground had no spot busy enough for a stall, so only barrier and gate changes were tried there.
+- The search found our Temple lane example again by itself. The biggest clash was two stalls on the Footbridge, +184.7% and +188.5%. On the College fest exit, moving the front barricade 1 m down and adding a stall 4.6 m away is +75.0% and +75.3% together, while each alone stays under 10%.
+- All 26 confirmed clashes have a repair under 12% (sliding a stall or moving a barrier a little further).
+- The rule for picking stall spots was changed once, after a failed first test on the Temple lane; the change and the failed test are recorded in the results file.
+
+### How often the app misses a problem
+
+We made 200 random cases (one or two small changes to an example venue). The app gave its usual answer from 20 crowds; then we ran each case on 50 different crowds and took that as the right answer (`results/desk-check-after-engine-fixes-20261225-032322.json`, code version `56e1356`).
+
+**This compares the app with a longer run of its own model, not with real crowds.** It shows when 20 crowds are too few. It cannot show whether the model matches real people.
+
+**The app missed 1 of 56 real clashes, with 0 false alarms in 135 cases.** (The 135 are the cases where the right answer was "no problem found".)
+
+- **The missed clash** (case 121, College fest exit, two new stalls): the app said "no problem found", only 1.2% and 3.0% worse, with nobody left inside. In the 50-crowd run, 1 person in 1 of the 50 crowds was still inside at the end. Our rule calls any extra person left inside a clash, even though the crowding score was only 1.2% worse. Something that rare is easy to miss with 20 crowds.
+- **The borderline mistake** (case 198, Market street, police barricade removed plus a new stall): the app said 14.1% worse, so "no problem found"; the 50-crowd run said 15.0% worse, so "borderline". The line is at 15%, and this case sits right on it.
+- Of 9 real borderline cases, the app got 8 right. We did not change the app or its rules because of these cases.
+
+### Still to come
 
 - Real-crowd check and ten-layout test on the fixed model, 20 crowds: *being measured again*.
-- Clash search on every example venue and test layout: *to be added*.
-- How often the app says "no problem found" when there is a real problem (its answer against the same case on 50 more crowds): *to be added*.
 - A real place, measured and traced: *to be added*.
 
 ## What it cannot do
@@ -88,6 +111,7 @@ The ten layouts and their pass rules were written before the first run, on 20 De
 - All venues are made up. No real place has been tested yet.
 - Above about 5 people per square metre it has not been checked, so the app only says "over 5".
 - How people choose a way out is an assumption, not measured.
+- With 20 crowds the app can miss rare problems, for example one person not getting out in 1 crowd out of 50.
 
 ## Run it yourself
 
@@ -97,11 +121,13 @@ Node 24 or later (Node 22.19 also works for us). `npm install`, then `npm run de
 |---|---|
 | `npm test` | Automated checks |
 | `npm run build` | Static site in `dist` |
-| `npm run validate` | Compare with real crowd recordings; writes `data/validation.json` (add `-- --crowds 20 --tag <name>` to save a dated file in `results/` instead, once `c/remeasure` is merged) |
+| `npm run validate` | Compare with real crowd recordings; writes `data/validation.json` (add `-- --crowds 20 --tag <name>` to save a dated file in `results/` instead) |
 | `npm run results:all -- --tag <name>` | Re-run every Temple lane result set on 20 crowds and save dated files in `results/` |
 | `node scripts/results.ts <set>` | Re-run one result set (sets are listed in `scripts/result-sets.ts`) |
 | `node scripts/summarise.ts --tag <name>` | Make the small summary file the evidence page reads |
 | `node scripts/challenge.ts` | Test on ten layouts; writes `data/challenge.json` (same `--crowds` and `--tag` options) |
+| `node scripts/scout.ts --tag <name> --workers 10` | Clash search on every map (about 4 hours on 10 cores; `--resume <runId>` continues a stopped run) |
+| `node scripts/desk-check.ts --cases-file results/desk-check-cases-20261225.json --count 200 --tag <name> --workers 10` | Wrong-answer test (about 1.5 hours on 10 cores; rules in `scripts/desk-check-rules.md`) |
 
 Result files are never overwritten; each records the code version and whether there were uncommitted changes.
 
