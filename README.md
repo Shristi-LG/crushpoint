@@ -6,8 +6,6 @@ Try it: **https://crushpoint.pages.dev**
 
 A planning aid, not a safety certificate. When CrushPoint finds nothing, we say "no problem found in our tests compared with the approved plan".
 
-> Draft README, 25 December. Parts marked *to be added* or *being measured again* are waiting for test runs. Parts marked *being built* are not in `main` yet.
-
 ## The problem
 
 An event layout gets approved. Then, on the day, different people make small changes: a vendor adds a stall, a policeman moves a barrier, someone keeps a gate locked. Each change looks fine on its own. Nobody checks them together.
@@ -63,13 +61,21 @@ Each change alone stays under 15% worse. Together they are more than 30% worse o
 - **The approved plan already has packed areas.** Its crowding score is about 206 (avoid queues) and 218 (shortest way). We only say "no problem found", which means no more than 15% worse in our tests.
 - **A fallen person** (a fixed block, 0.5 m by 0.7 m, in the narrow gap) makes the approved plan 103.9% and 114.4% worse (`results/temple-fallen-after-engine-fixes-20261224-205036.json`). It is a fixed obstacle in one spot; we do not model people helping, tripping or falling, so the real danger can be higher.
 
-### Against real crowds: being measured again
+### Against real crowds
 
-The model was tuned on recordings of real people walking through gaps of 3 widths, then checked on 7 other widths from the same experiment (Jülich). That check was made before the engine fixes of 24 December, so it is being measured again on the fixed model, with 20 crowds. Known weak point from the first check: at the narrowest gap (0.9 m) the model let fewer people through than in reality.
+The model was tuned on recordings of real people walking through gaps of 3 widths (0.9, 1.4 and 2.0 m), then checked on 7 other widths from the same experiment (Jülich), with 20 crowds each (`results/validation-after-engine-fixes-20261225-105104.json`, code version `7dfe379`). On those 7 widths it was off by **5.3%** on average for how fast people get through, and **5.2%** for how tightly they pack.
 
-### Ten layouts we did not design it around: being measured again
+**Weak point: the narrowest gap, 0.9 m.** There the model lets through about 14% fewer people than in reality (1.36 against 1.58 people per second), and in 1 of the 20 crowds people jammed completely and not everyone got out. Results for gaps this narrow are less reliable. That width was used for tuning, so it is not part of the average above.
 
-The ten layouts and their pass rules were written before the first run, on 20 December, before we had the idea of clashes. The first run was made before the engine fixes, so it is being measured again on the fixed model, with 20 crowds. Known failures from the first run: two of the seven recommended fixes did not hold up (Exhibition stalls and Market street); both were small gains, so the app now marks gains that small as possibly chance.
+### Ten layouts we did not design it around
+
+The ten layouts and their pass rules were written before the first run, on 20 December, before we had the idea of clashes. A fix holds up only if it beats no change on all 20 fresh crowds (`results/challenge-after-engine-fixes-20261225-105316.json`, code version `7dfe379`).
+
+- Everyone got out in all ten layouts.
+- The app recommended a fix in 7. **4 held up and 3 did not.** Held up: Hall with four doors, Zigzag queue, Stadium funnel, and Two crowds, one gate (each won on 20 of 20 crowds).
+- **The 3 that failed:** Subway corner won on 19 of 20 crowds (17% less crowding on average, but there was very little crowding to begin with); Exhibition stalls won on 18 of 20 (8% less); Market street won on 19 of 20 (7% less). The app already warns about both kinds: Exhibition stalls and Market street are gains under 10%, which it marks as possibly chance, and Subway corner starts with under 5 person-minutes of crowding, where it shows no percentages.
+- In the other 3 (Open ground, One door, no options, and Footbridge) it said no single change helps.
+- We improved the tool after an earlier run on these layouts, so this is not a fully blind test.
 
 ### Looking for more clashes in every venue
 
@@ -98,7 +104,6 @@ We made 200 random cases (one or two small changes to an example venue). The app
 
 ### Still to come
 
-- Real-crowd check and ten-layout test on the fixed model, 20 crowds: *being measured again*.
 - A real place, measured and traced: *to be added*.
 
 ## What it cannot do
