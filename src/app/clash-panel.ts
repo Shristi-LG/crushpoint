@@ -39,7 +39,7 @@ export function clashBox(a: Approved, repaint: () => void): HTMLElement {
   }
   if (found) {
     box.append(el('p', 'lead', foundLine(found)), ...found.clashes.map(c => clashView(c, n)));
-    if (found.clashes.length) box.append(el('p', 'small soft', `Each figure is for the worse of the two walking habits. The search stops after ${MOST_CLASHES} clashes, so there may be more.`));
+    if (found.clashes.length) box.append(el('p', 'small soft', `Each figure is for the worse of the two ways of walking. The search stops after ${MOST_CLASHES} clashes, so there may be more.`));
     box.append(el('p', 'small soft', testedLine(found)));
   } else box.append(el('p', 'small soft', HOW_LONG));
   const wait = el('p', 'small soft', DESK_RUNNING); wait.id = 'clash-wait'; wait.hidden = !oneTest.deskBusy;
@@ -50,7 +50,7 @@ export function clashBox(a: Approved, repaint: () => void): HTMLElement {
 function clashView(c: Clash, plan: number): HTMLElement {
   const each = c.pair.map((p, i) => el('li', '', '', el('b', '', p.label), el('div', '', `Owner: ${ownerOf(p)}`), el('div', 'small soft', aloneLine(c.alone[i], plan))));
   return el('div', 'stack result clash repair', '', el('ul', 'problems', '', ...each), el('p', 'lead', togetherLine(c.together, plan)), el('p', 'small', heldText(c.together)),
-    el('details', '', '', el('summary', '', 'Together, in both walking habits'), ...habitLines(c.together, plan).map(t => el('p', 'small', t))));
+    el('details', '', '', el('summary', '', 'Together, in both ways of walking'), ...habitLines(c.together, plan).map(t => el('p', 'small', t))));
 }
 
 async function start(a: Approved, repaint: () => void) {
