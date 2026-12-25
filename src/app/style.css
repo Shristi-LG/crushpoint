@@ -130,3 +130,5 @@ td.bad{color:var(--hot);font-weight:600}
 .log{padding-left:20px;margin:8px 0}
 .log li{padding:4px 0}
 .dayfile{gap:8px}
+#evidence .untested{font-weight:600;font-size:18px;margin-bottom:0}#evidence .file{margin-top:4px}
+#evidence .slot{display:grid;gap:0}#evidence .slot>*{min-width:0}#evidence .file,#engine-note{overflow-wrap:anywhere}@media(max-width:860px){#evidence .slot table{min-width:520px}}

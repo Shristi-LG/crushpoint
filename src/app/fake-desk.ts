@@ -5,7 +5,7 @@
 //   rain                                     adds result.weather (20% worse); the verdict then compares rain with rain
 //   addStall together with a barricade move  clash            (100 -> 190), repair: slide the stall
 //   fallenPerson                             clash, no repair
-//   collapse                                 clash, no repair
+//   collapse, sittingCrowd                   clash, no repair
 import { applyChanges, itemsOf, judge, weatherOf, HABITS, type Change, type Desk, type Habit, type Options, type Runs, type TestResult } from '../sim/changes.ts';
 import type { Layout } from '../sim/types.ts';
 const runs = (v: number, n: number): Record<Habit, Runs> => Object.fromEntries(HABITS.map(h => [h, { score: Array(n).fill(v), stuck: Array(n).fill(0) }])) as Record<Habit, Runs>;
@@ -17,12 +17,13 @@ export function fakeDesk(ms = 2000): Desk {
   const answer = (plan1: Layout, all: Change[], o: Options): TestResult => {
     applyChanges(plan1, all); // the same errors as the real thing
     const has = (...k: Change['kind'][]) => all.some(c => k.includes(c.kind)), fixed = all.some(c => c.id.startsWith('fake-repair'));
-    const v = has('fallenPerson', 'collapse') || (has('addStall') && has('move') && !fixed) ? 190 : has('lockGate') ? 120 : all.some(c => c.kind !== 'rain') ? 105 : 100;
+    const v = has('fallenPerson', 'collapse', 'sittingCrowd') || (has('addStall') && has('move') && !fixed) ? 190 : has('lockGate') ? 120 : all.some(c => c.kind !== 'rain') ? 105 : 100;
     const n = o.crowds ?? 20, wet = has('rain') ? 1.2 : 1, base = runs(100 * wet, n);
     return { ...judge(base, runs(v * wet, n), itemsOf(plan1, all), wet > 1 ? weatherOf(runs(100, n), base) : undefined), fake: true };
   };
   return {
-    async testChange(p, before, c, o = {}) { applyChanges(p, [...before, c]); await wait(o, ms); return answer(p, [...before, c], o); },
+    async prepare() {},
+    async testChange(p, before, c, o = {}) { applyChanges(p, [...before, c]); await wait(o, ms / 2); o.onQuick?.({ ...answer(p, [...before, c], o), quick: true }); await wait(o, ms / 2); return answer(p, [...before, c], o); },
     async findClashes(p, list, o = {}) {
       await wait(o, ms);
       const out = [], sky: Change[] = o.rain ? [{ id: 'rain', kind: 'rain', label: 'Rain' }] : [];
@@ -39,7 +40,7 @@ export function fakeDesk(ms = 2000): Desk {
     async findRepair(p, all, o = {}) {
       await wait(o, ms);
       const s = all.find(c => c.kind === 'addStall');
-      if (s && !all.some(c => c.kind === 'collapse' || c.kind === 'fallenPerson')) for (const dx of [2.5, -2.5]) try {
+      if (s && !all.some(c => 'at' in c)) for (const dx of [2.5, -2.5]) try {
         const repair: Change = { id: 'fake-repair-' + all.length, kind: 'move', itemId: s.stall.name, dx, dy: 0, label: `Slide ${s.stall.name} 2.5 m ${dx > 0 ? 'right' : 'left'}` };
         return { repair, result: answer(p, [...all, repair], o), closeToLimit: false };
       } catch { /* no room that way */ }
@@ -47,8 +48,8 @@ export function fakeDesk(ms = 2000): Desk {
     },
     async safeNumber(p, o = {}) {
       await wait(o, ms);
-      const n = p.spawns.reduce((s, q) => s + q.count, 0), tested = [1, 1.2, 1.5].map(f => Math.round(n * f));
-      return { count: n ? tested[1] : null, tested, fake: true };
+      const n = p.spawns.reduce((s, q) => s + q.count, 0), tested = [1, 1.2, 1.25].map(f => Math.round(n * f)), result = { ...judge(runs(100, 20), runs(118, 20)), fake: true as const };
+      return { count: tested[1], planned: n, atLeast: false, tested, next: { count: tested[2], result }, fake: true };
     },
   };
 }
