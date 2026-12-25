@@ -76,7 +76,7 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
 
   if (busy) {
     const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = busy.progress; p.setAttribute('aria-label', busy.what === 'test' ? 'Testing the change' : busy.what === 'repair' ? 'Looking for a repair' : 'Finding the largest crowd');
-    box.append(el('p', '', busy.what === 'test' ? 'Testing this change with 20 crowds and both walking habits. This can take up to a minute.' : busy.what === 'repair' ? 'Trying small moves to find a repair…' : 'Trying bigger crowds on this plan. This takes about a minute.'), p);
+    box.append(el('p', '', busy.what === 'test' ? 'Testing this change with 20 crowds and both ways of walking. This can take up to a minute.' : busy.what === 'repair' ? 'Trying small moves to find a repair…' : 'Trying bigger crowds on this plan. This takes about a minute.'), p);
     if (busy.quick) box.append(el('div', `stack result ${busy.quick.verdict}`, '', el('p', 'small soft', 'First look, from 5 crowds. The full answer may differ.'), el('p', 'lead', `${VERDICT[busy.quick.verdict]}: ${headline(busy.quick).replace(/^./, c => c.toLowerCase())}`)));
     box.append(btn('Cancel', 'quiet', () => busy?.ctrl.abort(), 'desk-cancel'));
     return box;
