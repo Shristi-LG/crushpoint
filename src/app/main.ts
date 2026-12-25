@@ -12,6 +12,7 @@ import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
 import { deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { clashBox, syncClashes } from './clash-panel.ts';
 import { dayFile, dayFileName, readDayFile, startWith, lossWarning, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
@@ -110,6 +111,7 @@ const GUIDE = 'This only works if volunteers send people both ways.';
 const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n, s.stranded, layout.exits.length); };
 
 function paint() {
+  syncClashes(approved);
   const p = document.createDocumentFragment(), bad = issues(), alert = note ? el('p', 'warn', note) : null;
   if (alert) { alert.setAttribute('role', 'alert'); p.append(alert); note = ''; }
   if (aside) p.append(el('div', 'stack', '', el('p', 'soft', `This layout is not approved. Your approved plan (Plan ${version(aside)}) is still saved in this browser.`), btn('Go back to my approved plan', '', backToPlan, 'back-to-plan')));
@@ -160,7 +162,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
-    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 4.8% on average.'),
+    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 5.3% on average.'),
     el('p', 'small', 'People here move away from slow queues when another way looks quicker, but they guess the wait too low. Every fix is also tested with everyone taking the shortest way.'),
     el('p', 'small', 'Those crowds were calm and about 180 strong. Pushing, falling and panic are not modelled, so real danger can be higher. This is a planning aid, not a safety certificate. Have a qualified person check your plan.'),
     el('p', 'small', '', proof),
@@ -247,6 +249,7 @@ function approvalBox(): HTMLElement {
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
     box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
+    box.append(clashBox(approved, paint));
     box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a))); }, paint));
     return box;
   }
