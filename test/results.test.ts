@@ -128,3 +128,20 @@ test('run outside any git repository, the results file says unknown', () => {
     assert.match(String(err), /Saved/);
   } finally { rmSync(dir, { recursive: true }); }
 });
+
+test('trust page summary of the clash search and the wrong-answer test counts straight from the full files', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { scoutSummary, deskSummary } = await import('../scripts/results-summary.ts');
+  const read = (p: string) => ({ path: p, file: JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8')) });
+  const sc = read('results/scout-after-engine-fixes-20261224-225834.json'), s = scoutSummary(sc);
+  const add = (f: (v: any) => number) => sc.file.venues.reduce((a: number, v: any) => a + f(v), 0);
+  assert.equal(s.maps, sc.file.venues.length);
+  assert.equal(s.pairsTested, add(v => v.pairsTested));
+  assert.equal(s.suspected, add(v => v.candidates));
+  assert.equal(s.confirmed, add(v => v.confirmedClashes));
+  assert.equal(s.rechecked, add(v => (v.rechecks ?? []).length));
+  assert.equal(s.mapsWithClash.length + s.mapsWithNone.length, s.maps);
+  const dk = read('results/desk-check-after-engine-fixes-20261225-032322.json'), d = deskSummary(dk);
+  assert.equal(d.wrong.length, dk.file.cases.filter((c: any) => c.app !== c.truth).length);
+  assert.equal(d.report.missedClashes.count, dk.file.cases.filter((c: any) => c.truth === 'clash' && c.app === 'noProblem').length);
+});
