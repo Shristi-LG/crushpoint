@@ -69,6 +69,15 @@ export function parse(raw: unknown): Approved | null {
 export function load(): Approved | null { try { return parse(JSON.parse(localStorage.getItem(KEY) ?? 'null')); } catch { return null; } }
 export function store(a: Approved | null) { try { if (a) localStorage.setItem(KEY, JSON.stringify(a)); else localStorage.removeItem(KEY); } catch { /* storage off: the app still works */ } }
 
+/** What the page starts with. A shared link always opens as not approved; a plan already approved in this browser is set aside, never deleted. */
+export const startWith = (shared: Layout | null, saved: Approved | null): { approved: Approved | null; aside: Approved | null } =>
+  shared ? { approved: null, aside: saved } : { approved: saved, aside: null };
+/** The question to ask before anything that would delete an approved plan. */
+export function lossWarning(a: Approved, action: string): string {
+  const n = a.changes.length;
+  return `${action} deletes your approved plan (Plan ${version(a)})${n ? ` and its ${n} accepted change${n > 1 ? 's' : ''}` : ''} from this browser. To keep it, press Cancel and save a day file first. Continue?`;
+}
+
 /** The day file: Plan 1, every accepted change with its time, and the measurements, so the day can carry on
  *  on another computer if this browser is cleared. `summary` is for people reading the file, not for the app. */
 export interface DayFile extends Approved { app: 'crushpoint'; kind: 'day'; format: 1; savedAt: string; plan: number; summary: string[] }

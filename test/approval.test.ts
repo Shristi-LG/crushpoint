@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse, dayFile, readDayFile, dayFileName, savedLine } from '../src/app/approval.ts';
+import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse, dayFile, readDayFile, dayFileName, savedLine, startWith, lossWarning } from '../src/app/approval.ts';
 import { VENUES } from '../src/app/venues.ts';
 const fest = structuredClone(VENUES[0].layout);
 const owned = () => { const l = structuredClone(fest); for (const w of l.walls) if (w.kind) w.owner = 'Ravi'; return l; };
@@ -63,4 +63,16 @@ test('the screen says when the newest plan is not in a day file yet', () => {
   const b = accept(a, { id: 'r', kind: 'rain', label: 'Rain' });
   assert.match(savedLine(b, { plan: 1, at: new Date().toISOString(), approvedAt: a.at }).text, /Plan 2 is not in a file yet/);
   assert.equal(savedLine(b, { plan: 2, at: '', approvedAt: 'another day' }).behind, true, 'a file from another approval does not count');
+});
+test('a shared link opens as not approved, and the saved plan is set aside, not lost', () => {
+  const saved = approve(owned(), []);
+  assert.deepEqual(startWith(fest, saved), { approved: null, aside: saved });
+  assert.deepEqual(startWith(fest, null), { approved: null, aside: null });
+  assert.deepEqual(startWith(null, saved), { approved: saved, aside: null }, 'without a link the approved plan opens as before');
+});
+test('the question before deleting a plan says what is lost', () => {
+  const l = owned(), bar = l.walls.find(w => w.kind === 'barricade')!.name!;
+  const one = approve(l, []), two = accept(one, { id: 'm', kind: 'move', itemId: bar, dx: -1, dy: 0, label: 'moved' });
+  assert.match(lossWarning(one, 'Opening another venue'), /^Opening another venue deletes your approved plan \(Plan 1\) from this browser/);
+  assert.match(lossWarning(two, 'Opening another venue'), /\(Plan 2\) and its 1 accepted change from/);
 });
