@@ -151,8 +151,8 @@ td.bad{color:var(--hot);font-weight:600}
 @media print{
   /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
   .vsheet{font-size:10pt;line-height:1.25;gap:4px}
-  .vsheet>svg{max-height:66mm}
-  .vsheet .qr{width:34mm}
+  .vsheet>svg{max-height:52mm}
+  .vsheet .qr{width:48mm} /* larger squares, easier for a phone to read from paper; the map gives up the height */
   .vhead h2{font-size:20pt}
   .vsheet h3{font-size:12pt;margin:3px 0 1px}
   .vsheet section{gap:3px}

@@ -156,7 +156,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   if (finder) {
     const b = el('progress'); b.id = 'prog'; b.max = 1; b.value = finder.progress; b.setAttribute('aria-label', 'Testing changes');
     p.append(el('p', '', 'Testing every possible change on this crowd…'), b, btn('Stop', 'quiet', () => { finder?.cancel(); finder = null; paint(); }));
-  } else if (!found && !intro) { const b = btn('Find a fix', 'go', find, 'find'); b.disabled = bad; p.append(b); }
+  } else if (!found && !intro) { const b = btn('Find a fix', approved ? 'quiet' : 'go', find, 'find'); b.disabled = bad; p.append(b); } // in an approved plan the desk comes first, so this is not the big button
   if (found) {
     const v = verdict(found), lots = `Best of ${found.tried} changes tested, safest first`;
     if (v === 'calm') p.append(el('h3', '', 'Very little crowding found'), el('p', 'soft', 'Almost nobody was packed tight, whichever way people went, so there is nothing here worth changing. Try more people to see where it starts to fail.'));
