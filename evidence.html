@@ -100,6 +100,19 @@
     <div class="slot"></div>
   </section>
 
+  <section id="fest-event">
+    <h3>The College fest exit event: a weak clash</h3>
+    <p>Two vendors each add a 1 m by 2 m stall against the outside of the exit wall: stall A at x 30 to 31, y 12 to 14, then stall B at x 30 to 31, y 16 to 18. On the app's 20 crowds, stall A alone is 6.7% and 7.7% worse than the approved plan (people who avoid queues, and people who take the shortest way), and stall B alone 8.2% and 7.4%. Together they are 38.5% and 33.3% worse. The app's repair is to <strong>move stall B 1 m down</strong>, which brings it to 10.8% and 10.4%.</p>
+    <p><strong>How strong is it?</strong> Weak, and the repair is close to its limit.</p>
+    <ul>
+      <li>We changed six numbers inside the model, one at a time, 20% up and 20% down. The app still called it a clash in all 12 cases, but sometimes only just. With a weaker push between people, it was over 30% worse on only 7 of 20 crowds for people taking the shortest way. With a shorter push range, it was over 30% worse on only 1 of 20.</li>
+      <li>The repair stayed under 12% in 8 of the 12 cases. In 3 it was only under 15%: more space per person, a longer push range, and quicker reactions. In 1 it did not work: with less space per person, it was 15.2% worse.</li>
+      <li>In rain (our assumption: 30% slower, 10% more space), the clash held (36.3% and 31.4%) and the repair worked (9.6% and 9.7%).</li>
+      <li>The app chose its repair on the same 20 crowds it tested with. So we also ran 50 new crowds. The clash held (38.7% and 33.3%, over 30% worse on 50 and 42 of the 50 crowds), and the repair worked, but only just under the 12% line (11.1% and 10.7%). Nobody was left inside in any case.</li>
+    </ul>
+    <p class="file small soft">From results/fest-app-repair-after-engine-fixes-20261225-155459.json and results/fest-strength-chosen-after-engine-fixes-20261225-162231.json (rules in docs/fest-app-repair-rules.md, written before the run).</p>
+  </section>
+
   <section id="desk">
     <h3>How often does the app miss a problem?</h3>
     <div class="slot"></div>
