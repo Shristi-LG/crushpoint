@@ -133,3 +133,33 @@ td.bad{color:var(--hot);font-weight:600}
 #evidence .untested{font-weight:600;font-size:18px;margin-bottom:0}#evidence .file{margin-top:4px}
 #evidence .slot{display:grid;gap:0}#evidence .slot>*{min-width:0}#evidence .file,#engine-note{overflow-wrap:anywhere}@media(max-width:860px){#evidence .slot table{min-width:520px}}
 .crowd{border-top:1px solid var(--rule);padding-top:12px;margin-top:8px}
+
+/* volunteer sheet (approved plan) */
+.vsheet{gap:10px;font-size:14px}
+.vsheet .vhead{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;background:none;color:var(--ink);padding:0;position:static;border:0;min-height:0;flex-wrap:nowrap}
+.vhead h2{font-size:30px;display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+.vhead p{margin:4px 0 0}
+.vsheet .fill{display:inline-block;min-width:140px;vertical-align:bottom}
+.vsheet .fill.wide{min-width:240px;flex:1}
+.vsheet .fill input{width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;min-height:26px;padding:0 4px;font:inherit}
+.vsheet .qr{margin:0;width:34mm}.vsheet .qr svg{width:100%;height:auto;max-height:none}
+.vsheet p{margin:0}
+.owners-table{width:100%;border-collapse:collapse;font-size:13px}
+.owners-table th,.owners-table td{text-align:left;border-bottom:1px solid #b8c2bc;padding:3px 4px;vertical-align:top}
+.vsheet .limits{border-top:1.5px solid var(--ink);padding-top:6px;font-size:12.5px}
+.vsheet .talk{list-style:none;padding:0}
+@media print{
+  /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
+  .vsheet{font-size:10pt;line-height:1.25;gap:4px}
+  .vsheet>svg{max-height:66mm}
+  .vsheet .qr{width:34mm}
+  .vhead h2{font-size:20pt}
+  .vsheet h3{font-size:12pt;margin:3px 0 1px}
+  .vsheet section{gap:3px}
+  .vsheet .cols{gap:16px}
+  .vsheet ul{gap:2px}
+  .owners-table{font-size:10pt}
+  .owners-table th,.owners-table td{padding:1px 4px}
+  .vsheet .limits{font-size:10pt;padding-top:3px}
+  .vsheet .fill input{min-height:18px}
+}

@@ -11,7 +11,9 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { crowdFor, deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { volunteerSheet } from './volunteer-sheet.ts';
+import { packPlan, unpackPlan } from './plan-link.ts';
 import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
@@ -333,7 +335,11 @@ async function openPlan() {
   try {
     const m = await packed(l), box = $('sheet');
     const close = () => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('planning'); document.getElementById('plan')?.focus(); };
-    playing = false; box.replaceChildren(sheet(l, m, a, close)); box.hidden = false; box.scrollTop = 0; document.body.classList.add('planning'); $('print').focus();
+    // An approved plan gets the volunteer sheet: owners, the change rules and a QR code that opens the plan.
+    const page = approved && !picked
+      ? volunteerSheet({ layout: l, version: version(approved), approvedAt: approved.at, link: location.href.split('#')[0] + '#z=' + await packPlan(l), crowd: crowdFor(approved) }, m, close)
+      : sheet(l, m, a, close);
+    playing = false; box.replaceChildren(page); box.hidden = false; box.scrollTop = 0; document.body.classList.add('planning'); $('print').focus();
     box.onkeydown = e => { if (e.key === 'Escape') close(); };
   } catch { note = 'The plan could not be made. Try again.'; }
   planning = false; paint();
@@ -468,4 +474,6 @@ mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
 if (!shared && approved) { layout = clone(current(approved)); venue.value = 'own'; intro = false; prepareDesk(approved); }
+// A link from the printed sheet's QR code (#z=, compressed). It opens the plan to look at, like a shared link.
+if (location.hash.startsWith('#z=')) unpackPlan(location.hash.slice(3)).then(l => { if (l) { setLayout(l, false); venue.value = 'own'; } else note = 'That link is damaged, so here is an example venue.'; paint(); });
 restart(); headStart(); requestAnimationFrame(frame);

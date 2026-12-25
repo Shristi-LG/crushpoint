@@ -27,6 +27,8 @@ export function deskGhost(): Rect | null {
   const s = tested?.change.kind === 'addStall' ? tested.change.stall : form.kind === 'addStall' && !tested ? form : null;
   return s && [s.x, s.y, s.w, s.h].every(Number.isFinite) && s.w > 0 && s.h > 0 ? { x: s.x, y: s.y, w: s.w, h: s.h } : null;
 }
+/** The crowd number line for this plan version, if it has been found, for the printed sheet. */
+export const crowdFor = (a: Approved) => crowd && crowd.plan === version(a) && !crowd.result.fake ? crowdText(crowd.result) : undefined;
 /** Call when the approval is cleared, so no old answer is left on screen. */
 export function resetDesk() { busy?.ctrl.abort(); busy = null; form = blankForm(); error = ''; tested = null; repair = null; crowd = null; }
 /** Call as soon as a plan is approved or reopened: Plan 1 is tested in the background, so the first change is answered sooner. */

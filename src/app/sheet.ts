@@ -15,7 +15,7 @@ export async function packed(layout: Layout): Promise<PackMap> {
     w.postMessage({ task: 'pack', layout, seed });
   }))));
 }
-function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
+export function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
   const s = svg('svg', { viewBox: `-0.5 -0.5 ${l.width + 1} ${l.height + 1}`, role: 'img', 'aria-label': 'Map of the venue with the places to watch' });
   s.append(svg('rect', { x: 0, y: 0, width: l.width, height: l.height, fill: '#fff', stroke: '#b8c2bc', 'stroke-width': 0.08 }));
   const top = m.minutes.reduce((a, b) => Math.max(a, b), 0) || 1;
