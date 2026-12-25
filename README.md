@@ -64,6 +64,8 @@ The model was tuned on recordings of real people walking through gaps of 3 width
 
 **Weak point: the narrowest gap, 0.9 m.** There the model lets through about 14% fewer people than in reality (1.36 against 1.58 people per second), and in 1 of the 20 crowds people jammed completely and not everyone got out. Results for gaps this narrow are less reliable. That width was used for tuning, so it is not part of the average above.
 
+**A second study.** In a second study with different people (Kretz and others, 2006), our time gaps were 6.6% to 8.9% shorter than real ones. Our model let people through faster than in real life. This covers only two gap widths, 1.0 m and 1.2 m. (`results/kretz-after-engine-fixes-20261225-135540.json`, 20 crowds, both walking habits; rules written before the run in `docs/kretz-test-rules.md`.)
+
 ### Ten layouts we did not design it around
 
 The ten layouts and their pass rules were written before the first run, on 20 December, before we had the idea of clashes. A fix holds up only if it beats no change on all 20 fresh crowds (`results/challenge-after-engine-fixes-20261225-105316.json`, code version `7dfe379`).
@@ -149,5 +151,6 @@ Result files are never overwritten; each records the code version and whether th
 
 - Team: Shristi Choudhary, Krishna Kumari and Suraj Kumar.
 - Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, DOI 10.34735/ped.2006.2 (DFG KL 1873/1-1, SE 1789/1-1).
+- Second study: T. Kretz, A. Grünebohm and M. Schreckenberg, "Experimental study of pedestrian flow through a bottleneck", J. Stat. Mech. (2006) P10014.
 - Model: collision-free speed model, Tordeux, Chraibi and Seyfried (2016).
 - **Projects that inspired us** (we did not copy their code): ExitLab, Bottleneck, Way Out, Nikaas, NorthStar, Breathing Room, CrowdPulse, Pulse and Redline. They simulate crowds in the browser and test one change at a time; CrushPoint looks at clashes between different people's changes.
