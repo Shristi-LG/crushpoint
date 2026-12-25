@@ -1,0 +1,10 @@
+{
+  "name": "two 1 x 2 m stalls against the outside of the exit wall, at x 30 to 31, y 12 to 14 and y 16 to 18; repair: slide the first stall 1.5 m right (x 31.5 to 32.5)",
+  "chosenBy": "results/gaps-after-engine-fixes-20261225-133108.json on c/unchecked-clashes (festChoice): every gap at least 1 m in the clash and after the repair (narrowest 1.2 m); each alone under 12% worse; together over 30% worse in both habits on crowds 6001 to 6020; repair under 12%",
+  "first": { "id": "stall-a", "kind": "addStall", "stall": { "x": 30, "y": 12, "w": 1, "h": 2, "name": "stall A" }, "owner": "stall vendor", "label": "Stall A, 1 x 2 m at x 30 to 31, y 12 to 14" },
+  "second": { "id": "stall-b", "kind": "addStall", "stall": { "x": 30, "y": 16, "w": 1, "h": 2, "name": "stall B" }, "owner": "stall vendor", "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18" },
+  "repaired": [
+    { "id": "stall-a", "kind": "addStall", "stall": { "x": 31.5, "y": 12, "w": 1, "h": 2, "name": "stall A" }, "owner": "stall vendor", "label": "Stall A slid 1.5 m right, x 31.5 to 32.5, y 12 to 14" },
+    { "id": "stall-b", "kind": "addStall", "stall": { "x": 30, "y": 16, "w": 1, "h": 2, "name": "stall B" }, "owner": "stall vendor", "label": "Stall B, 1 x 2 m at x 30 to 31, y 16 to 18" }
+  ]
+}

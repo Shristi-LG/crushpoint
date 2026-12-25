@@ -38,3 +38,7 @@ All three jobs run from one fixed code version: `main` at `7dfe379` plus the cla
 ## Time limits
 
 The jobs run one after another (1, 2, 3). No job starts more than 3 hours after the first one started. A job still running at 3 hours may finish, up to 4 hours in total; then it is stopped, whatever is complete is saved and marked incomplete, and the scheduled task is removed. If a job fails, the reason is saved and the next job runs.
+
+## Added 25 Dec, about 13:35: strength of the chosen College fest exit clash
+
+Written before running. The clash chosen by the rule (see the c/unchecked-clashes rules, "choosing the best College fest exit clash") is in `data/fest-chosen-clash.json`: two 1 x 2 m stalls against the outside of the exit wall, at x 30 to 31, y 12 to 14 and y 16 to 18. Repair: stall A slid 1.5 m right. The same 15 cases as job 1 (12 settings, rain, engine as it is on 7001 to 7020) and 50 new crowds (9001 to 9050), with the app's own applyChanges, judge and under: `node scripts/fest-strength.ts --clash data/fest-chosen-clash.json --run-id <id>`. Results: `results/fest-strength-chosen-after-engine-fixes-*.json`.
