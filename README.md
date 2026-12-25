@@ -50,6 +50,7 @@ Each change alone stays under 15% worse. Together they are more than 30% worse o
 - **Changing the model's own numbers:** we changed six numbers inside the model, one at a time, 20% up and 20% down. The clash was more than 30% worse on all 20 crowds, in both ways of walking, in all 12 cases (`results/temple-settings-after-engine-fixes-20261224-200952.json`).
 - **Rain** (our own assumption: 30% slower walking, 10% more space between people): together the two changes are 91.3% and 100.9% worse than the approved plan in rain (`results/temple-rain-after-engine-fixes-20261224-202041.json`).
 - **The smallest repair:** sliding the stall 2.5 m along the lane brings it to 3.4% and 10.9% worse than the approved plan.
+- **The guided example in the app goes stall first, then barrier**, so the app suggests "move the shoe-stall barrier 2 m up". The 2.5 m stall slide is what it suggests for the other order, barrier first.
 
 ### Weak points
 
@@ -131,7 +132,7 @@ Node 24 or later (Node 22.19 also works for us). `npm install`, then `npm run de
 | `npm run validate` | Compare with real crowd recordings; writes `data/validation.json` (add `-- --crowds 20 --tag <name>` to save a dated file in `results/` instead) |
 | `npm run results:all -- --tag <name>` | Re-run every Temple lane result set on 20 crowds and save dated files in `results/` |
 | `node scripts/results.ts <set>` | Re-run one result set (sets are listed in `scripts/result-sets.ts`) |
-| `node scripts/summarise.ts --tag <name>` | Make the small summary file the evidence page reads |
+| `node scripts/summarise.ts --tag <name>` | Make the small summary file the evidence page reads (run `npm run results:all -- --tag <name>` first: it makes the index file this reads) |
 | `node scripts/challenge.ts` | Test on ten layouts; writes `data/challenge.json` (same `--crowds` and `--tag` options) |
 | `node scripts/scout.ts --tag <name> --workers 10` | Clash search on every map (about 4 hours on 10 cores; `--resume <runId>` continues a stopped run) |
 | `node scripts/desk-check.ts --cases-file results/desk-check-cases-20261225.json --count 200 --tag <name> --workers 10` | Wrong-answer test (about 1.5 hours on 10 cores; rules in `scripts/desk-check-rules.md`) |
