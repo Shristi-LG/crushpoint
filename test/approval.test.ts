@@ -64,6 +64,14 @@ test('the screen says when the newest plan is not in a day file yet', () => {
   assert.match(savedLine(b, { plan: 1, at: new Date().toISOString(), approvedAt: a.at }).text, /Plan 2 is not in a file yet/);
   assert.equal(savedLine(b, { plan: 2, at: '', approvedAt: 'another day' }).behind, true, 'a file from another approval does not count');
 });
+test('the Temple lane event opens approved, with every owner, ready for the desk', async () => {
+  const { READY, openReady } = await import('../src/app/ready-events.ts');
+  const a = openReady(READY.find(r => r.id === 'ready-temple')!);
+  assert.deepEqual(approvalProblems(a.plan1), [], 'no missing names or owners');
+  assert.equal(scaleCheck(a.measures).ok, true);
+  assert.equal(version(a), 1); assert.equal(a.ready, 'ready-temple');
+  assert.equal(parse(JSON.parse(JSON.stringify(a)))!.ready, 'ready-temple', 'kept after a reload');
+});
 test('a shared link opens as not approved, and the saved plan is set aside, not lost', () => {
   const saved = approve(owned(), []);
   assert.deepEqual(startWith(fest, saved), { approved: null, aside: saved });
@@ -75,4 +83,29 @@ test('the question before deleting a plan says what is lost', () => {
   const one = approve(l, []), two = accept(one, { id: 'm', kind: 'move', itemId: bar, dx: -1, dy: 0, label: 'moved' });
   assert.match(lossWarning(one, 'Opening another venue'), /^Opening another venue deletes your approved plan \(Plan 1\) from this browser/);
   assert.match(lossWarning(two, 'Opening another venue'), /\(Plan 2\) and its 1 accepted change from/);
+});
+test('both examples open approved, with made-up owners on every item', async () => {
+  const { READY, openReady } = await import('../src/app/ready-events.ts');
+  assert.deepEqual(READY.map(r => r.id), ['ready-temple', 'ready-fest']);
+  for (const r of READY) { const a = openReady(r); assert.deepEqual(approvalProblems(a.plan1), [], r.id); }
+});
+test('the Temple lane steps: the barrier first, then the stall, each owner named, and no result given away', async () => {
+  const { EXAMPLE, READY, openReady, stepAt } = await import('../src/app/ready-events.ts');
+  const { blankForm, toChange } = await import('../src/app/desk-text.ts');
+  assert.equal(EXAMPLE, 'Example: made-up venue, owners and measurements');
+  const r = READY.find(q => q.id === 'ready-temple')!, plan = openReady(r);
+  const [move, stall] = r.steps.map((s, i) => toChange({ ...blankForm(), ...s.form }, plan.plan1, `s${i}`));
+  assert.ok(move.kind === 'move' && move.itemId === 'the shoe-stall barrier' && move.dx === 3 && move.dy === 0 && move.owner === 'Traffic police');
+  assert.equal(plan.plan1.walls.find(w => w.name === 'the shoe-stall barrier')!.owner, 'Traffic police');
+  assert.ok(stall.kind === 'addStall'); assert.deepEqual(stall.stall, { x: 28.5, y: 12, w: 1, h: 2, name: 'flower stall', owner: 'Meena' });
+  const one = accept(plan, move), both = accept(one, stall);
+  assert.equal(stepAt(r, plan), 0, 'step 2 waits for step 1');
+  assert.equal(stepAt(r, accept(plan, stall)), 0);
+  assert.equal(stepAt(r, one), 1);
+  assert.equal(stepAt(r, both), 2);
+  assert.equal(stepAt(r, undoLast(both)), 1, 'undoing a change brings its step back');
+  for (const q of READY) {
+    for (const s of q.steps) assert.doesNotThrow(() => current(accept(openReady(q), toChange({ ...blankForm(), ...s.form }, openReady(q).plan1, 'x'))));
+    for (const t of [q.story, ...q.steps.map(s => s.text)]) assert.doesNotMatch(t, /clash|worse|no problem|%/i);
+  }
 });
