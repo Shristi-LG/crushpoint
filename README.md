@@ -17,7 +17,7 @@ An event layout gets approved. Then, on the day, different people make small cha
 - **Draw the place:** walls, barricades, gates, exits, stalls (solid boxes with real size) and crowd areas, or trace over a floor plan. Save to a file or share a link.
 - **Watch the crowd:** dots walk out; red marks where people are packed tight (4 or more people per square metre).
 - **Find a fix:** tests every single barricade move, removal and gate opening, re-tests the best five on new random crowds, with people avoiding queues and with everyone taking the shortest way, and shows before and after.
-- **Printable plan:** one A4 page for volunteers with the map, the spots to watch and what to do.
+- **Printed volunteer sheet:** one A4 page for an approved plan, with the map, the spots to watch, the owner of every item, the change rules and a QR code that opens the plan.
 - **Does it work?** a page with the evidence and the limits.
 - **Approve a plan as Plan 1**, with an owner's name or role for every stall, gate and barrier. Once approved, the plan is locked.
 - **The change desk** for the control room: enter a change before it is made, and CrushPoint tests it on the site as it is now, with all earlier changes, against Plan 1. The answer is "no problem found" (up to 15% worse), "borderline" (15 to 30% worse: stop until the safety officer decides) or "clash" (more than 30% worse: stop), with the items and owners involved and the smallest repair. It also says when a change leaves a gap under 1 m.
