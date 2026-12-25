@@ -142,7 +142,7 @@ Result files are never overwritten; each records the code version and whether th
 
 - TypeScript and Vite; Node.js for tests and result scripts.
 - Barlow and Barlow Condensed fonts (Fontsource).
-- Cloudflare Pages for hosting.
+- Cloudflare Workers for hosting.
 - GitHub for code and pull requests.
 - **Claude (Anthropic), through Claude Code**, helped write code, tests, result scripts and text. Every number we quote comes from a saved result file, not from an AI. CrushPoint itself uses no AI service: every answer comes from the crowd simulation.
 
