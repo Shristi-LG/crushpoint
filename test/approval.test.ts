@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse, dayFile, readDayFile, dayFileName, savedLine } from '../src/app/approval.ts';
+import { approvalProblems, ownersIn, measurable, scaleCheck, approve, accept, undoLast, version, current, parse, dayFile, readDayFile, dayFileName, savedLine, startWith, lossWarning } from '../src/app/approval.ts';
 import { VENUES } from '../src/app/venues.ts';
 const fest = structuredClone(VENUES[0].layout);
 const owned = () => { const l = structuredClone(fest); for (const w of l.walls) if (w.kind) w.owner = 'Ravi'; return l; };
@@ -71,4 +71,21 @@ test('the Temple lane event opens approved, with every owner, ready for the desk
   assert.equal(scaleCheck(a.measures).ok, true);
   assert.equal(version(a), 1); assert.equal(a.ready, 'ready-temple');
   assert.equal(parse(JSON.parse(JSON.stringify(a)))!.ready, 'ready-temple', 'kept after a reload');
+});
+test('a shared link opens as not approved, and the saved plan is set aside, not lost', () => {
+  const saved = approve(owned(), []);
+  assert.deepEqual(startWith(fest, saved), { approved: null, aside: saved });
+  assert.deepEqual(startWith(fest, null), { approved: null, aside: null });
+  assert.deepEqual(startWith(null, saved), { approved: saved, aside: null }, 'without a link the approved plan opens as before');
+});
+test('the question before deleting a plan says what is lost', () => {
+  const l = owned(), bar = l.walls.find(w => w.kind === 'barricade')!.name!;
+  const one = approve(l, []), two = accept(one, { id: 'm', kind: 'move', itemId: bar, dx: -1, dy: 0, label: 'moved' });
+  assert.match(lossWarning(one, 'Opening another venue'), /^Opening another venue deletes your approved plan \(Plan 1\) from this browser/);
+  assert.match(lossWarning(two, 'Opening another venue'), /\(Plan 2\) and its 1 accepted change from/);
+});
+test('both examples open approved, with made-up owners on every item', async () => {
+  const { READY, openReady } = await import('../src/app/ready-events.ts');
+  assert.deepEqual(READY.map(r => r.id), ['ready-temple', 'ready-fest']);
+  for (const r of READY) { const a = openReady(r); assert.deepEqual(approvalProblems(a.plan1), [], r.id); assert.match(r.story, /made-up owners/); }
 });

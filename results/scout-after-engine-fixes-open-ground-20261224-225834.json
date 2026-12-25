@@ -1,0 +1,152 @@
+{
+ "what": "Clash scout: candidates only. Person A's findClashes is the real tool.",
+ "format": 2,
+ "tag": "after-engine-fixes",
+ "note": null,
+ "createdAt": "2026-12-24T17:46:06.866Z",
+ "workers": 10,
+ "node": "v22.19.0",
+ "git": {
+  "commit": "574ee91c03776c6c4c5eefc7a7888fcd1718833d",
+  "branch": "c/clash-scout",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "rules": {
+  "singleUnderPct": 12,
+  "clashOverPct": 30,
+  "clashMinPersonMinutes": 30,
+  "confirmAloneUnderPct": 15,
+  "minPassShare": 0.2,
+  "repairMinPassShare": 0.01,
+  "spotSpacing": 1,
+  "pickingHistory": "Changed after a failed test: on 24 Dec the first Temple lane test missed our known barrier and stall clash, because stall spots were picked 3 m apart before being tested alone, so one spot that was bad alone blocked the good spots next to it. Since then every spot is tested alone first, spacing applies only among spots that are fine alone, and spots against walls are included. At the same time we found that \"20% of the crowd passes\" had been measured per 0.5 m square, not over the whole stall spot, so wide venues had no stall spots at all; it is now measured over the whole 1 x 2 m spot, as the rule says. The clash rules were not changed and the known example was not added by hand. The failed test is saved as results/scout-test-temple-lane-20261224-205549.json.",
+  "repairUnderPct": 12,
+  "repairCloseUnderPct": 15,
+  "stallPositionsPerDirection": 10,
+  "screenSeeds": [
+   5001,
+   5002,
+   5003
+  ],
+  "confirmSeeds": [
+   6001,
+   6002,
+   6003,
+   6004,
+   6005,
+   6006,
+   6007,
+   6008,
+   6009,
+   6010,
+   6011,
+   6012,
+   6013,
+   6014,
+   6015,
+   6016,
+   6017,
+   6018,
+   6019,
+   6020
+  ],
+  "trafficSeed": 4999,
+  "topPerVenue": 5,
+  "repairSteps": [
+   0.5,
+   1,
+   1.5,
+   2,
+   2.5,
+   3,
+   3.5,
+   4
+  ],
+  "inWords": [
+   "Single changes: each barrier moved 1, 2 or 3 m in four directions, each shut gate opened, each exit locked when there is another, and 1 x 2 m stalls (engine stalls, both ways round).",
+   "Stall spots: every spot on a 0.5 m grid where at least 20% of the crowd passes is tested alone first. Then, among spots that are fine alone, up to 10 each way are picked, half against a wall and half in the open, busiest first, at least 1 m apart.",
+   "Skipped: changes that stand on a wall, a stall, an exit, the starting crowd area, or (in pairs) the other item. Touching is allowed, as in the engine.",
+   "Kept alone: less than 12% worse than the approved plan in both habits on 3 crowds, nobody left inside.",
+   "Pairs: only two different items. Candidate: more than 30% AND at least 30 person-minutes worse in both habits on 3 crowds.",
+   "Blocked: a pair that leaves people inside (or with no way out at all). Listed apart, not re-tested.",
+   "Confirmed: on 20 new crowds the pair is still more than 30% and at least 30 person-minutes worse in both habits, nobody left inside, and each change alone is less than 15% worse in both habits.",
+   "Repair: slide a stall of the pair (it must stay where at least 1% of the crowd walks, so it is not pushed outside), or move a moved barrier further, 0.5 to 4 m in four directions; screened on 3 crowds, the 3 smallest that pass checked on the same 20 crowds. Smallest under 12% in both habits; else under 15% (close to the limit); else no repair found. Opening a gate or locking an exit cannot be done a little, so they get no repair.",
+   "Locking an exit removes it as a destination; the opening itself stays in the map. Opening a gate uses the engine's \"open\" flag.",
+   "Distance: metres between the two items (stall centre, moved barrier middle, gate middle, exit centre)."
+  ]
+ },
+ "score": "Person-minutes spent at 4 or more people per m2. Lower is better.",
+ "venue": {
+  "venue": "Open ground",
+  "testLayout": true,
+  "people": 500,
+  "minutes": 0,
+  "approved": {
+   "screenMean": {
+    "avoidQueues": 0,
+    "shortestWay": 0
+   },
+   "confirmMean": null
+  },
+  "singlesTested": 2,
+  "singlesKept": 2,
+  "stallSpots": {
+   "tested": 0,
+   "fineAlone": 0,
+   "againstWall": 0,
+   "picked": 0
+  },
+  "skipped": {
+   "barrier move overlaps the crowd area": 12
+  },
+  "singles": [
+   {
+    "change": "Lock exit 1 (x 47 to 50, y 0 to 36)",
+    "item": "exit:0",
+    "kept": true,
+    "worsePct": [
+     0,
+     0
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   },
+   {
+    "change": "Lock exit 2 (x 0 to 3, y 0 to 36)",
+    "item": "exit:1",
+    "kept": true,
+    "worsePct": [
+     0,
+     0
+    ],
+    "peopleLeft": 0,
+    "noWayOut": false
+   }
+  ],
+  "pairsTested": 1,
+  "candidates": 0,
+  "blockedPairs": 1,
+  "confirmedClashes": 0,
+  "rechecks": [],
+  "allCandidates": [],
+  "blocked": [
+   {
+    "changes": [
+     "Lock exit 1 (x 47 to 50, y 0 to 36)",
+     "Lock exit 2 (x 0 to 3, y 0 to 36)"
+    ],
+    "distanceM": 47,
+    "mean": [
+     null,
+     null
+    ],
+    "worsePct": null,
+    "peopleLeft": 3000,
+    "noWayOut": true
+   }
+  ]
+ },
+ "runId": "20261224-225834"
+}

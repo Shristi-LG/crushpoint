@@ -12,10 +12,11 @@ import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
 import { crowdFor, deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { clashBox, syncClashes } from './clash-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
 import { READY, openReady } from './ready-events.ts';
 import { packPlan, unpackPlan } from './plan-link.ts';
-import { dayFile, dayFileName, readDayFile, loadSaved, storeSaved, savedLine } from './approval.ts';
+import { dayFile, dayFileName, readDayFile, startWith, lossWarning, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -30,7 +31,8 @@ let applied: Applied | null = null, planning = false, intro = false;
 const BLANK: Layout = { width: 40, height: 30, walls: [], exits: [], spawns: [] };
 let ahead: Finder | null = null, aheadTimer = 0; // a search started before anyone asked for it
 // Approval: Plan 1 is frozen once approved; changes on the day are compared with it.
-let approved: Approved | null = load(), approving = false, unlockAsk = false;
+// aside: the approved plan saved in this browser while a shared link is open. Never set together with `approved`.
+let approved: Approved | null = null, aside: Approved | null = null, approving = false, unlockAsk = false, venueShown = '';
 const noMeasure = (): Measure => ({ item: '', drawn: 0, real: NaN });
 let measures: Measure[] = [noMeasure(), noMeasure()];
 const LOCKED = 'This plan is approved. Make changes through the change desk, so they are tested against Plan 1.';
@@ -81,13 +83,10 @@ const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
 for (const r of READY) venue.add(new Option(r.name, r.id));
 venue.onchange = () => {
+  if (approved && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
-  const ready = READY.find(r => r.id === venue.value);
-  if (ready) { // a ready-made event replaces any approval, and leaves "My layout" untouched
-    resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
-    setLayout(clone(current(approved)), false); venue.value = ready.id; note = ready.story; setMode('run'); return;
-  }
-  if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was cleared because you opened another venue.'; }
+  if (READY.some(r => r.id === venue.value)) { openExample(venue.value, true); return; }
+  if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
 };
@@ -117,14 +116,17 @@ const GUIDE = 'This only works if volunteers send people both ways.';
 const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n, s.stranded, layout.exits.length); };
 
 function paint() {
+  syncClashes(approved);
   const p = document.createDocumentFragment(), bad = issues(), alert = note ? el('p', 'warn', note) : null;
   if (alert) { alert.setAttribute('role', 'alert'); p.append(alert); note = ''; }
+  if (aside) p.append(el('div', 'stack', '', el('p', 'soft', `This layout is not approved. Your approved plan (Plan ${version(aside)}) is still saved in this browser.`), btn('Go back to my approved plan', '', backToPlan, 'back-to-plan')));
   if (bad.length) p.append(el('div', 'warn', '', ...bad.map(b => el('p', '', b))));
   if (mode === 'edit') editPanel(p); else runPanel(p, bad.length > 0);
   panel.replaceChildren(p); alert?.scrollIntoView({ block: 'nearest' });
   $('play').textContent = worlds.every(w => w.done) ? 'Replay' : playing ? 'Pause' : 'Play';
   $('tools').hidden = mode !== 'edit' || !!approved; // no drawing tools on a locked plan
-  const t = $('plantag'); t.hidden = !approved; t.textContent = approved ? `Plan ${version(approved)} approved` : '';
+  venueShown = venue.value; // what the menu goes back to if someone cancels
+  const t = $('plantag'); t.hidden = !approved; t.textContent = approved ? `Plan ${version(approved)} approved${approved.ready ? ' · example' : ''}` : '';
   live();
 }
 function runPanel(p: DocumentFragment, bad: boolean) {
@@ -136,7 +138,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
     if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
-      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
+      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Try the example: an approved plan at the change desk', 'quiet', () => openExample('ready-temple'), 'try-example'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
     p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list);
@@ -165,7 +167,7 @@ function runPanel(p: DocumentFragment, bad: boolean) {
   const proof = el('a', '', 'See the evidence and the limits'); proof.href = 'evidence.html'; proof.target = '_blank'; proof.rel = 'noopener';
   p.append(el('details', '', '', el('summary', '', 'How far to trust this'),
     el('p', 'small', '“Packed tight” means 4 or more people per square metre around someone.'),
-    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 4.8% on average.'),
+    el('p', 'small', 'Tested against recordings of real people walking through gaps: on seven widths it was not tuned on, flow was off by 5.3% on average.'),
     el('p', 'small', 'People here move away from slow queues when another way looks quicker, but they guess the wait too low. Every fix is also tested with everyone taking the shortest way.'),
     el('p', 'small', 'Those crowds were calm and about 180 strong. Pushing, falling and panic are not modelled, so real danger can be higher. This is a planning aid, not a safety certificate. Have a qualified person check your plan.'),
     el('p', 'small', '', proof),
@@ -233,17 +235,37 @@ function okToShare(what: string): boolean {
   const who = ownersIn(layout);
   return !who.length || confirm(`This ${what} includes owner names (${who.slice(0, 3).join(', ')}${who.length > 3 ? ', …' : ''}). Share it only with your team. Continue?`);
 }
+/** Before a new approval takes the place of the one set aside. */
+const okToReplace = (action: string) => !aside || confirm(lossWarning(aside, action));
+/** The shared link has been dealt with: forget it, so a reload opens the approved plan. */
+function dropLink() { aside = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
+function backToPlan() {
+  approved = aside; dropLink(); resetDesk(); approving = false; undo = []; image = null; prepareDesk(approved!);
+  setLayout(clone(current(approved!)), false); venue.value = 'own'; setMode('run');
+}
+/** Opens a ready-made example: Plan 1 approved, made-up owners. It replaces an approved plan only after asking, and leaves "My layout" alone.
+ *  asked: the venue menu has already asked about the approved plan. */
+function openExample(id: string, asked = false) {
+  const ready = READY.find(r => r.id === id)!;
+  if (!asked && approved && !confirm(lossWarning(approved, 'Opening the example'))) return;
+  if (!okToReplace('Opening the example')) { venue.value = venueShown; return; }
+  undo = []; image = null; sel = null;
+  dropLink(); resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
+  setLayout(clone(current(approved)), false); venue.value = ready.id; note = ready.story; setMode('run');
+}
 function unlock() { resetDesk(); approved = null; store(null); unlockAsk = false; approving = false; paint(); }
 /** Approve the layout as Plan 1: every barricade and gate needs an owner, and two real measurements must match the map. */
 function approvalBox(): HTMLElement {
   const box = el('section', 'stack approval');
   if (approved) {
     const n = version(approved), ul = el('ul', 'owners');
+    if (approved.ready) box.append(el('p', 'example', 'Example plan: the owners are made up.'));
     box.append(el('h3', '', `Plan ${n} approved`), el('p', 'soft', `Plan 1 approved ${when(approved.at)}. ${n > 1 ? `${n - 1} change${n > 2 ? 's' : ''} accepted since.` : 'No changes since.'} Every change is compared with Plan 1.`));
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
     box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
+    box.append(clashBox(approved, paint));
     box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) venue.value = a.ready; }, paint));
     return box;
   }
@@ -272,7 +294,7 @@ function approvalBox(): HTMLElement {
   });
   const chk = scaleCheck(measures), filled = measures.filter(m => m.item && Number.isFinite(m.real)).length;
   if (filled >= 2) box.append(el('p', chk.ok ? 'soft' : 'warn', chk.message));
-  const go = btn('Approve as Plan 1', 'go', () => { approved = approve(layout, measures.map(m => ({ ...m }))); store(approved); prepareDesk(approved); approving = false; measures = [noMeasure(), noMeasure()]; paint(); }, 'approve-go');
+  const go = btn('Approve as Plan 1', 'go', () => { if (!okToReplace('Approving this layout')) return; dropLink(); approved = approve(layout, measures.map(m => ({ ...m }))); store(approved); prepareDesk(approved); approving = false; measures = [noMeasure(), noMeasure()]; paint(); }, 'approve-go');
   go.disabled = need.length > 0 || !chk.ok || issues().length > 0;
   box.append(go, btn('Cancel', 'quiet', () => { approving = false; paint(); }));
   return box;
@@ -306,7 +328,8 @@ async function openDay(f: File) {
   let a: Approved | null = null;
   try { a = readDayFile(JSON.parse(await f.text())); } catch { /* reported below */ }
   if (!a) { note = 'That is not a CrushPoint day file, or it is damaged.'; paint(); return; }
-  resetDesk(); approved = a; store(a); approving = false; undo = []; prepareDesk(a);
+  if (!okToReplace('Opening this day file')) return;
+  dropLink(); resetDesk(); approved = a; store(a); approving = false; undo = []; prepareDesk(a);
   storeSaved({ plan: version(a), at: new Date().toISOString(), approvedAt: a.at }); // the file just opened holds this plan
   setLayout(clone(current(a))); note = `Day file opened: Plan ${version(a)}, first approved ${when(a.at)}.`; paint();
 }
@@ -479,8 +502,12 @@ function frame(now: number) {
 }
 mark();
 const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
+({ approved, aside } = startWith(shared, load()));
 if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
-if (!shared && approved) { layout = clone(current(approved)); venue.value = approved.ready ?? 'own'; intro = false; prepareDesk(approved); }
-// A link from the printed sheet's QR code (#z=, compressed). It opens the plan to look at, like a shared link.
-if (location.hash.startsWith('#z=')) unpackPlan(location.hash.slice(3)).then(l => { if (l) { setLayout(l, false); venue.value = 'own'; } else note = 'That link is damaged, so here is an example venue.'; paint(); });
+if (approved) { layout = clone(current(approved)); venue.value = approved.ready ?? 'own'; intro = false; prepareDesk(approved); }
+// A link from the printed sheet's QR code (#z=, compressed). Like a shared link: it opens as not approved, and a saved plan is set aside.
+if (location.hash.startsWith('#z=')) unpackPlan(location.hash.slice(3)).then(l => {
+  if (l) { resetDesk(); ({ approved, aside } = startWith(l, approved)); setLayout(l, false); venue.value = 'own'; } else note = 'That link is damaged, so here is an example venue.';
+  paint();
+});
 restart(); headStart(); requestAnimationFrame(frame);

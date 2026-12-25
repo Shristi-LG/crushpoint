@@ -163,3 +163,4 @@ td.bad{color:var(--hot);font-weight:600}
   .vsheet .limits{font-size:10pt;padding-top:3px}
   .vsheet .fill input{min-height:18px}
 }
+.example{background:#e7f1fb;border:1.5px solid #8fb8de;border-radius:6px;padding:6px 10px;font-weight:600;font-size:14px}

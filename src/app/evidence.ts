@@ -14,6 +14,7 @@ function showFit(fit: any) {
 const { rows, summary } = fit as { rows: any[]; summary: any }, held = rows.filter(r => r.heldOut), tuned = rows.filter(r => !r.heldOut);
 $('fit').textContent = `We tuned the simulation on ${tuned.length} gap widths, then checked it on ${held.length} others from the same experiment. On those ${held.length}, it was off by ${summary.heldOutFlowErrorPct}% on average for how fast people get through, and ${summary.heldOutDensityErrorPct}% for how tightly they pack.`;
 const first = rows[0]; $('narrow').textContent = `${Math.round((1 - first.simFlow / first.realFlow) * 100)}%`;
+$('narrow-jam').textContent = first.jams > 0 ? `In ${first.jams} of ${summary.seeds} crowds at this gap, people jammed completely and not everyone got out. ` : '';
 $('fit-table').append(table(['Gap', 'Used for', 'Real, people/s', 'Simulated, people/s', 'Real, people/m²', 'Simulated, people/m²'],
   rows.map(r => [`${r.width.toFixed(1)} m`, r.heldOut ? 'Checking' : 'Tuning', r.realFlow.toFixed(2), r.simFlow.toFixed(2), r.realDensity.toFixed(1), r.simDensity.toFixed(1)]), `Simulated values are the mean of ${summary.seeds} random crowds`));
 
@@ -179,8 +180,77 @@ async function results() {
     slot('fallen').children[1].append(habitTable([['Fallen person', fa], ['Fallen person, barrier moved', fb], ['Fallen person, stall added', fs]], 'Compared with the approved plan without the fallen person'));
   } else untested('fallen', why);
 
-  // not run yet on the new engine
-  if (!fine || !s.scout) untested('scout', 'We are testing many small changes in every example venue and test layout, alone and in pairs, to find clashes nobody planned. Venues where nothing is found will be listed too.');
-  if (!fine || !s.deskCheck) untested('desk', 'We will compare the app’s answers with answers from many more crowds, to count how often it says “no problem found” when there is a real problem. This checks the app against its own model, not against real life.');
+  // the clash search and the wrong-answer test: each must carry a clean commit
+  const clean = (x: any) => x && x.git && x.git.uncommittedChanges === false;
+  if (fine && clean(s.scout)) showScout(s.scout as any);
+  else untested('scout', 'We are testing many small changes in every example venue and test layout, alone and in pairs, to find clashes nobody planned. Venues where nothing is found will be listed too.');
+  if (fine && clean(s.deskCheck)) showDesk(s.deskCheck as any);
+  else untested('desk', 'We will compare the app’s answers with answers from many more crowds, to count how often it says “no problem found” when there is a real problem. This checks the app against its own model, not against real life.');
+}
+
+const pct = (n: number | null) => n === null ? 'no crowding before' : `${n > 0 ? '+' : ''}${Math.round(n)}%`;
+const both = (p: (number | null)[]) => `${pct(p[0])} / ${pct(p[1])}`;
+const pct1 = (n: number | null) => n === null ? 'no crowding before' : `${n > 0 ? '+' : ''}${n.toFixed(1)}%`;
+const both1 = (p: (number | null)[]) => `${pct1(p[0])} / ${pct1(p[1])}`;
+const list = (xs: string[]) => xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs.at(-1)}`;
+const num = (n: number) => n.toLocaleString('en-GB');
+
+function showScout(c: any) {
+  const m = c.perMap as any[], notRechecked = c.suspected - c.rechecked, failed = (c.failed ?? []) as any[];
+  const noSpots = m.filter(x => x.stallSpots === 0).map(x => x.venue);
+  const rep = c.repairs ?? { under12: m.reduce((a, x) => a + x.repairs.under12, 0), close: 0, of: c.confirmed };
+  const top = m.filter(x => x.best).sort((a, b) => Math.min(...b.best.worsePct) - Math.min(...a.best.worsePct))[0];
+  const by = (r: string) => failed.filter(f => f.reason === r), under = by('underLine'), alone = by('aloneTooBig'), inside = by('leftInside');
+  const lows = under.map(f => Math.min(...f.together)), g = c.gaps;
+  const why = [
+    under.length ? `${under.length} ${under.length === 1 ? 'was' : 'were'} just under the 30% line together (${lows.length > 1 ? `${Math.min(...lows).toFixed(1)}% to ${Math.max(...lows).toFixed(1)}%` : `${lows[0].toFixed(1)}%`} in at least one way of walking)` : '',
+    alone.length ? `${alone.length} failed because one of the two changes was already 15% or more worse on its own, so it is a problem alone, not a clash` : '',
+    inside.length ? `${inside.length} left people inside, which is a blockage, not a clash` : '',
+  ].filter(Boolean);
+  const alsoAlone = under.filter(f => f.aloneTooBig).length;
+  slot('scout').replaceChildren(
+    el('p', 'We tried many small changes in each example venue and test layout: moving a barrier 1 to 3 m, adding a 1 m by 2 m stall, opening a shut gate, or locking an exit. Each change was first tested alone. Then we tried pairs of changes that were each fine alone.'),
+    el('p', notRechecked === 0
+      ? `${num(c.pairsTested)} pairs tested on ${c.maps} maps. All ${c.suspected} suspected clashes were re-checked on ${c.recheckCrowds} new crowds. ${c.confirmed} were confirmed, on ${c.mapsWithClash.length} of the ${c.maps} maps, and ${failed.length} failed.`
+      : `${num(c.pairsTested)} pairs tested on ${c.maps} maps. ${c.rechecked} suspected clashes were re-checked on ${c.recheckCrowds} new crowds, and ${c.confirmed} were confirmed, on ${c.mapsWithClash.length} of the ${c.maps} maps. ${notRechecked} were not re-checked.`),
+    el('p', `${c.recheck ? `The first run re-checked at most ${c.topPerMap} per map; the other ${c.recheck.rechecked} were re-checked later with the same rule and the same crowds. ` : ''}${why.length ? `Why ${failed.length} failed: ${why.join('; ')}.${alsoAlone ? ` ${alsoAlone} of those under the line also had a change that was 15% or more worse alone.` : ''}` : ''}`),
+    el('p', `No clash found on: ${list(c.mapsWithNone)}.${noSpots.length ? ` ${list(noSpots)} had no spot busy enough for a stall, so only barrier and gate changes were tried there.` : ''}`),
+    el('p', `Confirmed means: more than 30% worse in both ways of walking on the new crowds, everyone still gets out, and each change alone is less than 15% worse. ${c.leftPeopleInside} other pairs left people inside; we list them apart and did not re-check them.`),
+    el('div', '', 'scroll'),
+    el('p', `A repair under 12% was found for ${rep.under12} of the ${c.confirmed} confirmed clashes (sliding a stall or moving a barrier a little further, 0.5 to 4 m).${rep.close ? ` For the other ${rep.close}, the best repair is only “close to the limit” (12% to 15% worse in one way of walking).` : ''}${top ? ` The biggest: on the ${top.venue}, ${top.best.changes.join(' plus ').toLowerCase()} scored ${both(top.best.worsePct)} together, while each alone was under 15%.${top.best.repair ? ` Repair: ${top.best.repair.label.toLowerCase()}, ${both(top.best.repair.worsePct)}.` : ''}` : ''}`),
+    ...(g ? [el('p', `Narrow gaps: ${g.under09} of the ${g.of} confirmed clashes leave a gap under 0.9 m (${g.inClash} in the clash, ${g.afterRepair} after the repair; in ${g.betweenItems} the gap is between the two changed items). Our model is less reliable in gaps this narrow, so these results are less reliable. The narrow gaps are ${g.sizes[0]} m to ${g.sizes.at(-1)} m. In ${g.allAtLeast1m} clashes every gap is at least 1 m, before and after the repair.`, 'untested')] : []),
+    el('p', `These are clashes in our model, not in real places. All venues are made up.`, 'soft'),
+    el('p', `From results/${c.file} (code version ${c.git.commit.slice(0, 7)})${c.recheck ? `, results/${c.recheck.file} (code version ${c.recheck.git.commit.slice(0, 7)})` : ''}${g ? ` and results/${g.file}` : ''}`, 'file small soft'));
+  slot('scout').children[5].append(table(['Map', 'Pairs tested', 'Suspected', 'Re-checked', 'Confirmed', 'Biggest confirmed (avoid queues / shortest way)'],
+    m.map(x => [x.venue, num(x.pairsTested), String(x.suspected), String(x.rechecked), String(x.confirmed), x.best ? both(x.best.worsePct) : '–']), `Every map in the clash search, compared with its approved plan, ${c.recheckCrowds} crowds each`));
+}
+
+const VERDICT: Record<string, string> = { noProblem: '“no problem found”', borderline: '“borderline”', clash: '“clash”' };
+const VENUE: Record<string, string> = { fest: 'College fest exit', temple: 'Temple lane', stage: 'Open-air stage', market: 'Market street' };
+function showDesk(d: any) {
+  const r = d.report, t = r.table, appN = parseInt(d.appCrowds.match(/\((\d+)/)?.[1] ?? '', 10), truthN = parseInt(d.truthCrowds, 10);
+  const falseAlarms = r.falseAlarms.calledBorderline + r.falseAlarms.calledClash;
+  const explain = (w: any) => {
+    const where = `Case ${w.id}, ${VENUE[w.venue] ?? w.venue}: ${w.changes.join('; ')}.`;
+    const habits = ['avoidQueues', 'shortestWay'] as const;
+    const extraStuck = habits.map(h => w.truthHabits[h]).find((q: any) => q.stuck > q.plan1Stuck);
+    const appSays = `The app said ${VERDICT[w.app]}: ${both1(habits.map(h => w.appHabits[h].worsePct))} compared with the approved plan${habits.every(h => w.appHabits[h].stuck <= w.appHabits[h].plan1Stuck) ? ', with nobody left inside' : ''}.`;
+    const truthSays = extraStuck
+      ? (n => `The right answer was ${VERDICT[w.truth]}, because in the longer run ${n === 1 ? '1 person in total, across' : `${n} people in total, across`} ${truthN} crowds, ${n === 1 ? 'was' : 'were'} still inside at the end, and our rule calls any extra person left inside a clash. The crowding score itself was only ${both1(habits.map(h => w.truthHabits[h].worsePct))}. Something this rare is easy to miss with ${appN} crowds.`)(Math.round(extraStuck.stuck * truthN))
+      : `The right answer was ${VERDICT[w.truth]}: ${both1(habits.map(h => w.truthHabits[h].worsePct))}. The line is at 15%, so this case sits right on the line, and a different set of crowds tipped it to the other side.`;
+    return el('li', `${where} ${appSays} ${truthSays}`);
+  };
+  const ul = document.createElement('ul'); ul.append(...d.wrong.map(explain));
+  slot('desk').replaceChildren(
+    el('p', `We made ${d.cases} random cases: one or two small changes to an example venue. For each, the app gave its usual answer from ${appN} crowds. Then we ran the same case on ${truthN} different crowds and took that as the right answer.`),
+    el('p', 'This test compares the app with a longer run of its own model, not with real crowds. It shows when the app’s 20 crowds are too few. It cannot show whether the model itself matches real people.', 'untested'),
+    el('p', `The app missed ${r.missedClashes.count} of ${r.realClashes} real clashes, with ${falseAlarms} false alarms in ${r.falseAlarms.outOfRealNoProblem} cases.`),
+    el('p', `“Real clash” here means a clash in the ${truthN}-crowd run. The ${r.falseAlarms.outOfRealNoProblem} cases are the ones where the right answer was “no problem found”; the app never called one of them borderline or a clash. Of the ${r.realClashes} real clashes, the app called ${t.clash.clash} a clash and ${t.clash.borderline} borderline. Of ${t.borderline.noProblem + t.borderline.borderline + t.borderline.clash} real borderline cases, it got ${t.borderline.borderline} right.`),
+    el('div', '', 'scroll'),
+    el('p', `Every case the app got wrong (${d.wrong.length}):`), ul,
+    el('p', 'We did not change the app or its rules because of these cases. We show them as they are.', 'soft'),
+    el('p', `From results/${d.file} (code version ${d.git.commit.slice(0, 7)})`, 'file small soft'));
+  slot('desk').children[4].append(table(['Right answer', 'App said no problem found', 'App said borderline', 'App said clash'],
+    (['noProblem', 'borderline', 'clash'] as const).map(k => [VERDICT[k].replace(/[“”]/g, ''), String(t[k].noProblem), String(t[k].borderline), String(t[k].clash)]), `${d.cases} cases: the app (${appN} crowds) against the right answer (${truthN} crowds)`));
 }
 results();

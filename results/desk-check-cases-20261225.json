@@ -1,0 +1,6825 @@
+{
+ "what": "Cases for the wrong-answer test. Made before any case was run. Rules: scripts/desk-check-rules.md",
+ "seed": 20261225,
+ "git": {
+  "commit": "c498e591d51cb67c118cd1595e5c7c0a09a77629",
+  "branch": "c/desk-check",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "venues": [
+  {
+   "id": "fest",
+   "name": "College fest exit",
+   "stallSpots": 420
+  },
+  {
+   "id": "temple",
+   "name": "Temple lane",
+   "stallSpots": 913
+  },
+  {
+   "id": "stage",
+   "name": "Open-air stage",
+   "stallSpots": 361
+  },
+  {
+   "id": "market",
+   "name": "Market street",
+   "stallSpots": 542
+  }
+ ],
+ "count": 300,
+ "byVenue": {
+  "fest": 79,
+  "temple": 72,
+  "stage": 70,
+  "market": 79
+ },
+ "byEarlierChanges": [
+  96,
+  103,
+  101
+ ],
+ "cases": [
+  {
+   "id": 0,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c0-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 18.5,
+      "y": 26.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 18.5, y 26.5)"
+    },
+    {
+     "id": "c0-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c0-2",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": -1,
+    "dy": 0,
+    "label": "the ticket barrier moved 1 m left"
+   }
+  },
+  {
+   "id": 1,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c1-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 13,
+     "y": 30.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 13, y 30.5)"
+   }
+  },
+  {
+   "id": 2,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c2-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 27.5,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 27.5, y 15)"
+    },
+    {
+     "id": "c2-1",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": -1,
+     "label": "the queue barrier moved 1 m up"
+    }
+   ],
+   "change": {
+    "id": "c2-2",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 3,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c3-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 31,
+      "y": 15.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 31, y 15.5)"
+    }
+   ],
+   "change": {
+    "id": "c3-1",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": -2,
+    "dy": 0,
+    "label": "the front barricade moved 2 m left"
+   }
+  },
+  {
+   "id": 4,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c4-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 5,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c5-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c5-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 2,
+    "dy": 0,
+    "label": "police barricade moved 2 m right"
+   }
+  },
+  {
+   "id": 6,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c6-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c6-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": -1,
+    "label": "police barricade moved 1 m up"
+   }
+  },
+  {
+   "id": 7,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c7-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 8,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c8-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c8-1",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c8-2",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 9,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c9-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c9-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 37,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 37, y 15)"
+   }
+  },
+  {
+   "id": 10,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c10-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": 3,
+     "label": "police barricade moved 3 m down"
+    },
+    {
+     "id": "c10-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 61,
+      "y": 11,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 61, y 11)"
+    }
+   ],
+   "change": {
+    "id": "c10-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 56.5,
+     "y": 16.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 56.5, y 16.5)"
+   }
+  },
+  {
+   "id": 11,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c11-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": -3,
+     "label": "the front barricade moved 3 m up"
+    }
+   ],
+   "change": {
+    "id": "c11-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 32.5,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 32.5, y 13)"
+   }
+  },
+  {
+   "id": 12,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c12-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 0,
+     "dy": -1,
+     "label": "the ticket barrier moved 1 m up"
+    }
+   ],
+   "change": {
+    "id": "c12-1",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 13,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c13-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c13-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 58,
+      "y": 10.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 58, y 10.5)"
+    }
+   ],
+   "change": {
+    "id": "c13-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 56.5,
+     "y": 10.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 56.5, y 10.5)"
+   }
+  },
+  {
+   "id": 14,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c14-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c14-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 15,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c15-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c15-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 16.5,
+      "y": 27,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 16.5, y 27)"
+    }
+   ],
+   "change": {
+    "id": "c15-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 16,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c16-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c16-1",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 17,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c17-0",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": -1,
+    "dy": 0,
+    "label": "the centre divider moved 1 m left"
+   }
+  },
+  {
+   "id": 18,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c18-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 56.5,
+     "y": 10.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 56.5, y 10.5)"
+   }
+  },
+  {
+   "id": 19,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c19-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c19-1",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": 2,
+     "label": "the queue barrier moved 2 m down"
+    }
+   ],
+   "change": {
+    "id": "c19-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 20,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c20-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 38,
+      "y": 13.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 38, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c20-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 16,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 16, y 16.5)"
+   }
+  },
+  {
+   "id": 21,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c21-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c21-1",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": 1,
+    "label": "the front barricade moved 1 m down"
+   }
+  },
+  {
+   "id": 22,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c22-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": -1,
+     "dy": 0,
+     "label": "the ticket barrier moved 1 m left"
+    },
+    {
+     "id": "c22-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c22-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 7.5,
+     "y": 27.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 7.5, y 27.5)"
+   }
+  },
+  {
+   "id": 23,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c23-0",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c23-1",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 24,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c24-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c24-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 16,
+      "y": 30,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 16, y 30)"
+    }
+   ],
+   "change": {
+    "id": "c24-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 18,
+     "y": 26.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 18, y 26.5)"
+   }
+  },
+  {
+   "id": 25,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c25-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 28,
+     "y": 11,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 28, y 11)"
+   }
+  },
+  {
+   "id": 26,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c26-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 27,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c27-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c27-1",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": 0,
+    "dy": -1,
+    "label": "the shoe-stall barrier moved 1 m up"
+   }
+  },
+  {
+   "id": 28,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c28-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 56,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 56, y 15)"
+    },
+    {
+     "id": "c28-1",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": -3,
+     "label": "police barricade moved 3 m up"
+    }
+   ],
+   "change": {
+    "id": "c28-2",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 29,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c29-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 24.5,
+      "y": 24,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 24.5, y 24)"
+    },
+    {
+     "id": "c29-1",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 0,
+     "dy": -3,
+     "label": "the centre divider moved 3 m up"
+    }
+   ],
+   "change": {
+    "id": "c29-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 30,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c30-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 12,
+      "y": 29,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 12, y 29)"
+    }
+   ],
+   "change": {
+    "id": "c30-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 16.5,
+     "y": 25.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 16.5, y 25.5)"
+   }
+  },
+  {
+   "id": 31,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c31-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 32,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c32-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 56,
+      "y": 9,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 56, y 9)"
+    }
+   ],
+   "change": {
+    "id": "c32-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 33,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c33-0",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 34,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c34-0",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 35,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c35-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 24.5,
+      "y": 24.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 24.5, y 24.5)"
+    },
+    {
+     "id": "c35-1",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c35-2",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 36,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c36-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 53,
+      "y": 16,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 53, y 16)"
+    }
+   ],
+   "change": {
+    "id": "c36-1",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 37,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c37-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 26,
+      "y": 14.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 26, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c37-1",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 38,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c38-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c38-1",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 39,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c39-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 30.5,
+     "y": 16,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 30.5, y 16)"
+   }
+  },
+  {
+   "id": 40,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c40-0",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    },
+    {
+     "id": "c40-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c40-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 41,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c41-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c41-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 31,
+      "y": 14.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 31, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c41-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 29,
+     "y": 14.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 29, y 14.5)"
+   }
+  },
+  {
+   "id": 42,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c42-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 43,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c43-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 44,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c44-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c44-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 57.5,
+      "y": 11.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 57.5, y 11.5)"
+    }
+   ],
+   "change": {
+    "id": "c44-2",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 45,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c45-0",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 46,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c46-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 61,
+      "y": 10,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 61, y 10)"
+    },
+    {
+     "id": "c46-1",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "police barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c46-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 55,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 55, y 16.5)"
+   }
+  },
+  {
+   "id": 47,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c47-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 16,
+      "y": 30,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 16, y 30)"
+    },
+    {
+     "id": "c47-1",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c47-2",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 0,
+    "dy": -2,
+    "label": "the centre divider moved 2 m up"
+   }
+  },
+  {
+   "id": 48,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c48-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c48-1",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 49,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c49-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 1,
+     "dy": 0,
+     "label": "the queue barrier moved 1 m right"
+    },
+    {
+     "id": "c49-1",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c49-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 37.5,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 37.5, y 15)"
+   }
+  },
+  {
+   "id": 50,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c50-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c50-1",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c50-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 59.5,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 59.5, y 14)"
+   }
+  },
+  {
+   "id": 51,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c51-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c51-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 52,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c52-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 53,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c53-0",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 54,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c54-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c54-1",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 55,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c55-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c55-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 59.5,
+      "y": 11,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 59.5, y 11)"
+    }
+   ],
+   "change": {
+    "id": "c55-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 56,
+     "y": 15.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 56, y 15.5)"
+   }
+  },
+  {
+   "id": 56,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c56-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c56-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c56-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 58.5,
+     "y": 13.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 58.5, y 13.5)"
+   }
+  },
+  {
+   "id": 57,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c57-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 24.5,
+      "y": 24,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 24.5, y 24)"
+    }
+   ],
+   "change": {
+    "id": "c57-1",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 58,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c58-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c58-1",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 59,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c59-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 60,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c60-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c60-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 11.5,
+     "y": 28.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 11.5, y 28.5)"
+   }
+  },
+  {
+   "id": 61,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c61-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 62,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c62-0",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 3,
+    "dy": 0,
+    "label": "the front barricade moved 3 m right"
+   }
+  },
+  {
+   "id": 63,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c63-0",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    },
+    {
+     "id": "c63-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c63-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 11.5,
+     "y": 28.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 11.5, y 28.5)"
+   }
+  },
+  {
+   "id": 64,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c64-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c64-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 16.5,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 16.5, y 9)"
+    }
+   ],
+   "change": {
+    "id": "c64-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 17.5,
+     "y": 15.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 17.5, y 15.5)"
+   }
+  },
+  {
+   "id": 65,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c65-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 66,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c66-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c66-1",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 0,
+    "dy": 3,
+    "label": "the queue barrier moved 3 m down"
+   }
+  },
+  {
+   "id": 67,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c67-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 19,
+     "y": 14.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 19, y 14.5)"
+   }
+  },
+  {
+   "id": 68,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c68-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c68-1",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 69,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c69-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": -1,
+     "dy": 0,
+     "label": "the queue barrier moved 1 m left"
+    },
+    {
+     "id": "c69-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 21,
+      "y": 16.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 21, y 16.5)"
+    }
+   ],
+   "change": {
+    "id": "c69-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 70,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c70-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c70-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c70-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 20.5,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 20.5, y 14)"
+   }
+  },
+  {
+   "id": 71,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c71-0",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c71-1",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 72,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c72-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 73,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c73-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 29,
+      "y": 16,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 29, y 16)"
+    }
+   ],
+   "change": {
+    "id": "c73-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 31,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 31, y 13.5)"
+   }
+  },
+  {
+   "id": 74,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c74-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 17.5,
+      "y": 29,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 17.5, y 29)"
+    }
+   ],
+   "change": {
+    "id": "c74-1",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 75,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c75-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 14.5,
+      "y": 28.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 14.5, y 28.5)"
+    },
+    {
+     "id": "c75-1",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c75-2",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 0,
+    "dy": 1,
+    "label": "the ticket barrier moved 1 m down"
+   }
+  },
+  {
+   "id": 76,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c76-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 1,
+     "dy": 0,
+     "label": "the front barricade moved 1 m right"
+    },
+    {
+     "id": "c76-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 33,
+      "y": 14.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 33, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c76-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 26.5,
+     "y": 18.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 26.5, y 18.5)"
+   }
+  },
+  {
+   "id": 77,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c77-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": 2,
+     "label": "the front barricade moved 2 m down"
+    },
+    {
+     "id": "c77-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 33,
+      "y": 11.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 33, y 11.5)"
+    }
+   ],
+   "change": {
+    "id": "c77-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 34,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 34, y 13)"
+   }
+  },
+  {
+   "id": 78,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c78-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": 1,
+     "label": "police barricade moved 1 m down"
+    },
+    {
+     "id": "c78-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c78-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 51.5,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 51.5, y 16.5)"
+   }
+  },
+  {
+   "id": 79,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c79-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 31,
+      "y": 15.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 31, y 15.5)"
+    }
+   ],
+   "change": {
+    "id": "c79-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 30,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 30, y 13.5)"
+   }
+  },
+  {
+   "id": 80,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c80-0",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 81,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c81-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c81-1",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 82,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c82-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 83,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c83-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": -1,
+     "dy": 0,
+     "label": "the front barricade moved 1 m left"
+    }
+   ],
+   "change": {
+    "id": "c83-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 84,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c84-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": -2,
+     "label": "police barricade moved 2 m up"
+    },
+    {
+     "id": "c84-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c84-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 51.5,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 51.5, y 16.5)"
+   }
+  },
+  {
+   "id": 85,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c85-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 14,
+      "y": 30,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 14, y 30)"
+    }
+   ],
+   "change": {
+    "id": "c85-1",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 86,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c86-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 1,
+     "dy": 0,
+     "label": "the centre divider moved 1 m right"
+    },
+    {
+     "id": "c86-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c86-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 87,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c87-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "police barricade moved 3 m left"
+    }
+   ],
+   "change": {
+    "id": "c87-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 88,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c88-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "police barricade moved 3 m left"
+    },
+    {
+     "id": "c88-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c88-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 58.5,
+     "y": 11,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 58.5, y 11)"
+   }
+  },
+  {
+   "id": 89,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c89-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c89-1",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -3,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 3 m left"
+   }
+  },
+  {
+   "id": 90,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c90-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c90-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 91,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c91-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c91-1",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 92,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c92-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c92-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 55,
+     "y": 15,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 55, y 15)"
+   }
+  },
+  {
+   "id": 93,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c93-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 23,
+      "y": 24.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 23, y 24.5)"
+    }
+   ],
+   "change": {
+    "id": "c93-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 13,
+     "y": 28,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 13, y 28)"
+   }
+  },
+  {
+   "id": 94,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c94-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 24.5,
+     "y": 17,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 24.5, y 17)"
+   }
+  },
+  {
+   "id": 95,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c95-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 28,
+      "y": 15,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 28, y 15)"
+    }
+   ],
+   "change": {
+    "id": "c95-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 31.5,
+     "y": 14,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 31.5, y 14)"
+   }
+  },
+  {
+   "id": 96,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c96-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c96-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 97,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c97-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    },
+    {
+     "id": "c97-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 23,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 23, y 13)"
+    }
+   ],
+   "change": {
+    "id": "c97-2",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 98,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c98-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 39.5,
+      "y": 15.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 39.5, y 15.5)"
+    },
+    {
+     "id": "c98-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c98-2",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 99,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c99-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 100,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c100-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 32,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 32, y 14)"
+   }
+  },
+  {
+   "id": 101,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c101-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c101-1",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 1,
+     "dy": 0,
+     "label": "the queue barrier moved 1 m right"
+    }
+   ],
+   "change": {
+    "id": "c101-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 102,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c102-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 20,
+      "y": 26,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 20, y 26)"
+    }
+   ],
+   "change": {
+    "id": "c102-1",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 103,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c103-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 20,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 20, y 13)"
+   }
+  },
+  {
+   "id": 104,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c104-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c104-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 27.5,
+     "y": 18.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 27.5, y 18.5)"
+   }
+  },
+  {
+   "id": 105,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c105-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": -2,
+    "dy": 0,
+    "label": "police barricade moved 2 m left"
+   }
+  },
+  {
+   "id": 106,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c106-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c106-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 13,
+     "y": 29,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 13, y 29)"
+   }
+  },
+  {
+   "id": 107,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c107-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": 2,
+    "label": "police barricade moved 2 m down"
+   }
+  },
+  {
+   "id": 108,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c108-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 18,
+     "y": 28,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 18, y 28)"
+   }
+  },
+  {
+   "id": 109,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c109-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 35,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 35, y 14)"
+    },
+    {
+     "id": "c109-1",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": -2,
+     "label": "the queue barrier moved 2 m up"
+    }
+   ],
+   "change": {
+    "id": "c109-2",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 110,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c110-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 111,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c111-0",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    },
+    {
+     "id": "c111-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c111-2",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 3,
+    "dy": 0,
+    "label": "the centre divider moved 3 m right"
+   }
+  },
+  {
+   "id": 112,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c112-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -1,
+     "dy": 0,
+     "label": "police barricade moved 1 m left"
+    },
+    {
+     "id": "c112-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 62,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 62, y 12)"
+    }
+   ],
+   "change": {
+    "id": "c112-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 60,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 60, y 13.5)"
+   }
+  },
+  {
+   "id": 113,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c113-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c113-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 54.5,
+     "y": 6.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 54.5, y 6.5)"
+   }
+  },
+  {
+   "id": 114,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c114-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 54,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 54, y 17)"
+    }
+   ],
+   "change": {
+    "id": "c114-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 58,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 58, y 13.5)"
+   }
+  },
+  {
+   "id": 115,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c115-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 57,
+     "y": 13.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 57, y 13.5)"
+   }
+  },
+  {
+   "id": 116,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c116-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 34.5,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 34.5, y 15)"
+   }
+  },
+  {
+   "id": 117,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c117-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    },
+    {
+     "id": "c117-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 17,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 17, y 17)"
+    }
+   ],
+   "change": {
+    "id": "c117-2",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -3,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 3 m left"
+   }
+  },
+  {
+   "id": 118,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c118-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": 1,
+     "label": "the queue barrier moved 1 m down"
+    },
+    {
+     "id": "c118-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c118-2",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -1,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 1 m left"
+   }
+  },
+  {
+   "id": 119,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c119-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c119-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 57.5,
+      "y": 8,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 57.5, y 8)"
+    }
+   ],
+   "change": {
+    "id": "c119-2",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 120,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c120-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 25,
+      "y": 17.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 25, y 17.5)"
+    },
+    {
+     "id": "c120-1",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c120-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 34,
+     "y": 14,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 34, y 14)"
+   }
+  },
+  {
+   "id": 121,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c121-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 27,
+      "y": 9.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 27, y 9.5)"
+    }
+   ],
+   "change": {
+    "id": "c121-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 29,
+     "y": 14.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 29, y 14.5)"
+   }
+  },
+  {
+   "id": 122,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c122-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 19.5,
+      "y": 17,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 19.5, y 17)"
+    }
+   ],
+   "change": {
+    "id": "c122-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 18,
+     "y": 15,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 18, y 15)"
+   }
+  },
+  {
+   "id": 123,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c123-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": 1,
+     "label": "police barricade moved 1 m down"
+    },
+    {
+     "id": "c123-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c123-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 55.5,
+     "y": 15.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 55.5, y 15.5)"
+   }
+  },
+  {
+   "id": 124,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c124-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c124-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 125,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c125-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 17.5,
+     "y": 26,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 17.5, y 26)"
+   }
+  },
+  {
+   "id": 126,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c126-0",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": -1,
+    "label": "the front barricade moved 1 m up"
+   }
+  },
+  {
+   "id": 127,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c127-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c127-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c127-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 32,
+     "y": 12,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 32, y 12)"
+   }
+  },
+  {
+   "id": 128,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c128-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 129,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c129-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -1,
+     "dy": 0,
+     "label": "police barricade moved 1 m left"
+    },
+    {
+     "id": "c129-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 56,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 56, y 7)"
+    }
+   ],
+   "change": {
+    "id": "c129-2",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 130,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c130-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 35.5,
+      "y": 14,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35.5, y 14)"
+    },
+    {
+     "id": "c130-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 27,
+      "y": 9,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 2"
+     },
+     "label": "new stall 2 added (1 x 2 m at x 27, y 9)"
+    }
+   ],
+   "change": {
+    "id": "c130-2",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 2,
+    "dy": 0,
+    "label": "the front barricade moved 2 m right"
+   }
+  },
+  {
+   "id": 131,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c131-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 1,
+     "dy": 0,
+     "label": "the centre divider moved 1 m right"
+    }
+   ],
+   "change": {
+    "id": "c131-1",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 132,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c132-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "the front barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c132-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 133,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c133-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 35.5,
+     "y": 12.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 35.5, y 12.5)"
+   }
+  },
+  {
+   "id": 134,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c134-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 59.5,
+      "y": 11,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 59.5, y 11)"
+    }
+   ],
+   "change": {
+    "id": "c134-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": 1,
+    "label": "police barricade moved 1 m down"
+   }
+  },
+  {
+   "id": 135,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c135-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 19.5,
+      "y": 14,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 19.5, y 14)"
+    }
+   ],
+   "change": {
+    "id": "c135-1",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 136,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c136-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 137,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c137-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": -2,
+    "dy": 0,
+    "label": "police barricade moved 2 m left"
+   }
+  },
+  {
+   "id": 138,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c138-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c138-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 25,
+     "y": 19.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 25, y 19.5)"
+   }
+  },
+  {
+   "id": 139,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c139-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 27.5,
+      "y": 14.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 27.5, y 14.5)"
+    },
+    {
+     "id": "c139-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c139-2",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 140,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c140-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "police barricade moved 3 m left"
+    },
+    {
+     "id": "c140-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c140-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 65,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 65, y 13)"
+   }
+  },
+  {
+   "id": 141,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c141-0",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 0,
+    "dy": 3,
+    "label": "the ticket barrier moved 3 m down"
+   }
+  },
+  {
+   "id": 142,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c142-0",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c142-1",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 0,
+    "dy": 1,
+    "label": "the centre divider moved 1 m down"
+   }
+  },
+  {
+   "id": 143,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c143-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    },
+    {
+     "id": "c143-1",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c143-2",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 0,
+    "dy": 3,
+    "label": "the queue barrier moved 3 m down"
+   }
+  },
+  {
+   "id": 144,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c144-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 145,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c145-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 35,
+      "y": 11.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35, y 11.5)"
+    },
+    {
+     "id": "c145-1",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c145-2",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 146,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c146-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": 1,
+     "label": "the front barricade moved 1 m down"
+    }
+   ],
+   "change": {
+    "id": "c146-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 147,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c147-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c147-1",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c147-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 10,
+     "y": 23,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 10, y 23)"
+   }
+  },
+  {
+   "id": 148,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c148-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": -1,
+     "label": "police barricade moved 1 m up"
+    },
+    {
+     "id": "c148-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c148-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 58,
+     "y": 12.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 58, y 12.5)"
+   }
+  },
+  {
+   "id": 149,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c149-0",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": 3,
+    "label": "the front barricade moved 3 m down"
+   }
+  },
+  {
+   "id": 150,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c150-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 7.5,
+      "y": 26,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 7.5, y 26)"
+    },
+    {
+     "id": "c150-1",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c150-2",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 0,
+    "dy": -2,
+    "label": "the centre divider moved 2 m up"
+   }
+  },
+  {
+   "id": 151,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c151-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 152,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c152-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 153,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c153-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 28.5,
+      "y": 18.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 28.5, y 18.5)"
+    },
+    {
+     "id": "c153-1",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c153-2",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 154,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c154-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 56,
+     "y": 10,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 56, y 10)"
+   }
+  },
+  {
+   "id": 155,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c155-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 156,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c156-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 28,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 28, y 12)"
+    }
+   ],
+   "change": {
+    "id": "c156-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 30.5,
+     "y": 15.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 30.5, y 15.5)"
+   }
+  },
+  {
+   "id": 157,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c157-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c157-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 59.5,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 59.5, y 13)"
+   }
+  },
+  {
+   "id": 158,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c158-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 11,
+      "y": 24,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 11, y 24)"
+    },
+    {
+     "id": "c158-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 9.5,
+      "y": 24.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 2"
+     },
+     "label": "new stall 2 added (1 x 2 m at x 9.5, y 24.5)"
+    }
+   ],
+   "change": {
+    "id": "c158-2",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 159,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c159-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 160,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c160-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 0,
+     "dy": -3,
+     "label": "the ticket barrier moved 3 m up"
+    }
+   ],
+   "change": {
+    "id": "c160-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 13.5,
+     "y": 28,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 13.5, y 28)"
+   }
+  },
+  {
+   "id": 161,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c161-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 0,
+     "dy": -2,
+     "label": "the ticket barrier moved 2 m up"
+    }
+   ],
+   "change": {
+    "id": "c161-1",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 2,
+    "dy": 0,
+    "label": "the centre divider moved 2 m right"
+   }
+  },
+  {
+   "id": 162,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c162-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c162-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 11,
+     "y": 28,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 11, y 28)"
+   }
+  },
+  {
+   "id": 163,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c163-0",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 164,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c164-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 25.5,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 25.5, y 16.5)"
+   }
+  },
+  {
+   "id": 165,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c165-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 166,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c166-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 23,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 23, y 12)"
+    },
+    {
+     "id": "c166-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c166-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 28.5,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 28.5, y 13)"
+   }
+  },
+  {
+   "id": 167,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c167-0",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 1,
+    "dy": 0,
+    "label": "the ticket barrier moved 1 m right"
+   }
+  },
+  {
+   "id": 168,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c168-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c168-1",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "the front barricade moved 3 m left"
+    }
+   ],
+   "change": {
+    "id": "c168-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 30,
+     "y": 12,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 30, y 12)"
+   }
+  },
+  {
+   "id": 169,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c169-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 3,
+     "dy": 0,
+     "label": "the centre divider moved 3 m right"
+    },
+    {
+     "id": "c169-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 15.5,
+      "y": 27.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 15.5, y 27.5)"
+    }
+   ],
+   "change": {
+    "id": "c169-2",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 0,
+    "dy": -1,
+    "label": "the ticket barrier moved 1 m up"
+   }
+  },
+  {
+   "id": 170,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c170-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c170-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c170-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 60,
+     "y": 11.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 60, y 11.5)"
+   }
+  },
+  {
+   "id": 171,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c171-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 14.5,
+      "y": 30,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 14.5, y 30)"
+    }
+   ],
+   "change": {
+    "id": "c171-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 9,
+     "y": 25,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 9, y 25)"
+   }
+  },
+  {
+   "id": 172,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c172-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": 1,
+    "label": "police barricade moved 1 m down"
+   }
+  },
+  {
+   "id": 173,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c173-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c173-1",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "the front barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c173-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 27.5,
+     "y": 17.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 27.5, y 17.5)"
+   }
+  },
+  {
+   "id": 174,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c174-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    },
+    {
+     "id": "c174-1",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c174-2",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -2,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 2 m left"
+   }
+  },
+  {
+   "id": 175,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c175-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c175-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 58.5,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 58.5, y 13.5)"
+   }
+  },
+  {
+   "id": 176,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c176-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 177,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c177-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 178,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c178-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 28,
+     "y": 10,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 28, y 10)"
+   }
+  },
+  {
+   "id": 179,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c179-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 0,
+     "dy": -3,
+     "label": "the ticket barrier moved 3 m up"
+    }
+   ],
+   "change": {
+    "id": "c179-1",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 180,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c180-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": -2,
+     "dy": 0,
+     "label": "the centre divider moved 2 m left"
+    }
+   ],
+   "change": {
+    "id": "c180-1",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 181,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c181-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    },
+    {
+     "id": "c181-1",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c181-2",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 182,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c182-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 15.5,
+      "y": 29,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 15.5, y 29)"
+    },
+    {
+     "id": "c182-1",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c182-2",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 183,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c183-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 184,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c184-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 185,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c185-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": 2,
+     "label": "the queue barrier moved 2 m down"
+    }
+   ],
+   "change": {
+    "id": "c185-1",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 186,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c186-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c186-1",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 187,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c187-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c187-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 188,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c188-0",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 0,
+    "dy": 1,
+    "label": "the queue barrier moved 1 m down"
+   }
+  },
+  {
+   "id": 189,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c189-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 28,
+      "y": 12,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 28, y 12)"
+    },
+    {
+     "id": "c189-1",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c189-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 17,
+     "y": 8.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 17, y 8.5)"
+   }
+  },
+  {
+   "id": 190,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c190-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c190-1",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 0,
+    "dy": 1,
+    "label": "the queue barrier moved 1 m down"
+   }
+  },
+  {
+   "id": 191,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c191-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c191-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 56,
+      "y": 15,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 56, y 15)"
+    }
+   ],
+   "change": {
+    "id": "c191-2",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 192,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c192-0",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 2,
+    "dy": 0,
+    "label": "the centre divider moved 2 m right"
+   }
+  },
+  {
+   "id": 193,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c193-0",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    },
+    {
+     "id": "c193-1",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c193-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 194,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c194-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": 2,
+     "label": "the front barricade moved 2 m down"
+    }
+   ],
+   "change": {
+    "id": "c194-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 195,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c195-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 0,
+     "dy": -1,
+     "label": "the queue barrier moved 1 m up"
+    }
+   ],
+   "change": {
+    "id": "c195-1",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": 0,
+    "dy": -1,
+    "label": "the shoe-stall barrier moved 1 m up"
+   }
+  },
+  {
+   "id": 196,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c196-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 36,
+     "y": 12.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 36, y 12.5)"
+   }
+  },
+  {
+   "id": 197,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c197-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c197-1",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 0,
+     "dy": 2,
+     "label": "the centre divider moved 2 m down"
+    }
+   ],
+   "change": {
+    "id": "c197-2",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 1,
+    "dy": 0,
+    "label": "the ticket barrier moved 1 m right"
+   }
+  },
+  {
+   "id": 198,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c198-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c198-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 58,
+     "y": 15,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 58, y 15)"
+   }
+  },
+  {
+   "id": 199,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c199-0",
+     "kind": "move",
+     "itemId": "the queue barrier",
+     "dx": 1,
+     "dy": 0,
+     "label": "the queue barrier moved 1 m right"
+    }
+   ],
+   "change": {
+    "id": "c199-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 18.5,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 18.5, y 13)"
+   }
+  },
+  {
+   "id": 200,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c200-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 23.5,
+      "y": 13,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 23.5, y 13)"
+    },
+    {
+     "id": "c200-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 28.5,
+      "y": 13.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 2"
+     },
+     "label": "new stall 2 added (1 x 2 m at x 28.5, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c200-2",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -3,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 3 m left"
+   }
+  },
+  {
+   "id": 201,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c201-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "police barricade moved 3 m left"
+    },
+    {
+     "id": "c201-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c201-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 57.5,
+     "y": 14.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 57.5, y 14.5)"
+   }
+  },
+  {
+   "id": 202,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c202-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 38,
+      "y": 13.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 38, y 13.5)"
+    },
+    {
+     "id": "c202-1",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c202-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 18.5,
+     "y": 16,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 18.5, y 16)"
+   }
+  },
+  {
+   "id": 203,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c203-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "the front barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c203-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 31,
+     "y": 11.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 31, y 11.5)"
+   }
+  },
+  {
+   "id": 204,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c204-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 8,
+     "y": 24.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 8, y 24.5)"
+   }
+  },
+  {
+   "id": 205,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c205-0",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 206,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c206-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 207,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c207-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c207-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 30.5,
+      "y": 13.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 30.5, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c207-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 26.5,
+     "y": 18.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 26.5, y 18.5)"
+   }
+  },
+  {
+   "id": 208,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c208-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "the front barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c208-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 32,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 32, y 15)"
+   }
+  },
+  {
+   "id": 209,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c209-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": 3,
+     "label": "police barricade moved 3 m down"
+    },
+    {
+     "id": "c209-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c209-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 57.5,
+     "y": 15,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 57.5, y 15)"
+   }
+  },
+  {
+   "id": 210,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c210-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 211,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c211-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c211-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 32.5,
+     "y": 14.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 32.5, y 14.5)"
+   }
+  },
+  {
+   "id": 212,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c212-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": -2,
+    "dy": 0,
+    "label": "police barricade moved 2 m left"
+   }
+  },
+  {
+   "id": 213,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c213-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    },
+    {
+     "id": "c213-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 35.5,
+      "y": 16.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35.5, y 16.5)"
+    }
+   ],
+   "change": {
+    "id": "c213-2",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 214,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c214-0",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 215,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c215-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 57.5,
+      "y": 7,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 57.5, y 7)"
+    }
+   ],
+   "change": {
+    "id": "c215-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 216,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c216-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c216-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 29.5,
+      "y": 13.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 29.5, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c216-2",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": 1,
+    "label": "the front barricade moved 1 m down"
+   }
+  },
+  {
+   "id": 217,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c217-0",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": 1,
+    "label": "the front barricade moved 1 m down"
+   }
+  },
+  {
+   "id": 218,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c218-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c218-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 35,
+     "y": 16,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 35, y 16)"
+   }
+  },
+  {
+   "id": 219,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c219-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 15,
+      "y": 30,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 15, y 30)"
+    },
+    {
+     "id": "c219-1",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c219-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 13.5,
+     "y": 28.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 13.5, y 28.5)"
+   }
+  },
+  {
+   "id": 220,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c220-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 25.5,
+     "y": 8.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 25.5, y 8.5)"
+   }
+  },
+  {
+   "id": 221,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c221-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c221-1",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 222,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c222-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 223,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c223-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c223-1",
+    "kind": "remove",
+    "itemId": "the shoe-stall barrier",
+    "label": "the shoe-stall barrier removed"
+   }
+  },
+  {
+   "id": 224,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c224-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    },
+    {
+     "id": "c224-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 28,
+      "y": 9.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 28, y 9.5)"
+    }
+   ],
+   "change": {
+    "id": "c224-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 35,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 35, y 13)"
+   }
+  },
+  {
+   "id": 225,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c225-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 8.5,
+      "y": 24,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 8.5, y 24)"
+    },
+    {
+     "id": "c225-1",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c225-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 226,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c226-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 227,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c227-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c227-1",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 0,
+     "dy": 2,
+     "label": "the centre divider moved 2 m down"
+    }
+   ],
+   "change": {
+    "id": "c227-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 228,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c228-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    },
+    {
+     "id": "c228-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 40,
+      "y": 14.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 40, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c228-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 36.5,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 36.5, y 15)"
+   }
+  },
+  {
+   "id": 229,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c229-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c229-1",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": -2,
+     "dy": 0,
+     "label": "the front barricade moved 2 m left"
+    }
+   ],
+   "change": {
+    "id": "c229-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 27,
+     "y": 10,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 27, y 10)"
+   }
+  },
+  {
+   "id": 230,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c230-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 38,
+      "y": 12,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 38, y 12)"
+    },
+    {
+     "id": "c230-1",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c230-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 231,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c231-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    },
+    {
+     "id": "c231-1",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c231-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 29,
+     "y": 13.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 29, y 13.5)"
+   }
+  },
+  {
+   "id": 232,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c232-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 233,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c233-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c233-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c233-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 61.5,
+     "y": 10.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 61.5, y 10.5)"
+   }
+  },
+  {
+   "id": 234,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c234-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 16,
+     "y": 8,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 16, y 8)"
+   }
+  },
+  {
+   "id": 235,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c235-0",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c235-1",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 236,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c236-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c236-1",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "police barricade moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c236-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 53.5,
+     "y": 7,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 53.5, y 7)"
+   }
+  },
+  {
+   "id": 237,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c237-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 238,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c238-0",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c238-1",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 0,
+    "dy": -1,
+    "label": "the ticket barrier moved 1 m up"
+   }
+  },
+  {
+   "id": 239,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c239-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 240,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c240-0",
+     "kind": "openGate",
+     "itemId": "the side lane gate",
+     "label": "the side lane gate opened"
+    }
+   ],
+   "change": {
+    "id": "c240-1",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": -1,
+    "dy": 0,
+    "label": "the queue barrier moved 1 m left"
+   }
+  },
+  {
+   "id": 241,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c241-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 57.5,
+     "y": 11.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 57.5, y 11.5)"
+   }
+  },
+  {
+   "id": 242,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c242-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 243,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c243-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": -3,
+     "dy": 0,
+     "label": "police barricade moved 3 m left"
+    }
+   ],
+   "change": {
+    "id": "c243-1",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 244,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c244-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    },
+    {
+     "id": "c244-1",
+     "kind": "remove",
+     "itemId": "the shoe-stall barrier",
+     "label": "the shoe-stall barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c244-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 245,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c245-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c245-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 53,
+      "y": 7.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 53, y 7.5)"
+    }
+   ],
+   "change": {
+    "id": "c245-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 54,
+     "y": 17,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 54, y 17)"
+   }
+  },
+  {
+   "id": 246,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c246-0",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": -3,
+    "dy": 0,
+    "label": "the ticket barrier moved 3 m left"
+   }
+  },
+  {
+   "id": 247,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c247-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": 3,
+     "label": "the front barricade moved 3 m down"
+    }
+   ],
+   "change": {
+    "id": "c247-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 34,
+     "y": 13,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 34, y 13)"
+   }
+  },
+  {
+   "id": 248,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c248-0",
+     "kind": "remove",
+     "itemId": "the ticket barrier",
+     "label": "the ticket barrier removed"
+    },
+    {
+     "id": "c248-1",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 1,
+     "dy": 0,
+     "label": "the centre divider moved 1 m right"
+    }
+   ],
+   "change": {
+    "id": "c248-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 20.5,
+     "y": 26,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 20.5, y 26)"
+   }
+  },
+  {
+   "id": 249,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c249-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 28,
+      "y": 9,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 28, y 9)"
+    }
+   ],
+   "change": {
+    "id": "c249-1",
+    "kind": "move",
+    "itemId": "the front barricade",
+    "dx": 0,
+    "dy": 3,
+    "label": "the front barricade moved 3 m down"
+   }
+  },
+  {
+   "id": 250,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c250-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 26.5,
+     "y": 9.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 26.5, y 9.5)"
+   }
+  },
+  {
+   "id": 251,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c251-0",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": -1,
+    "label": "police barricade moved 1 m up"
+   }
+  },
+  {
+   "id": 252,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c252-0",
+    "kind": "remove",
+    "itemId": "the front barricade",
+    "label": "the front barricade removed"
+   }
+  },
+  {
+   "id": 253,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c253-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c253-1",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    }
+   ],
+   "change": {
+    "id": "c253-2",
+    "kind": "remove",
+    "itemId": "the ticket barrier",
+    "label": "the ticket barrier removed"
+   }
+  },
+  {
+   "id": 254,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c254-0",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 255,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c255-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    },
+    {
+     "id": "c255-1",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c255-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 26.5,
+     "y": 18.5,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 26.5, y 18.5)"
+   }
+  },
+  {
+   "id": 256,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c256-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 257,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c257-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 258,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c258-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 33.5,
+      "y": 13.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 33.5, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c258-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 30,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 30, y 13)"
+   }
+  },
+  {
+   "id": 259,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c259-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 23,
+     "y": 12.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 23, y 12.5)"
+   }
+  },
+  {
+   "id": 260,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c260-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 2,
+     "dy": 0,
+     "label": "the centre divider moved 2 m right"
+    }
+   ],
+   "change": {
+    "id": "c260-1",
+    "kind": "move",
+    "itemId": "the ticket barrier",
+    "dx": 0,
+    "dy": 2,
+    "label": "the ticket barrier moved 2 m down"
+   }
+  },
+  {
+   "id": 261,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c261-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c261-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c261-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 62,
+     "y": 9.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 62, y 9.5)"
+   }
+  },
+  {
+   "id": 262,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c262-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 17,
+      "y": 17,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 17, y 17)"
+    }
+   ],
+   "change": {
+    "id": "c262-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 36.5,
+     "y": 13.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 36.5, y 13.5)"
+   }
+  },
+  {
+   "id": 263,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c263-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    },
+    {
+     "id": "c263-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 52,
+      "y": 16,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 52, y 16)"
+    }
+   ],
+   "change": {
+    "id": "c263-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 61.5,
+     "y": 12.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 61.5, y 12.5)"
+   }
+  },
+  {
+   "id": 264,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c264-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 30,
+      "y": 14.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 30, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c264-1",
+    "kind": "move",
+    "itemId": "the shoe-stall barrier",
+    "dx": -2,
+    "dy": 0,
+    "label": "the shoe-stall barrier moved 2 m left"
+   }
+  },
+  {
+   "id": 265,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c265-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 35,
+      "y": 15.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35, y 15.5)"
+    }
+   ],
+   "change": {
+    "id": "c265-1",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 1,
+    "dy": 0,
+    "label": "the queue barrier moved 1 m right"
+   }
+  },
+  {
+   "id": 266,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c266-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c266-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 267,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c267-0",
+     "kind": "move",
+     "itemId": "the front barricade",
+     "dx": 0,
+     "dy": -2,
+     "label": "the front barricade moved 2 m up"
+    }
+   ],
+   "change": {
+    "id": "c267-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 268,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c268-0",
+    "kind": "remove",
+    "itemId": "the queue barrier",
+    "label": "the queue barrier removed"
+   }
+  },
+  {
+   "id": 269,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c269-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 28,
+     "y": 18,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 28, y 18)"
+   }
+  },
+  {
+   "id": 270,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c270-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 3,
+     "dy": 0,
+     "label": "the centre divider moved 3 m right"
+    }
+   ],
+   "change": {
+    "id": "c270-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 14.5,
+     "y": 28.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 14.5, y 28.5)"
+   }
+  },
+  {
+   "id": 271,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c271-0",
+     "kind": "remove",
+     "itemId": "the centre divider",
+     "label": "the centre divider removed"
+    },
+    {
+     "id": "c271-1",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c271-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 12.5,
+     "y": 28,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 12.5, y 28)"
+   }
+  },
+  {
+   "id": 272,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c272-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c272-1",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 273,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c273-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 2,
+     "dy": 0,
+     "label": "police barricade moved 2 m right"
+    },
+    {
+     "id": "c273-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 60,
+      "y": 11.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 60, y 11.5)"
+    }
+   ],
+   "change": {
+    "id": "c273-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 54.5,
+     "y": 16,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (2 x 1 m at x 54.5, y 16)"
+   }
+  },
+  {
+   "id": 274,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c274-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 35,
+      "y": 11.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35, y 11.5)"
+    }
+   ],
+   "change": {
+    "id": "c274-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 29.5,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 29.5, y 13)"
+   }
+  },
+  {
+   "id": 275,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c275-0",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c275-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": -2,
+    "label": "police barricade moved 2 m up"
+   }
+  },
+  {
+   "id": 276,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c276-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 277,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c277-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    },
+    {
+     "id": "c277-1",
+     "kind": "openGate",
+     "itemId": "side lane",
+     "label": "side lane opened"
+    }
+   ],
+   "change": {
+    "id": "c277-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 57,
+     "y": 16.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 57, y 16.5)"
+   }
+  },
+  {
+   "id": 278,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c278-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 60.5,
+      "y": 10,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 60.5, y 10)"
+    }
+   ],
+   "change": {
+    "id": "c278-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": -3,
+    "label": "police barricade moved 3 m up"
+   }
+  },
+  {
+   "id": 279,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c279-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": -2,
+     "dy": 0,
+     "label": "the centre divider moved 2 m left"
+    },
+    {
+     "id": "c279-1",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 3,
+     "dy": 0,
+     "label": "the ticket barrier moved 3 m right"
+    }
+   ],
+   "change": {
+    "id": "c279-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 9,
+     "y": 24,
+     "w": 2,
+     "h": 1,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (2 x 1 m at x 9, y 24)"
+   }
+  },
+  {
+   "id": 280,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c280-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    },
+    {
+     "id": "c280-1",
+     "kind": "openGate",
+     "itemId": "Gate B",
+     "label": "Gate B opened"
+    }
+   ],
+   "change": {
+    "id": "c280-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 29,
+     "y": 17.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 29, y 17.5)"
+   }
+  },
+  {
+   "id": 281,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c281-0",
+     "kind": "move",
+     "itemId": "the shoe-stall barrier",
+     "dx": -2,
+     "dy": 0,
+     "label": "the shoe-stall barrier moved 2 m left"
+    },
+    {
+     "id": "c281-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 24,
+      "y": 13,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 24, y 13)"
+    }
+   ],
+   "change": {
+    "id": "c281-2",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 282,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c282-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 283,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c283-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    }
+   ],
+   "change": {
+    "id": "c283-1",
+    "kind": "openGate",
+    "itemId": "the side lane gate",
+    "label": "the side lane gate opened"
+   }
+  },
+  {
+   "id": 284,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c284-0",
+    "kind": "addStall",
+    "stall": {
+     "x": 19,
+     "y": 25,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 19, y 25)"
+   }
+  },
+  {
+   "id": 285,
+   "venue": "fest",
+   "before": [
+    {
+     "id": "c285-0",
+     "kind": "remove",
+     "itemId": "the front barricade",
+     "label": "the front barricade removed"
+    },
+    {
+     "id": "c285-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 35.5,
+      "y": 13.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 35.5, y 13.5)"
+    }
+   ],
+   "change": {
+    "id": "c285-2",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 286,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c286-0",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": -2,
+     "dy": 0,
+     "label": "the ticket barrier moved 2 m left"
+    }
+   ],
+   "change": {
+    "id": "c286-1",
+    "kind": "move",
+    "itemId": "the centre divider",
+    "dx": 3,
+    "dy": 0,
+    "label": "the centre divider moved 3 m right"
+   }
+  },
+  {
+   "id": 287,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c287-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    },
+    {
+     "id": "c287-1",
+     "kind": "move",
+     "itemId": "the ticket barrier",
+     "dx": 0,
+     "dy": -2,
+     "label": "the ticket barrier moved 2 m up"
+    }
+   ],
+   "change": {
+    "id": "c287-2",
+    "kind": "remove",
+    "itemId": "the centre divider",
+    "label": "the centre divider removed"
+   }
+  },
+  {
+   "id": 288,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c288-0",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 289,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c289-0",
+    "kind": "openGate",
+    "itemId": "side lane",
+    "label": "side lane opened"
+   }
+  },
+  {
+   "id": 290,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c290-0",
+     "kind": "remove",
+     "itemId": "police barricade",
+     "label": "police barricade removed"
+    }
+   ],
+   "change": {
+    "id": "c290-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 63.5,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 63.5, y 13)"
+   }
+  },
+  {
+   "id": 291,
+   "venue": "fest",
+   "before": [],
+   "change": {
+    "id": "c291-0",
+    "kind": "openGate",
+    "itemId": "Gate B",
+    "label": "Gate B opened"
+   }
+  },
+  {
+   "id": 292,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c292-0",
+     "kind": "addStall",
+     "stall": {
+      "x": 57,
+      "y": 9,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 57, y 9)"
+    }
+   ],
+   "change": {
+    "id": "c292-1",
+    "kind": "move",
+    "itemId": "police barricade",
+    "dx": 0,
+    "dy": -2,
+    "label": "police barricade moved 2 m up"
+   }
+  },
+  {
+   "id": 293,
+   "venue": "market",
+   "before": [
+    {
+     "id": "c293-0",
+     "kind": "move",
+     "itemId": "police barricade",
+     "dx": 0,
+     "dy": -3,
+     "label": "police barricade moved 3 m up"
+    },
+    {
+     "id": "c293-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 54.5,
+      "y": 16.5,
+      "w": 1,
+      "h": 2,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (1 x 2 m at x 54.5, y 16.5)"
+    }
+   ],
+   "change": {
+    "id": "c293-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 56.5,
+     "y": 15,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 56.5, y 15)"
+   }
+  },
+  {
+   "id": 294,
+   "venue": "temple",
+   "before": [],
+   "change": {
+    "id": "c294-0",
+    "kind": "move",
+    "itemId": "the queue barrier",
+    "dx": 0,
+    "dy": -3,
+    "label": "the queue barrier moved 3 m up"
+   }
+  },
+  {
+   "id": 295,
+   "venue": "market",
+   "before": [],
+   "change": {
+    "id": "c295-0",
+    "kind": "remove",
+    "itemId": "police barricade",
+    "label": "police barricade removed"
+   }
+  },
+  {
+   "id": 296,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c296-0",
+     "kind": "openGate",
+     "itemId": "the east gate",
+     "label": "the east gate opened"
+    }
+   ],
+   "change": {
+    "id": "c296-1",
+    "kind": "addStall",
+    "stall": {
+     "x": 20,
+     "y": 27.5,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 1"
+    },
+    "label": "new stall 1 added (1 x 2 m at x 20, y 27.5)"
+   }
+  },
+  {
+   "id": 297,
+   "venue": "temple",
+   "before": [
+    {
+     "id": "c297-0",
+     "kind": "remove",
+     "itemId": "the queue barrier",
+     "label": "the queue barrier removed"
+    },
+    {
+     "id": "c297-1",
+     "kind": "addStall",
+     "stall": {
+      "x": 25,
+      "y": 14.5,
+      "w": 2,
+      "h": 1,
+      "name": "new stall 1"
+     },
+     "label": "new stall 1 added (2 x 1 m at x 25, y 14.5)"
+    }
+   ],
+   "change": {
+    "id": "c297-2",
+    "kind": "addStall",
+    "stall": {
+     "x": 22,
+     "y": 13,
+     "w": 1,
+     "h": 2,
+     "name": "new stall 2"
+    },
+    "label": "new stall 2 added (1 x 2 m at x 22, y 13)"
+   }
+  },
+  {
+   "id": 298,
+   "venue": "stage",
+   "before": [
+    {
+     "id": "c298-0",
+     "kind": "move",
+     "itemId": "the centre divider",
+     "dx": 3,
+     "dy": 0,
+     "label": "the centre divider moved 3 m right"
+    }
+   ],
+   "change": {
+    "id": "c298-1",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  },
+  {
+   "id": 299,
+   "venue": "stage",
+   "before": [],
+   "change": {
+    "id": "c299-0",
+    "kind": "openGate",
+    "itemId": "the east gate",
+    "label": "the east gate opened"
+   }
+  }
+ ]
+}

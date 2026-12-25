@@ -1,0 +1,140 @@
+{
+ "what": "Simulation against the Jülich gap recordings.",
+ "tag": "after-engine-fixes",
+ "git": {
+  "commit": "7dfe379a6504d21ae3b4e20e94e10eaf3f8d6910",
+  "branch": "c/remeasure-results",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "crowds": 20,
+ "seeds": "11 to 30",
+ "params": {
+  "v0": 1.34,
+  "v0sd": 0.2,
+  "T": 0.632,
+  "l": 0.314,
+  "a": 5.004,
+  "D": 0.14,
+  "wallGap": 0.115,
+  "tau": 0.273
+ },
+ "summary": {
+  "heldOutFlowErrorPct": 5.3,
+  "heldOutDensityErrorPct": 5.2,
+  "seeds": 20
+ },
+ "rows": [
+  {
+   "width": 0.9,
+   "heldOut": false,
+   "realFlow": 1.58,
+   "simFlow": 1.36,
+   "simFlowMin": 0,
+   "simFlowMax": 1.55,
+   "realDensity": 4.7,
+   "simDensity": 4.36,
+   "jams": 1
+  },
+  {
+   "width": 1,
+   "heldOut": true,
+   "realFlow": 1.84,
+   "simFlow": 1.72,
+   "simFlowMin": 1.62,
+   "simFlowMax": 1.82,
+   "realDensity": 4.7,
+   "simDensity": 4.62,
+   "jams": 0
+  },
+  {
+   "width": 1.1,
+   "heldOut": true,
+   "realFlow": 2.01,
+   "simFlow": 1.94,
+   "simFlowMin": 1.79,
+   "simFlowMax": 2.02,
+   "realDensity": 4.6,
+   "simDensity": 4.6,
+   "jams": 0
+  },
+  {
+   "width": 1.2,
+   "heldOut": true,
+   "realFlow": 2.33,
+   "simFlow": 2.15,
+   "simFlowMin": 2.07,
+   "simFlowMax": 2.27,
+   "realDensity": 5.1,
+   "simDensity": 4.52,
+   "jams": 0
+  },
+  {
+   "width": 1.4,
+   "heldOut": false,
+   "realFlow": 2.63,
+   "simFlow": 2.56,
+   "simFlowMin": 2.44,
+   "simFlowMax": 2.67,
+   "realDensity": 5,
+   "simDensity": 4.5,
+   "jams": 0
+  },
+  {
+   "width": 1.6,
+   "heldOut": true,
+   "realFlow": 2.85,
+   "simFlow": 3.04,
+   "simFlowMin": 2.86,
+   "simFlowMax": 3.25,
+   "realDensity": 4.4,
+   "simDensity": 4.51,
+   "jams": 0
+  },
+  {
+   "width": 1.8,
+   "heldOut": true,
+   "realFlow": 3.62,
+   "simFlow": 3.42,
+   "simFlowMin": 3.28,
+   "simFlowMax": 3.61,
+   "realDensity": 4.3,
+   "simDensity": 4.44,
+   "jams": 0
+  },
+  {
+   "width": 2,
+   "heldOut": false,
+   "realFlow": 3.56,
+   "simFlow": 3.86,
+   "simFlowMin": 3.66,
+   "simFlowMax": 4.11,
+   "realDensity": 4,
+   "simDensity": 4.38,
+   "jams": 0
+  },
+  {
+   "width": 2.2,
+   "heldOut": true,
+   "realFlow": 4.25,
+   "simFlow": 4.33,
+   "simFlowMin": 4.09,
+   "simFlowMax": 4.59,
+   "realDensity": 4,
+   "simDensity": 4.31,
+   "jams": 0
+  },
+  {
+   "width": 2.5,
+   "heldOut": true,
+   "realFlow": 5.19,
+   "simFlow": 4.93,
+   "simFlowMin": 4.7,
+   "simFlowMax": 5.12,
+   "realDensity": 3.8,
+   "simDensity": 4.18,
+   "jams": 0
+  }
+ ]
+}
