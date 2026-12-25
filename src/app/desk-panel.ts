@@ -3,6 +3,7 @@
 import { desk } from './desk.ts';
 import { ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { crowdText } from '../sim/crowd-number.ts';
+import { gapsAfter, gapText } from './narrow-gap.ts';
 import { accept, current, undoLast, version, type Approved } from './approval.ts';
 import { blankForm, DIRS, EVENTS, headline, habitLine, heldLine, itemsFor, KINDS, placeAt, talkTo, toChange, VERDICT, type Dir, type Form, type Kind } from './desk-text.ts';
 import type { Layout, Rect } from '../sim/types.ts';
@@ -98,6 +99,9 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
   if (r.weather) out.append(el('p', 'warn', weatherText(r.weather)));
   const who = talkTo(r);
   if (who.length) out.append(el('p', '', `Talk to: ${who.join(', ')}.`));
+  // Only a message: it never blocks Accept.
+  const gapNote = (...now: Change[]) => { const text = gapText(gapsAfter(a.plan1, a.changes.map(c => c.change), now)); return text ? [el('p', 'warn gap', text)] : []; };
+  out.append(...gapNote(t.change));
 
   const done = (changes: Change[]) => { let next = accept(a, changes[0]); if (changes[1]) next = accept(next, changes[1], new Date(), changes[0].id); tested = null; repair = null; form = blankForm(); save(next); };
   const back = btn(event ? 'Back' : 'Don’t make this change', 'quiet', () => { tested = null; repair = null; repaint(); }, 'desk-reject');
@@ -112,6 +116,7 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
       const fix = repair, roomier = (fix as Roomier).roomier;
       const option = (c: Change, rr: TestResult, id: string, title: string) => el('div', 'stack repair', '', el('h4', '', title), el('p', 'lead', c.label),
         el('p', '', `With it: ${VERDICT[rr.verdict].toLowerCase()}, ${headline(rr).replace(/^./, ch => ch.toLowerCase())}.`),
+        ...gapNote(t.change, c),
         ...(rr.fake ? [el('p', 'fake', 'Test data: made-up repair.')] : []),
         btn(`Accept the change with this repair: Plan ${n + 1}`, '', () => done([t.change, c]), id));
       out.append(option(fix.repair, fix.result, 'desk-accept-repair', 'Smallest repair found'));
