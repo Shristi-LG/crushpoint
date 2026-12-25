@@ -48,3 +48,13 @@ Written before running. The re-check (job 2) gave no repairs. To say whether all
 - The smallest under 12% worse in both habits is the repair; else the smallest under 15% ("close to the limit"); else "no repair found".
 
 The confirm runs come from the job 2 cache, so the confirmed/failed result is the same. Results: `results/recheck-repairs-after-engine-fixes-*.json`.
+
+## Added 25 Dec, about 13:20: narrow gaps, and choosing the best College fest exit clash
+
+Written before running. Script: `scripts/gaps.ts` (geometry only, no crowd runs).
+
+- **Gap**: the straight-line distance between two solid things (walls, barricades and shut gates are lines; stalls are boxes). Open gates, exits and the crowd area are not solid. For each changed item (a moved barrier, a new or slid stall) we measure its distance to the other changed item and to every other solid thing. Touching (0 m) is no passage and is not counted. This reproduces Person A's 0.54 m (fest clash) and 0.86 m (its 0.5 m repair).
+- **Narrow**: under 0.9 m, where our model is less reliable. Gaps under 0.23 m (no body centre fits in the engine) count as narrow too and are listed.
+- Done for all 46 confirmed clashes, for the clash and after its repair, and for the Temple lane demo and the fest clash.
+- **Best College fest exit clash** (Person C's rule): every gap at least 1 m in the clash and after its repair; each change alone under 12% worse and both together over 30% worse, in both habits, on the 20 re-check crowds; the repair under 12%. If several qualify, the one with the widest narrowest gap; if still tied, the stronger clash (the higher of its lower habit). If none qualifies: the current clash with the repair "barricade 1 m left".
+- The chosen clash then gets the same 15 strength cases (12 settings, rain, engine as it is) on crowds 7001 to 7020 and 50 new crowds 9001 to 9050, with the app's own judge (`scripts/fest-strength.ts --clash <file>`).
