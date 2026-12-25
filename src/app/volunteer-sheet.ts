@@ -4,6 +4,7 @@ import qrcode from 'qrcode-generator';
 import type { Layout } from '../sim/types.ts';
 import { watchSpots, type PackMap } from '../sim/plan.ts';
 import { map } from './sheet.ts';
+import { plainName } from './map-labels.ts';
 import { ownedItems } from './approval.ts';
 
 const NS = 'http://www.w3.org/2000/svg';
@@ -52,7 +53,7 @@ export function volunteerSheet(p: SheetPlan, m: PackMap, close: () => void): HTM
   const back = el('button', 'quiet', 'Close'); back.id = 'close-sheet'; back.onclick = close;
 
   const spots = watchSpots(p.layout, m), code = qr(p.link);
-  const items = ownedItems(p.layout).map(i => [(i.name ?? '').replace(/^the /, ''), 'kind' in i ? i.kind === 'gate' ? (i.open ? 'gate (open)' : 'gate (shut)') : 'barrier' : 'stall', i.owner ?? ''] as const);
+  const items = ownedItems(p.layout).map(i => [plainName(i), 'kind' in i ? i.kind === 'gate' ? (i.open ? 'gate (open)' : 'gate (shut)') : 'barrier' : 'stall', i.owner ?? ''] as const);
   const table = el('table', 'owners-table', '', el('thead', '', '', el('tr', '', '', el('th', '', 'On the map'), el('th', '', 'What it is'), el('th', '', 'Owner (name or role)'))),
     el('tbody', '', '', ...items.map(([n, k, o]) => el('tr', '', '', el('td', '', n), el('td', '', k), el('td', '', o)))));
 

@@ -147,7 +147,7 @@ td.bad{color:var(--hot);font-weight:600}
 .owners-table{width:100%;border-collapse:collapse;font-size:13px}
 .owners-table th,.owners-table td{text-align:left;border-bottom:1px solid #b8c2bc;padding:3px 4px;vertical-align:top}
 .vsheet .limits{border-top:1.5px solid var(--ink);padding-top:6px;font-size:12.5px}
-.vsheet .talk{list-style:none;padding:0}
+.vsheet .talk{list-style:none;padding:0;overflow-wrap:anywhere}
 @media print{
   /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
   .vsheet{font-size:10pt;line-height:1.25;gap:4px}
@@ -155,8 +155,12 @@ td.bad{color:var(--hot);font-weight:600}
   .vsheet .qr{width:34mm}
   .vhead h2{font-size:20pt}
   .vsheet h3{font-size:12pt;margin:3px 0 1px}
-  .vsheet section{gap:3px}
-  .vsheet .cols{gap:16px}
+  /* The text flows down the left column and on into the right one, so neither runs over while the other has room. */
+  .vsheet .cols{display:block;columns:2;column-gap:16px}
+  .vsheet .cols>section{display:block}
+  .vsheet .cols>section>*{margin-bottom:3px}
+  .vsheet .cols h3{break-after:avoid}
+  .vsheet .cols :is(li,tr,p){break-inside:avoid}
   .vsheet ul{gap:2px}
   .owners-table{font-size:10pt}
   .owners-table th,.owners-table td{padding:1px 4px}
