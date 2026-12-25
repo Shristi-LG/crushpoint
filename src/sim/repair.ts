@@ -21,7 +21,7 @@ export const inTheWay = (l: Layout, id: string) => { const b = box(get(l, id)); 
 
 const get = (l: Layout, id: string) => named(l).find(i => i.name === id)!;
 /** How far this item is from every wall and other item. */
-function gaps(l: Layout, id: string): number[] {
+export function gaps(l: Layout, id: string): number[] {
   const me = get(l, id), mine = 'x1' in me ? [me] : sides(me), others = solid({ ...l, walls: l.walls.filter(w => w !== me), ...(l.stalls ? { stalls: l.stalls.filter(s => s !== me) } : {}) });
   const near = (a: Wall, b: Wall) => [[a.x1, a.y1], [a.x2, a.y2]].map(([x, y]) => { const [p, q] = closestOnWall(b, x, y); return Math.hypot(x - p, y - q); });
   return others.map(o => Math.min(...mine.flatMap(m => [...near(m, o), ...near(o, m)])));
