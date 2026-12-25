@@ -11,10 +11,10 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { crowdFor, deskBox, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { crowdFor, deskBox, deskFill, deskFree, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { clashBox, syncClashes } from './clash-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
-import { READY, openReady } from './ready-events.ts';
+import { EXAMPLE, READY, openReady, stepAt } from './ready-events.ts';
 import { packPlan, unpackPlan } from './plan-link.ts';
 import { dayFile, dayFileName, readDayFile, startWith, lossWarning, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
@@ -83,9 +83,9 @@ const venue = $<HTMLSelectElement>('venue');
 for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Option(v.name, v.id));
 for (const r of READY) venue.add(new Option(r.name, r.id));
 venue.onchange = () => {
+  if (READY.some(r => r.id === venue.value)) { openExample(venue.value); return; }
   if (approved && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
-  if (READY.some(r => r.id === venue.value)) { openExample(venue.value, true); return; }
   if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false);
@@ -137,8 +137,9 @@ function runPanel(p: DocumentFragment, bad: boolean) {
       ...(small(picked) ? [el('p', 'warn', 'This gain is small and may be chance. Look for a bigger change.')] : []),
       el('div', 'row', '', approved ? el('p', 'soft', LOCKED) : btn('Keep this change', '', () => { const r = picked!, next: Applied = { steps: [...(applied?.steps ?? []), ...steps(r)], before: applied?.before ?? clone(layout) }; remember(JSON.stringify(layout)); setLayout(clone(r.fix.layout)); applied = next; }, 'keep'), btn('Back', 'quiet', () => { picked = null; restart(); })));
   } else {
+    if (approved?.ready) p.append(exampleBox(approved));
     if (intro) p.append(el('div', 'stack', '', el('p', 'lead', `${layout.spawns.reduce((s, q) => s + q.count, 0)} people are leaving a college fest. One gate is shut, and a barricade is in the way.`), el('h2', '', 'Where does it go wrong?')),
-      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Try the example: an approved plan at the change desk', 'quiet', () => openExample('ready-temple'), 'try-example'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
+      el('div', 'stack', '', btn('Find a fix', 'go', find, 'find'), btn('Try the example', '', () => openExample('ready-temple'), 'try-example'), btn('Draw my own venue', 'quiet', () => { venue.value = 'own'; undo = []; setLayout(stored() ?? clone(BLANK)); setMode('edit'); }, 'own')));
     const n = el('div', 'big'), list = el('dl'); n.id = 'packed';
     for (const [id, t] of [['left', 'Still inside'], ['peak', 'Tightest spot, people per m²'], ['exp', 'Total time packed tight']]) { const d = el('dd'); d.id = id; list.append(el('dt', '', t), d); }
     p.append(el(intro ? 'h3' : 'h2', '', 'People packed dangerously tight right now'), n, list);
@@ -241,17 +242,32 @@ const okToReplace = (action: string) => !aside || confirm(lossWarning(aside, act
 function dropLink() { aside = null; if (location.hash) history.replaceState(null, '', location.pathname + location.search); }
 function backToPlan() {
   approved = aside; dropLink(); resetDesk(); approving = false; undo = []; image = null; prepareDesk(approved!);
-  setLayout(clone(current(approved!)), false); venue.value = 'own'; setMode('run');
+  setLayout(clone(current(approved!)), false); venue.value = approved!.ready ?? 'own'; setMode('run');
 }
-/** Opens a ready-made example: Plan 1 approved, made-up owners. It replaces an approved plan only after asking, and leaves "My layout" alone.
- *  asked: the venue menu has already asked about the approved plan. */
-function openExample(id: string, asked = false) {
-  const ready = READY.find(r => r.id === id)!;
-  if (!asked && approved && !confirm(lossWarning(approved, 'Opening the example'))) return;
-  if (!okToReplace('Opening the example')) { venue.value = venueShown; return; }
+/** Opens a ready-made example: Plan 1 approved, everything in it made up. It leaves "My layout" alone.
+ *  It takes the place of a plan that is approved or set aside, so it asks before touching anything. */
+function openExample(id: string) {
+  const ready = READY.find(r => r.id === id)!, kept = approved ?? aside;
+  if (kept && !confirm(lossWarning(kept, 'Opening the example'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
   dropLink(); resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
-  setLayout(clone(current(approved)), false); venue.value = ready.id; note = ready.story; setMode('run');
+  setLayout(clone(current(approved)), false); venue.value = ready.id; setMode('run');
+}
+/** Says the example is made up, and offers its changes one at a time. The button only fills in the form. */
+function exampleBox(a: Approved): HTMLElement {
+  const box = el('section', 'example stack', '', el('h3', '', EXAMPLE)), r = READY.find(q => q.id === a.ready);
+  box.id = 'example';
+  if (!r) return box;
+  const i = stepAt(r, a), step = r.steps[i];
+  if (!step) { box.append(el('p', '', 'Both changes are in the plan. You can print the plan for volunteers, or choose another venue.')); return box; }
+  const fill = btn(`Fill in step ${i + 1}`, '', () => {
+    deskFill(step.form); paint();
+    const go = document.getElementById('desk-test'); go?.closest('.desk')?.scrollIntoView({ block: 'start' }); go?.scrollIntoView({ block: 'nearest' }); go?.focus({ preventScroll: true });
+  }, 'example-fill');
+  fill.disabled = !deskFree();
+  box.append(...(i ? [] : [el('p', '', r.story)]), el('p', '', '', el('b', '', `Step ${i + 1} of ${r.steps.length}: `), document.createTextNode(step.text)), fill,
+    el('p', 'small soft', 'This only fills in the change desk form. Then press “Test this change”.'));
+  return box;
 }
 function unlock() { resetDesk(); approved = null; store(null); unlockAsk = false; approving = false; paint(); }
 /** Approve the layout as Plan 1: every barricade and gate needs an owner, and two real measurements must match the map. */
@@ -259,14 +275,13 @@ function approvalBox(): HTMLElement {
   const box = el('section', 'stack approval');
   if (approved) {
     const n = version(approved), ul = el('ul', 'owners');
-    if (approved.ready) box.append(el('p', 'example', 'Example plan: the owners are made up.'));
     box.append(el('h3', '', `Plan ${n} approved`), el('p', 'soft', `Plan 1 approved ${when(approved.at)}. ${n > 1 ? `${n - 1} change${n > 2 ? 's' : ''} accepted since.` : 'No changes since.'} Every change is compared with Plan 1.`));
     for (const i of ownedItems(current(approved))) ul.append(el('li', '', '', el('span', '', (i.name ?? '').replace(/^the /, '')), el('b', '', i.owner ?? '')));
     if (ul.childElementCount) box.append(el('details', '', '', el('summary', '', 'Who owns what'), ul));
     const s = savedLine(approved, loadSaved());
     box.append(el('div', 'stack dayfile', '', el('p', s.behind ? 'warn' : 'soft', s.text), btn('Save day file', s.behind ? '' : 'quiet', saveDay, 'save-day')));
     box.append(clashBox(approved, paint));
-    box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) venue.value = a.ready; }, paint));
+    box.append(deskBox(approved, a => { approved = a; store(a); setLayout(clone(current(a)), !a.ready); if (a.ready) { venue.value = a.ready; document.getElementById('example')?.scrollIntoView({ block: 'start' }); } }, paint));
     return box;
   }
   if (!approving) {
@@ -367,7 +382,7 @@ async function openPlan() {
     const close = () => { box.hidden = true; box.replaceChildren(); document.body.classList.remove('planning'); document.getElementById('plan')?.focus(); };
     // An approved plan gets the volunteer sheet: owners, the change rules and a QR code that opens the plan.
     const page = approved && !picked
-      ? volunteerSheet({ layout: l, version: version(approved), approvedAt: approved.at, link: location.href.split('#')[0] + '#z=' + await packPlan(l), crowd: crowdFor(approved) }, m, close)
+      ? volunteerSheet({ layout: l, version: version(approved), approvedAt: approved.at, link: location.href.split('#')[0] + '#z=' + await packPlan(l), crowd: crowdFor(approved), example: approved.ready && EXAMPLE }, m, close)
       : sheet(l, m, a, close);
     playing = false; box.replaceChildren(page); box.hidden = false; box.scrollTop = 0; document.body.classList.add('planning'); $('print').focus();
     box.onkeydown = e => { if (e.key === 'Escape') close(); };
@@ -501,13 +516,10 @@ function frame(now: number) {
   requestAnimationFrame(frame);
 }
 mark();
-const hash = location.hash.startsWith('#v=') ? location.hash.slice(3) : '', shared = hash ? decode(hash) : null;
+// #v= is a copied link, #z= the printed sheet's QR code (compressed). Both are read before anything is shown, and treated alike from here on:
+// the layout opens as not approved, and a plan saved in this browser is set aside.
+const link = /^#[vz]=/.test(location.hash) ? location.hash : '', shared = link.startsWith('#z=') ? await unpackPlan(link.slice(3)) : link ? decode(link.slice(3)) : null;
 ({ approved, aside } = startWith(shared, load()));
-if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !hash; if (hash) note = 'That link is damaged, so here is an example venue.'; }
+if (shared) { layout = shared; venue.value = 'own'; } else { layout = clone(VENUES[0].layout); venue.value = 'fest'; intro = !link; if (link) note = `That link is damaged, so here is ${approved ? 'your approved plan' : 'an example venue'}.`; }
 if (approved) { layout = clone(current(approved)); venue.value = approved.ready ?? 'own'; intro = false; prepareDesk(approved); }
-// A link from the printed sheet's QR code (#z=, compressed). Like a shared link: it opens as not approved, and a saved plan is set aside.
-if (location.hash.startsWith('#z=')) unpackPlan(location.hash.slice(3)).then(l => {
-  if (l) { resetDesk(); ({ approved, aside } = startWith(l, approved)); setLayout(l, false); venue.value = 'own'; } else note = 'That link is damaged, so here is an example venue.';
-  paint();
-});
 restart(); headStart(); requestAnimationFrame(frame);
