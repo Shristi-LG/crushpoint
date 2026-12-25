@@ -118,6 +118,7 @@ We made 200 random cases (one or two small changes to an example venue). The app
 - Above about 5 people per square metre it has not been checked, so the app only says "over 5".
 - How people choose a way out is an assumption, not measured.
 - With 20 crowds the app can miss rare problems, for example one person not getting out in 1 crowd out of 50.
+- Numbers can differ by a few points between browsers and our saved results, because of tiny differences in how each one does its arithmetic.
 
 ## Run it yourself
 
