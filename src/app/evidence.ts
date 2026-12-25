@@ -14,6 +14,7 @@ function showFit(fit: any) {
 const { rows, summary } = fit as { rows: any[]; summary: any }, held = rows.filter(r => r.heldOut), tuned = rows.filter(r => !r.heldOut);
 $('fit').textContent = `We tuned the simulation on ${tuned.length} gap widths, then checked it on ${held.length} others from the same experiment. On those ${held.length}, it was off by ${summary.heldOutFlowErrorPct}% on average for how fast people get through, and ${summary.heldOutDensityErrorPct}% for how tightly they pack.`;
 const first = rows[0]; $('narrow').textContent = `${Math.round((1 - first.simFlow / first.realFlow) * 100)}%`;
+$('narrow-jam').textContent = first.jams > 0 ? `In ${first.jams} of ${summary.seeds} crowds at this gap, people jammed completely and not everyone got out. ` : '';
 $('fit-table').append(table(['Gap', 'Used for', 'Real, people/s', 'Simulated, people/s', 'Real, people/m²', 'Simulated, people/m²'],
   rows.map(r => [`${r.width.toFixed(1)} m`, r.heldOut ? 'Checking' : 'Tuning', r.realFlow.toFixed(2), r.simFlow.toFixed(2), r.realDensity.toFixed(1), r.simDensity.toFixed(1)]), `Simulated values are the mean of ${summary.seeds} random crowds`));
 
