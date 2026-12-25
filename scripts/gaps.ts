@@ -135,7 +135,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || proc
   // repair, each change alone under 12% worse, and together over 30% worse, in both habits (20 re-check crowds); the repair
   // must be under 12%. If several qualify: the widest narrowest gap; then (our tie rule) the larger of the two habits' lower worse-%.
   const lowest = (g: Gaps | null) => g?.narrowest?.m ?? Infinity;
-  const fest = rows.filter(r => r.venue === 'College fest exit').map(r => {
+  const festRows = rows.filter(r => r.venue === 'College fest exit').map(r => {
     const why: string[] = [];
     if (lowest(r.clash) < 1) why.push(`a gap under 1 m in the clash (${r.clash.narrowest.m} m)`);
     if (!r.repaired) why.push('no repair'); else if (lowest(r.repaired) < 1) why.push(`a gap under 1 m after the repair (${r.repaired.narrowest.m} m)`);
@@ -144,7 +144,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || proc
     if (!r.worsePct.together || r.worsePct.together.some((x: number | null) => x === null || x <= 30)) why.push('together not over 30% in both habits');
     return { changes: r.changes, narrowest: Math.min(lowest(r.clash), lowest(r.repaired)), together: r.worsePct.together, alone: [r.worsePct.first, r.worsePct.second], repair: r.repair, qualifies: why.length === 0, why };
   });
-  const chosen = fest.filter(f => f.qualifies).sort((a, b) => b.narrowest - a.narrowest || Math.min(...b.together) - Math.min(...a.together))[0] ?? null;
+  const chosen = festRows.filter(f => f.qualifies).sort((a, b) => b.narrowest - a.narrowest || Math.min(...b.together) - Math.min(...a.together))[0] ?? null;
   const first = rows.filter(r => r.source.startsWith('first')), out = {
     what: 'Narrowest walking gaps created by the changes in each confirmed clash, for the clash and after its repair. Geometry only, no crowd runs.',
     git: gitState(), createdAt: new Date().toISOString(), from: { scout: o.scout, recheck: o.recheck },
@@ -153,7 +153,7 @@ if (import.meta.url === `file:///${process.argv[1].replace(/\\/g, '/')}` || proc
       'For each changed item (a moved barrier or a new or slid stall): its distance to the other changed item and to every other solid thing. Touching (distance 0) is no passage and is not counted.',
       `Narrow: under ${LIMIT} m, where our model is less reliable (it let 14% fewer people through a 0.9 m gap than the real crowd did). Gaps under ${SHUT.toFixed(2)} m let no body centre through in the engine, so nobody walks there; they are counted as narrow too, and listed.`,
     ],
-    counts: { first26: count(first), all46: count(rows) }, festChoice: { rule: 'Every gap at least 1 m in the clash and after the repair; each change alone under 12% worse and together over 30% worse in both habits (20 re-check crowds); repair under 12%. Several: widest narrowest gap, then the stronger clash (higher of the lower habit).', chosen, candidates: fest }, examples, clashes: rows,
+    counts: { first26: count(first), all46: count(rows) }, festChoice: { rule: 'Every gap at least 1 m in the clash and after the repair; each change alone under 12% worse and together over 30% worse in both habits (20 re-check crowds); repair under 12%. Several: widest narrowest gap, then the stronger clash (higher of the lower habit).', chosen, candidates: festRows }, examples, clashes: rows,
   };
   const path = saveNew(o.out!, ['gaps', o.tag, stamp(new Date())].filter(Boolean).join('-'), json(out));
   console.log(JSON.stringify(out.counts, null, 1));
