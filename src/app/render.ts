@@ -14,6 +14,7 @@ export const density = (d: number) => d > 5 ? 'Over 5' : d.toFixed(1);
 const heat = document.createElement('canvas');
 export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: World, o: { edit?: boolean; sel?: Sel; image?: HTMLImageElement | null; before?: Layout; owners?: boolean } = {}): View {
   const l = world.layout, v = fit(l, w, h), X = (x: number) => v.x + x * v.s, Y = (y: number) => v.y + y * v.s, u = Math.max(1, v.s / 16);
+  placed.length = 0; // labels drawn on this map so far, so the next one can step aside
   g.fillStyle = C.ground; g.fillRect(0, 0, w, h);
   g.fillStyle = C.line;
   for (let x = 0; x < l.width; x += 10) g.fillRect(X(x), Y(0), Math.min(5, l.width - x) * v.s, l.height * v.s);
@@ -83,8 +84,13 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
 type P = (n: number) => number;
 function line(g: CanvasRenderingContext2D, w: Wall, X: P, Y: P, c: string, lw: number, dash: number[] = []) { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'butt'; g.setLineDash(dash); g.beginPath(); g.moveTo(X(w.x1), Y(w.y1)); g.lineTo(X(w.x2), Y(w.y2)); g.stroke(); g.setLineDash([]); }
 function box(g: CanvasRenderingContext2D, r: Rect, X: P, Y: P, s: number) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(X(r.x), Y(r.y), r.w * s, r.h * s); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.beginPath(); g.arc(X(r.x + r.w), Y(r.y + r.h), 7, 0, 7); g.fill(); g.stroke(); }
+/** Labels already on the map in this drawing. A new label that would cover one moves down, then up, a label's height at a time. */
+const placed: { x: number; y: number; w: number }[] = [];
+const covers = (x: number, y: number, w: number) => placed.some(p => x < p.x + p.w + 4 && p.x < x + w + 4 && Math.abs(y - p.y) < 28);
 function tag(g: CanvasRenderingContext2D, t: string, x: number, y: number, f: string, c: string, a: 'left' | 'center', max: number) {
   g.font = f; g.textBaseline = 'middle'; g.textAlign = 'left'; const w = g.measureText(t).width + 14;
   x = Math.max(4, Math.min(max - w - 4, a === 'center' ? x - w / 2 : x)); y = Math.max(16, y);
+  for (const step of [0, 28, -28, 56, -56]) if (y + step >= 16 && !covers(x, y + step, w)) { y += step; break; }
+  placed.push({ x, y, w });
   g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 13, w, 26, 4); g.fill(); g.fillStyle = '#12211b'; g.fillText(t, x + 7, y + 1);
 }
