@@ -37,7 +37,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 .tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;background:#fffffff2;font-size:13px;line-height:1.25;padding:5px 9px;border-radius:4px;box-shadow:0 2px 8px #0003}
 .tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:26px;background:#fff}.tag.hot{background:var(--red);color:#fff;font-weight:700}.tag.hot::after{background:var(--red);height:62px}
 #foot{position:absolute;z-index:2;left:356px;bottom:20px;max-width:46ch;font-size:12px;color:#fff;text-shadow:0 1px 3px #000c,0 0 8px #0009;pointer-events:none}
-#stage.hero #card,#stage.hero #view,#stage.hero #foot,#stage.hero #key{display:none}#stage.hero .side{cursor:pointer}
+#stage.hero #card,#stage.hero #view,#stage.hero #foot,#stage.hero #key{display:none}
 
 @media(max-width:860px){ #view-venue{display:block;height:auto}#stage:not(.hero){height:auto}#stage:not(.hero){padding-top:56vh;overflow:visible}#stage:not(.hero) canvas{height:56vh}#stage:not(.hero) #divider{height:56vh}#card{position:relative;left:0;bottom:0;width:auto;max-height:none;border-radius:0;box-shadow:none}
  #key{right:auto;left:0;width:100%;border-radius:0;justify-content:center;gap:12px;font-size:12px;top:calc(56vh - 32px)}#view{bottom:auto;right:10px;top:calc(56vh - 84px)}#view button{padding:0 11px}.side{top:10px;font-size:13px;padding:0 10px}.tag{font-size:12px;padding:3px 7px}#foot{position:relative;left:0;bottom:0;background:var(--paper);color:var(--soft);text-shadow:none;max-width:none;padding:0 18px 20px}}

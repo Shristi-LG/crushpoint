@@ -28,14 +28,14 @@ function rewind(w) { if (w.saved) for (const k in w.saved) typeof w.saved[k] ===
 function warm(w, until) { while (w.sim.time < w.at && performance.now() < until) w.sim.step(); if (w.sim.time >= w.at && !w.saved) save(w); return !!w.saved; }
 
 // ---------- the divider ----------
-const cardW = () => narrow.matches ? 0 : hero ? $('stage').clientWidth * .4 : 336, mid = () => { const w = $('stage').clientWidth; return (cardW() + (w - cardW()) * .46) / w; };
+const cardW = () => narrow.matches ? 0 : 336, mid = () => { const w = $('stage').clientWidth; return (cardW() + (w - cardW()) * .46) / w; };
 function setCut(v) { cut = Math.max(0, Math.min(1, v)); $('divider').setAttribute('aria-valuenow', Math.round(cut * 100)); }
 const glide = v => { if (still) setCut(v); else { aim = v; sweep = 2; } };
 function compare(l, r) { $('before').textContent = l; $('after').textContent = r; for (const i of ['before', 'after', 'divider']) $(i).hidden = !A; if (A) { setCut(still ? mid() : 1); sweep = still ? 0 : 1; aim = mid(); } else { setCut(0); sweep = 0; } }
 
 function label(text, at, right = true, hot = false) { const t = document.createElement('span'); t.className = 'tag' + (hot ? ' hot' : ''); t.textContent = text; $('stage').append(t); tags.push({ t, at, right, hot }); }
 function labels() {
-  tags.forEach(q => q.t.remove()); tags = []; const l = B.lay; if (editing) { for (const q of l.spawns) label(`Crowd: ${q.count}`, () => [q.x + q.w / 2, q.y + q.h / 2, 0]); for (const q of l.exits) label('Way out', () => [q.x + q.w / 2, q.y + q.h / 2, 0]); return; } const s = venue.steps?.[step];
+  tags.forEach(q => q.t.remove()); tags = []; if (hero) return; const l = B.lay; if (editing) { for (const q of l.spawns) label(`Crowd: ${q.count}`, () => [q.x + q.w / 2, q.y + q.h / 2, 0]); for (const q of l.exits) label('Way out', () => [q.x + q.w / 2, q.y + q.h / 2, 0]); return; } const s = venue.steps?.[step];
   for (const n of s?.show ?? []) { const w = l.walls.find(q => q.name === n), q = l.stalls?.find(q => q.name === n), p = w ? [(w.x1 + w.x2) / 2, (w.y1 + w.y2) / 2, 1.2] : q && [q.x + q.w / 2, q.y + q.h / 2, 2.8]; if (p) label(n[0].toUpperCase() + n.slice(1), () => p); }
   label('Packed tight here', () => B.mid && [...B.mid, 1.7], true, true); if (A) label('Packed tight here', () => A.mid && [...A.mid, 1.7], false, true);
 }
@@ -56,8 +56,7 @@ function go(n) {
   compare(s.l ?? '', s.r ?? ''); labels(); count();
 }
 function count() {
-  if (hero) { $('heroLive').innerHTML = `<b${B.packed > 100 ? ' class="hot"' : ''}>${B.packed}</b> people packed tight right now`; return; }
-  if (editing) return; const w = [A, B].filter(Boolean), ready = w.every(q => q.saved); $('live').hidden = false;
+  if (hero || editing) return; const w = [A, B].filter(Boolean), ready = w.every(q => q.saved); $('live').hidden = false;
   $('live').innerHTML = !ready && venue !== OWN ? 'Fast-forwarding to the busy moment' : `<b>${B.packed}</b> packed tight now` + (A ? `, <b>${A.packed}</b> on the left` : '') + (venue === OWN ? `. <b>${B.sim.exited}</b> of ${B.n} are out after ${Math.round(B.sim.time)} s` : '');
 }
 
@@ -112,18 +111,18 @@ function bindDrawing() {
 // ---------- pages ----------
 const TITLES = { home: 'CrushPoint', guide: 'How to use CrushPoint', evidence: 'Does CrushPoint work?' };
 let seen = false; new IntersectionObserver(q => { seen = q.at(-1).isIntersecting; }).observe($('stage'));
-/** The landing page tells the temple story with the same live scene. Each moment: [left plan, right plan, labels, how close]. */
-const MOMENTS = [['Start', 0, 2, 'Approved plan', 'After two changes', .6], ['Plan 1', null, 0, '', '', .74], ['Stall', 0, 1, 'Plan 1', 'With stall', .56], ['Barrier', 1, 2, 'Stall only', 'Both changes', .5], ['Repair', 2, 3, 'Both changes', 'Repaired', .56]]; let moment = -1;
+/** The landing page tells the temple story with the same live scene: only people moving, no labels. It opens on the calm approved plan. Each moment: [name, step of the venue, how close]. */
+const MOMENTS = [['Start', 0, .72], ['Plan 1', 0, .6], ['Stall', 1, .54], ['Barrier', 2, .54], ['Repair', 3, .54]]; let moment = -1;
 function openHero() {
   hero = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero'; $('heroSlot').prepend($('stage')); scene.setHero(true); scene.setEdit(false); scene.setPlace('temple', venue.steps[0].lay); scene.setFlat(false, true); moment = -1; toMoment(0);
 }
 function toMoment(n) {
-  if (!hero || n === moment) return; moment = n; const [, a, b, l, r, z] = MOMENTS[n], at = i => crowd(venue.steps[i].lay, venue.at, venue.steps[i].snap); A = a === null ? null : at(a); B = at(b); step = b; owed = 0; scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare(l, r); labels(); count();
+  if (!hero || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = crowd(s.lay, venue.at, s.snap); step = b; owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
   document.querySelectorAll('.hold').forEach((q, i) => q.classList.toggle('on', i === n));
   [...$('reel').children].forEach((q, i) => i === n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current'));
 }
 function bindMoments() {
-  const m = [...document.querySelectorAll('.moment')], to = i => scrollTo({ top: i ? m[i].getBoundingClientRect().top + scrollY + innerHeight * .2 : 0, behavior: still ? 'auto' : 'smooth' }); document.querySelector('.film').classList.add('live'); m.forEach(q => $('reel').before(q.firstElementChild)); $('reel').innerHTML = MOMENTS.map(q => `<button>${q[0]}</button>`).join(''); [...$('reel').children].forEach((b, i) => { b.onclick = () => to(i); }); $('play').onclick = () => to(1);
+  const m = [...document.querySelectorAll('.moment')], to = i => scrollTo({ top: i ? m[i].getBoundingClientRect().top + scrollY + innerHeight * .2 : 0, behavior: still ? 'auto' : 'smooth' }); document.querySelector('.film').classList.add('live'); m.forEach(q => $('reel').before(q.firstElementChild)); $('reel').innerHTML = MOMENTS.map(q => `<button aria-label="${q[0]}"></button>`).join(''); [...$('reel').children].forEach((b, i) => { b.onclick = () => to(i); }); $('play').onclick = () => to(1);
   const eye = new IntersectionObserver(q => q.forEach(e => { if (e.isIntersecting) toMoment(m.indexOf(e.target)); }), { rootMargin: '-55% 0px -44% 0px' }); m.forEach(q => eye.observe(q));
 }
 function route(saved) {
@@ -139,7 +138,7 @@ function frame(now) {
   const pair = [A, B].filter(Boolean), cold = pair.find(w => !w.saved); let moved = 0;
   if (cold) { if (warm(cold, performance.now() + 22)) rewind(cold); else cold.mark(); moved = dt; }
   else { if (playing) { owed = Math.min(.4, owed + dt * 2); while (owed > .05) { for (const w of pair) w.sim.step(); owed -= .05; } for (const w of pair) w.mark(); moved = dt * 2; if (!editing && pair.every(w => w.sim.time > w.at + 40 || w.sim.exited >= w.n - w.sim.stranded) && venue !== OWN) pair.forEach(rewind); } }
-  if (cold) { /* the divider waits for both crowds */ } else if (sweep === 1) { setCut(cut - real * .62); if (cut <= (hero && !narrow.matches ? .44 : .02)) sweep = 2; } else if (sweep) { setCut(cut + (aim - cut) * Math.min(1, real * 5)); if (Math.abs(aim - cut) < .003) sweep = 0; }
+  if (cold) { /* the divider waits for both crowds */ } else if (sweep === 1) { setCut(cut - real * .62); if (cut <= .02) sweep = 2; } else if (sweep) { setCut(cut + (aim - cut) * Math.min(1, real * 5)); if (Math.abs(aim - cut) < .003) sweep = 0; }
   scene.draw(A ?? B, B, A ? cut : 0, moved, real);
   const w = $('stage').clientWidth, x = cut * w, m = mid() * w; $('divider').style.left = x + 'px'; $('before').style.left = Math.max(8, m - $('before').offsetWidth - 14) + 'px'; $('after').style.left = m + 14 + 'px';
   for (const q of tags) { const p = q.at(); let ok = !!p; if (ok) { const [X, Y] = scene.at(...p), k = q.t.offsetWidth / 2; ok = (!A || (q.right ? X - k > x + 3 : X + k < x - 3)) && X - k > 4 && X + k < w - 4; q.t.style.transform = `translate(${Math.round(X - k)}px,${Math.round(Y - q.t.offsetHeight - (q.hot ? 62 : 26))}px)`; } q.t.style.visibility = ok ? '' : 'hidden'; }
