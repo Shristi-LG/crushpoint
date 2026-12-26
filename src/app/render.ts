@@ -3,7 +3,7 @@ import type { World } from './world.ts';
 import { DENSE } from '../sim/risk.ts';
 export interface View { x: number; y: number; s: number }
 export type Sel = { kind: 'wall' | 'exit' | 'spawn' | 'stall'; i: number } | null;
-const C = { ground: '#17503d', line: '#1d5c47', chalk: '#f4f7ee', calm: '#dcebd9', mid: '#ffc46b', hot: '#ff5436', bar: '#ffd23f', exit: '#8fe0ff' };
+const C = { ground: '#20242A', line: '#24282F', chalk: '#f4f7ee', calm: '#dcebd9', mid: '#ffc46b', hot: '#ff5436', bar: '#F08A24', exit: '#8AB8F5', chip: '#E9EDF3' };
 
 export function fit(l: Layout, w: number, h: number, pad = 26): View {
   const s = Math.max(1, Math.min((w - pad * 2) / l.width, (h - pad * 2) / l.height));
@@ -27,7 +27,7 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
   }
   const font = (px: number, b = 600) => `${b} ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`;
   for (const [i, e] of l.exits.entries()) {
-    g.fillStyle = 'rgba(143,224,255,.2)'; g.fillRect(X(e.x), Y(e.y), e.w * v.s, e.h * v.s);
+    g.fillStyle = 'rgba(138,184,245,.22)'; g.fillRect(X(e.x), Y(e.y), e.w * v.s, e.h * v.s);
     g.save(); g.translate(X(e.x + e.w / 2), Y(e.y + e.h / 2)); if (e.h > e.w) g.rotate(Math.PI / 2);
     g.fillStyle = C.exit; g.font = font(Math.max(12, v.s * 0.9)); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Exit', 0, 0); g.restore();
     if (o.sel?.kind === 'exit' && o.sel.i === i) box(g, e, X, Y, v.s);
@@ -54,18 +54,18 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
     g.fill();
     if (band === 2) { g.strokeStyle = C.hot; g.lineWidth = Math.max(1, r * 0.55); g.stroke(); }
   }
-  if (o.before) for (const b of o.before.walls) if (b.kind && !l.walls.includes(b)) {
+  if (o.before) for (const b of o.before.walls) if (b.kind && !l.walls.some(w => sameWall(w, b))) {
     line(g, b, X, Y, 'rgba(255,255,255,.65)', 2 * u, [5, 6]);
     if (b.kind === 'gate') tag(g, `${b.name ?? 'Gate'} open`.replace(/^the /, ''), X(Math.max(b.x1, b.x2)) + 10, Y((b.y1 + b.y2) / 2) - 24, font(14), C.exit, 'left', w);
   }
-  if (o.before) for (const b of o.before.stalls ?? []) if (!l.stalls?.includes(b)) { g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 2 * u; g.setLineDash([5, 6]); g.strokeRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s); g.setLineDash([]); }
+  if (o.before) for (const b of o.before.stalls ?? []) if (!l.stalls?.some(q => sameBox(q, b))) { g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = 2 * u; g.setLineDash([5, 6]); g.strokeRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s); g.setLineDash([]); }
   for (const [i, b] of (l.stalls ?? []).entries()) {
     g.fillStyle = C.bar; g.fillRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s); g.strokeStyle = '#1c1c1c'; g.lineWidth = 2 * u; g.strokeRect(X(b.x), Y(b.y), b.w * v.s, b.h * v.s);
-    if (b.name && !(o.edit && o.sel?.kind === 'stall' && o.sel.i === i)) tag(g, b.name.replace(/^the /, '') + (o.owners && b.owner ? ` · ${b.owner}` : ''), X(b.x + b.w / 2), Y(b.y) - 18, font(14), C.bar, 'center', w);
+    if (b.name && !(o.edit && o.sel?.kind === 'stall' && o.sel.i === i)) tag(g, b.name.replace(/^the /, '') + (o.owners && b.owner ? ` · ${b.owner}` : ''), X(b.x + b.w / 2), Y(b.y) - 18, font(14), C.chip, 'center', w, C.bar);
     if (o.edit && o.sel?.kind === 'stall' && o.sel.i === i) box(g, b, X, Y, v.s);
   }
   for (const [i, b] of l.walls.entries()) {
-    if (o.image) line(g, b, X, Y, '#0b1f17', (b.kind ? 6 : 3) * u + 4); // floor plans are often pale, so give every wall a dark edge
+    if (o.image) line(g, b, X, Y, '#0F1114', (b.kind ? 6 : 3) * u + 4); // floor plans are often pale, so give every wall a dark edge
     if (b.kind === 'barricade') { line(g, b, X, Y, '#1c1c1c', 6 * u); line(g, b, X, Y, C.bar, 6 * u, [8 * u, 6 * u]); }
     else if (b.open) line(g, b, X, Y, C.exit, 2 * u, [3 * u, 5 * u]);
     else if (b.kind === 'gate') { line(g, b, X, Y, C.exit, 5 * u); line(g, b, X, Y, C.ground, 1.6 * u, [4 * u, 4 * u]); }
@@ -73,7 +73,7 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
     if (o.edit && o.sel?.kind === 'wall' && o.sel.i === i) { line(g, b, X, Y, '#fff', 2); for (const [x, y] of [[b.x1, b.y1], [b.x2, b.y2]]) { g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.lineWidth = 2; g.beginPath(); g.arc(X(x), Y(y), 7, 0, 7); g.fill(); g.stroke(); } }
     const who = o.owners && b.owner ? ` · ${b.owner}` : ''; // the owner, once the plan names one
     // above the barricade's top end, so the label never covers the barricade itself
-    if (who && b.kind === 'barricade') tag(g, (b.name ?? 'Barricade').replace(/^the /, '') + who, X((b.x1 + b.x2) / 2), Y(Math.min(b.y1, b.y2)) - 18, font(13), C.bar, 'center', w);
+    if (who && b.kind === 'barricade') tag(g, (b.name ?? 'Barricade').replace(/^the /, '') + who, X((b.x1 + b.x2) / 2), Y(Math.min(b.y1, b.y2)) - 18, font(13), C.chip, 'center', w, C.bar);
     if (b.name && b.kind === 'gate') { const left = b.x1 === b.x2; tag(g, b.name.replace(/^the /, '') + (b.open ? ' open' : '') + who, X((b.x1 + b.x2) / 2) + (left ? 10 : 0), Y((b.y1 + b.y2) / 2) + (left ? 0 : 18), font(14), C.exit, left ? 'left' : 'center', w); }
   }
   if (!o.edit && bd >= DENSE) tag(g, `${density(bd)} people per m²`, X(bx), Y(by) - 30, font(17, 700), C.hot, 'center', w);
@@ -82,15 +82,20 @@ export function draw(g: CanvasRenderingContext2D, w: number, h: number, world: W
   return v;
 }
 type P = (n: number) => number;
+/** Compared by place, not by object: a tested plan is a copy, so its unchanged items are equal but not the same objects. */
+const sameWall = (a: Wall, b: Wall) => a.x1 === b.x1 && a.y1 === b.y1 && a.x2 === b.x2 && a.y2 === b.y2 && !a.open === !b.open;
+const sameBox = (a: Rect, b: Rect) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 function line(g: CanvasRenderingContext2D, w: Wall, X: P, Y: P, c: string, lw: number, dash: number[] = []) { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = 'butt'; g.setLineDash(dash); g.beginPath(); g.moveTo(X(w.x1), Y(w.y1)); g.lineTo(X(w.x2), Y(w.y2)); g.stroke(); g.setLineDash([]); }
 function box(g: CanvasRenderingContext2D, r: Rect, X: P, Y: P, s: number) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(X(r.x), Y(r.y), r.w * s, r.h * s); g.fillStyle = '#fff'; g.strokeStyle = '#111'; g.beginPath(); g.arc(X(r.x + r.w), Y(r.y + r.h), 7, 0, 7); g.fill(); g.stroke(); }
 /** Labels already on the map in this drawing. A new label that would cover one moves down, then up, a label's height at a time. */
 const placed: { x: number; y: number; w: number }[] = [];
 const covers = (x: number, y: number, w: number) => placed.some(p => x < p.x + p.w + 4 && p.x < x + w + 4 && Math.abs(y - p.y) < 28);
-function tag(g: CanvasRenderingContext2D, t: string, x: number, y: number, f: string, c: string, a: 'left' | 'center', max: number) {
-  g.font = f; g.textBaseline = 'middle'; g.textAlign = 'left'; const w = g.measureText(t).width + 14;
+function tag(g: CanvasRenderingContext2D, t: string, x: number, y: number, f: string, c: string, a: 'left' | 'center', max: number, edge?: string) {
+  g.font = f; g.textBaseline = 'middle'; g.textAlign = 'left'; const w = g.measureText(t).width + (edge ? 16 : 14);
   x = Math.max(4, Math.min(max - w - 4, a === 'center' ? x - w / 2 : x)); y = Math.max(16, y);
   for (const step of [0, 28, -28, 56, -56]) if (y + step >= 16 && !covers(x, y + step, w)) { y += step; break; }
   placed.push({ x, y, w });
-  g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 13, w, 26, 4); g.fill(); g.fillStyle = '#12211b'; g.fillText(t, x + 7, y + 1);
+  g.fillStyle = c; g.beginPath(); g.roundRect(x, y - 13, w, 26, 4); g.fill();
+  if (edge) { g.fillStyle = edge; g.beginPath(); g.roundRect(x, y - 13, 5, 26, [4, 0, 0, 4]); g.fill(); }
+  g.fillStyle = '#12211b'; g.fillText(t, x + (edge ? 9 : 7), y + 1);
 }

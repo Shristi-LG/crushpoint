@@ -1,7 +1,7 @@
 // The change desk screen. The control room enters a change, the desk tests it against Plan 1,
 // and an accepted change makes the next plan version. Screens call `desk` only (see desk.ts).
 import { desk } from './desk.ts';
-import { ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
+import { applyChanges, ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { crowdText } from '../sim/crowd-number.ts';
 import { CALM } from './verdict.ts';
 import { gapsAfter, gapText } from './narrow-gap.ts';
@@ -41,6 +41,12 @@ export const crowdFor = (a: Approved) => crowd && crowd.plan === planKey(a) && !
 export function deskFill(f: Partial<Form>) { if (deskFree()) { form = { ...blankForm(), ...f }; error = ''; } }
 /** True while the form is on screen: no test is running and no answer is waiting. */
 export const deskFree = () => !busy && !tested;
+/** After a test, the map shows the plan as it is next to the plan with this change (and its repair, once found), so the clash is seen and not only read. */
+export function deskCompare(a: Approved): { key: string; label: string; layout: Layout } | null {
+  if (!tested || busy || tested.change.kind === 'rain') return null;
+  const fix = repair && 'repair' in repair ? repair.repair : null, changes = [...a.changes.map(c => c.change), tested.change, ...(fix ? [fix] : [])];
+  try { return { key: JSON.stringify(changes), label: fix ? 'With the repair' : 'With this change', layout: applyChanges(a.plan1, changes).layout }; } catch { return null; }
+}
 /** What to press next, from what is on the desk now, whatever change it is. Null while the form is free to fill in. */
 export function deskHint(): string | null {
   if (busy) return busy.what === 'repair' ? 'Next: wait while the desk looks for a repair.' : busy.what === 'test' ? 'Next: wait for the answer below.' : null;
