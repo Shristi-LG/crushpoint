@@ -109,7 +109,7 @@ We made 200 random cases (one or two small changes to an example venue). The app
 
 ### Still to come
 
-- A real place, measured and traced: *to be added*.
+- Next step: test a real, measured venue.
 
 ## What it cannot do
 
