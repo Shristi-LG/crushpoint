@@ -1,0 +1,2 @@
+/* Shown only while the page loads: a plain dark screen, nothing else, until the page styles arrive. */
+html{background:#121b25}body{visibility:hidden}
