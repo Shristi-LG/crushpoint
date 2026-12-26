@@ -87,6 +87,8 @@ summary{cursor:pointer;font-weight:600}details p{margin-top:8px}
 @media(max-width:700px){.page{padding:18px 16px}.top,.cols{grid-template-columns:minmax(0,1fr)}.page .blank input{min-height:44px}}
 @page{size:A4;margin:10mm}
 @media print{
+  /* The app is dark on screen; paper is light, or Chrome prints the page margins dark. */
+  :root{color-scheme:light}
   html,body{height:auto;background:#fff}
   body.planning>:not(#sheet),.sheetbar{display:none!important}
   #sheet{position:static;padding:0;background:none;overflow:visible}
