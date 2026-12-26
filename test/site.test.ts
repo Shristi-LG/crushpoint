@@ -36,6 +36,10 @@ test('links and pictures on the landing page lead somewhere', () => {
   for (const [, h] of page.matchAll(/href="#([a-z]+)"/g)) assert.ok(views.includes(h), h);
   for (const [, f] of page.matchAll(/<img src="\.\/([^"]+)"/g)) assert.ok(existsSync(new URL('../' + f, import.meta.url)), f);
 });
+test('every venue opens with its four-step story, then leads to drawing and testing', () => {
+  for (const v of VENUES as any[]) { assert.deepEqual(v.steps.map((q: any) => q.name), ['Plan 1', 'Change 1', 'Change 2', 'Repair'], v.id); for (const q of v.steps) assert.ok(q.say && (q.head || q.pct !== undefined) && q.show.length, v.id); }
+  const app = read('src/site/app.js'); assert.match(app, /if \(!test\) return openStory\(now\)/); assert.match(app, /'Draw your own layout'/); assert.match(page, /id="self" hidden>Test a change yourself</);
+});
 test('the 200 squares match the saved result file', () => {
   const file = JSON.parse(read('results/desk-check-after-engine-fixes-20261225-032322.json')), K: Record<string, number> = { noProblem: 0, borderline: 1, clash: 2 };
   assert.deepEqual(CHECKS.map((c: any[]) => c.slice(0, 4)), file.cases.map((c: any) => [c.id, c.venue, K[c.app], K[c.truth]]));
