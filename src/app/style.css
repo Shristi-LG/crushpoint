@@ -201,3 +201,8 @@ td.bad{color:var(--hot);font-weight:600}
 /* The name leads back to the front page, with the same logo as the site. */
 header h1 a { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; } header h1 svg { width: 28px; height: 28px; }
 header h1 a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+
+/* Inside the home page: no second logo, and on phones a fixed map height, because the frame grows with its content. */
+.inside header h1,.inside header a{display:none}.inside #share{margin-left:auto}
+@media(max-width:860px){.inside #stage{height:400px;min-height:0}}
+@media(max-width:600px){.inside header:has(#venue){grid-template-areas:"venue share" "seg seg" "tag tag";grid-template-columns:minmax(0,1fr) auto}.inside header:has(#venue) .seg{justify-self:stretch}.inside header:has(#venue) .seg button{flex:1}}

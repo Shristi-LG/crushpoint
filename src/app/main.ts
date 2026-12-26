@@ -20,6 +20,9 @@ import { packPlan, unpackPlan } from './plan-link.ts';
 import { dayFile, dayFileName, readDayFile, startWith, lossWarning, loadSaved, storeSaved, savedLine } from './approval.ts';
 import { approve, version, planKey, current, load, store, approvalProblems, ownersIn, ownedItems, measurable, scaleCheck, type Approved, type Measure } from './approval.ts';
 
+// Inside the home page, the site's own menu and logo are enough.
+if (window.frameElement) document.documentElement.classList.add('inside');
+
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const canvas = $<HTMLCanvasElement>('c'), g = canvas.getContext('2d')!, panel = $('panel'), KEY = 'crushpoint-layout';
 type Tool = 'select' | 'wall' | 'barricade' | 'gate' | 'stall' | 'exit' | 'crowd';

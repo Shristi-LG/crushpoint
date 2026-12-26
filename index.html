@@ -20,7 +20,6 @@
     <div id="panel" hidden><a href="#temple"><img src="./src/site/img/temple.jpg" alt="" loading="lazy"><b>Temple lane</b><span>450 people, one narrow lane</span></a><a href="#stage"><img src="./src/site/img/stage.jpg" alt="" loading="lazy"><b>Open-air stage</b><span>800 people, one way out</span></a><a href="#market"><img src="./src/site/img/market.jpg" alt="" loading="lazy"><b>Market street</b><span>1,200 shoppers, side lane shut</span></a><a href="#fest"><img src="./src/site/img/fest.jpg" alt="" loading="lazy"><b>College fest exit</b><span>600 students, one open gate</span></a><a href="#own"><img src="./src/site/img/own.jpg" alt="" loading="lazy"><b>Your own layout</b><span>Draw it, then run the crowd</span></a></div>
     <a href="#guide" data-v="guide">How to use it</a><a href="#evidence" data-v="evidence">Does it work?</a>
   </nav>
-  <a class="btn main go" href="app.html">Open the app</a>
   <button id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h20M3 18h20"/></svg></button>
   <i id="bar" aria-hidden="true"></i>
 </header>
@@ -30,13 +29,16 @@
   <section class="film" aria-label="One temple lane, two small changes">
     <div id="heroSlot"><nav class="reel" id="reel" aria-label="Moments"></nav></div>
     <div class="moments">
-      <div class="moment"><div class="hold"><h1>Two small changes.<br>One dangerous crowd.</h1><p>CrushPoint tests every change to your event plan on a simulated crowd, before the real one arrives.</p><div class="acts"><button class="btn main" id="play">Watch it happen</button></div></div></div>
+      <div class="moment"><div class="hold"><h1>Two small changes.<br>One dangerous crowd.</h1><p>CrushPoint tests every change to your event plan on a simulated crowd, before the real one arrives.</p><div class="acts"><button class="btn main" data-tool>Try it now</button><button class="btn ghost" id="play">Watch it happen</button></div></div></div>
       <div class="moment"><div class="hold"><h2>A temple lane, planned and approved</h2><p>450 people leave the hall through one lane. It gets busy at the mouth, shown in red, but it keeps moving.</p></div></div>
       <div class="moment"><div class="hold"><div class="n">11%</div><h2>Meena adds a flower stall</h2><p>One metre by two. The lane gets slightly more crowded, and nobody would refuse it.</p></div></div>
       <div class="moment"><div class="hold"><div class="n hot">97%</div><h2>Then police move a barrier 3 m</h2><p>On its own, that changes almost nothing. With the stall, crowding nearly doubles.</p></div></div>
-      <div class="moment"><div class="hold"><div class="n">2 m</div><h2>That is all the repair takes</h2><p>CrushPoint finds it: slide the barrier 2 m up. The stall stays, and crowding is back close to the approved plan.</p><div class="acts"><a class="btn main" href="#temple">Try it yourself</a></div></div></div>
+      <div class="moment"><div class="hold"><div class="n">2 m</div><h2>That is all the repair takes</h2><p>CrushPoint finds it: slide the barrier 2 m up. The stall stays, and crowding is back close to the approved plan.</p><div class="acts"><button class="btn main" data-tool>Try it yourself</button></div></div></div>
     </div>
   </section>
+
+  <section class="tool" id="tool" tabindex="-1" aria-labelledby="toolName"><div class="wrap"><h2 id="toolName">Test a change yourself</h2><p class="lead">This is the real tool. Press <strong>Try the example</strong> to add the stall, move the barrier and see the clash.</p></div>
+    <iframe id="toolFrame" src="app.html" title="The CrushPoint tool" loading="lazy" allow="clipboard-write"></iframe></section>
 
   <section class="sum"><div class="wrap">
     <div><h2>Nobody made a mistake. The plan still broke.</h2><p class="lead">Each request was checked, and each was fine. No one checked them together. That is the gap CrushPoint fills.</p></div>
