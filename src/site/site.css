@@ -12,7 +12,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 #venueSlot{min-height:0}#venues button{flex:none;border:0;border-radius:0;background:none;white-space:nowrap;min-height:48px;color:var(--soft);border-bottom:3px solid #0000;border-top:3px solid #0000}
 #venues button[aria-current]{color:var(--ink);font-weight:700;border-bottom-color:var(--blue)}#venues button:hover{color:var(--ink)}
 #view-venue{display:grid;grid-template-rows:auto 1fr;height:calc(100vh - 60px);height:calc(100dvh - 60px)}#stage{position:relative;overflow:hidden;height:100%;font-size:15px;line-height:1.45}
-#stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}#stage.edit canvas{cursor:crosshair;touch-action:none}
+#stage>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}#stage.edit>canvas{cursor:crosshair;touch-action:none}
 #card{position:absolute;z-index:3;left:20px;bottom:20px;width:316px;max-height:calc(100% - 40px);overflow:auto;background:var(--paper);border-radius:10px;padding:16px 18px 18px;box-shadow:0 12px 34px #1a14084d;display:flex;flex-direction:column;gap:10px}
 #steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
 #steps button{border:0;padding:0;background:none;font-size:13px;color:var(--soft);border-top:4px solid var(--line);border-radius:0;text-align:left}
@@ -24,7 +24,13 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 .clash #big,.clash #verdict{color:var(--red)}.borderline #big,.borderline #verdict{color:var(--amber)}.clash #big small,.borderline #big small{color:var(--soft)}
 #live{color:var(--soft);font-variant-numeric:tabular-nums}#live b{color:var(--ink)}
 .note{font-size:13px;color:var(--soft)}.row{display:flex;gap:8px}.row>*{flex:1}
-#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tools button{padding:0;font-size:13px}#tools button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* Drawing: a side column with one row for each thing you can add. The picture is the real 3D model. */
+#stage.edit #card{left:0;top:0;bottom:0;width:320px;max-height:none;border-radius:0;padding:16px 0 16px;gap:12px;box-shadow:1px 0 0 var(--line),12px 0 30px #1a140826}#stage.edit #card>:not(#own){margin-inline:18px}#stage.edit #own{flex:1;min-height:0;gap:12px}#bad:empty{display:none}#stage.edit #tools{flex:1;overflow:auto;scrollbar-width:thin}#stage.edit #own>:not(#tools){margin-inline:18px}#stage.edit #foot{display:none}
+#tools li{border-bottom:1px solid var(--line);box-shadow:inset 0 0 0 #0000;transition:background .15s}#tools li:first-child{border-top:1px solid var(--line)}#tools li>button{display:flex;align-items:center;gap:10px;width:100%;min-height:64px;padding:4px 14px 4px 18px;border:0;border-radius:0;background:none;text-align:left}#tools li>button:hover{background:#f5f7f9}#tools li>button:focus-visible{outline-offset:-3px}
+#tools li>button>span{flex:1}#tools b{display:block;font-size:16px;line-height:1.25}#tools small{color:var(--soft);font-size:13px}#tools em{font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}#tools canvas{flex:none;width:86px;height:56px;border-radius:8px}
+#tools .on{background:#eef2fc;box-shadow:inset 4px 0 0 var(--blue)}#tools .on>button:hover{background:none}#tools .opt{padding:0 18px 14px;display:grid;gap:10px;font-size:14px}#tools .opt p{color:var(--soft);line-height:1.4}.choice{display:flex;gap:6px}.choice button{flex:1;padding:0 2px;font-size:13px;white-space:nowrap}
+#own [aria-pressed=true]:not(li>button){background:var(--ink);color:#fff;border-color:var(--ink)}#undo:disabled{opacity:.45;cursor:default}
+#ruler{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}#stage:not(.edit) #ruler{display:none}#ruler path{fill:none;stroke:#fff;stroke-width:2}#ruler .halo{stroke:#0d151eb3;stroke-width:5}#ruler rect{fill:var(--ink)}#ruler text{fill:#fff;font-weight:700;font-size:16px;text-anchor:middle;font-variant-numeric:tabular-nums}#ruler .scale{font-size:14px;paint-order:stroke;stroke:#0d151ecc;stroke-width:4px}
 #own label{display:flex;align-items:center;justify-content:space-between;gap:10px}#own input,#own select{border:1px solid #8a96a1;border-radius:6px;padding:0 10px;background:#fff;width:150px}#own{display:flex;flex-direction:column;gap:10px}
 #stage.edit #view,#stage.edit #key{display:none}#stage.edit .tag::after{display:none}
 #own .bad{color:var(--red)}
@@ -39,6 +45,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 #foot{position:absolute;z-index:2;left:356px;bottom:20px;max-width:46ch;font-size:12px;color:#fff;text-shadow:0 1px 3px #000c,0 0 8px #0009;pointer-events:none}
 #stage.hero #card,#stage.hero #view,#stage.hero #foot,#stage.hero #key{display:none}
 
-@media(max-width:860px){ #view-venue{display:block;height:auto}#stage:not(.hero){height:auto}#stage:not(.hero){padding-top:56vh;overflow:visible}#stage:not(.hero) canvas{height:56vh}#stage:not(.hero) #divider{height:56vh}#card{position:relative;left:0;bottom:0;width:auto;max-height:none;border-radius:0;box-shadow:none}
+@media(max-width:860px){ #view-venue{display:block;height:auto}#stage:not(.hero){height:auto}#stage:not(.hero){padding-top:56vh;overflow:visible}#stage:not(.hero)>canvas{height:56vh}#stage:not(.hero) #divider{height:56vh}#card{position:relative;left:0;bottom:0;width:auto;max-height:none;border-radius:0;box-shadow:none}
  #key{right:auto;left:0;width:100%;border-radius:0;justify-content:center;gap:12px;font-size:12px;top:calc(56vh - 32px)}#view{bottom:auto;right:10px;top:calc(56vh - 84px)}#view button{padding:0 11px}.side{top:10px;font-size:13px;padding:0 10px}.tag{font-size:12px;padding:3px 7px}#foot{position:relative;left:0;bottom:0;background:var(--paper);color:var(--soft);text-shadow:none;max-width:none;padding:0 18px 20px}}
+@media(max-width:860px){#stage.edit #card{position:relative;width:auto;box-shadow:none}#stage.edit #tools{overflow:visible;display:grid;grid-template-columns:1fr 1fr}#tools li:nth-child(-n+2){border-top:1px solid var(--line)}#tools .on{grid-column:1/-1}#tools li>button{padding:4px 10px 4px 14px;gap:6px}#tools small{display:none}#tools .on small{display:block}#tools canvas{width:74px;height:48px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
