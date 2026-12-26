@@ -25,6 +25,7 @@
     "@fontsource/b612": "^6.0.0",
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "pdfjs-dist": "^6.5.438",
     "qrcode-generator": "^2.0.4",
     "three": "^0.170.0"
   }

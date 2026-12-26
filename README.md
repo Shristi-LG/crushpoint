@@ -228,6 +228,7 @@ Result files are never overwritten; each records the code version and whether th
 - TypeScript and Vite; Node.js for tests and result scripts.
 - Barlow, Barlow Condensed and B612 fonts (Fontsource).
 - three.js (MIT licence), for the 3D venues on the website.
+- PDF.js, `pdfjs-dist` (Apache 2.0 licence), to open a floor plan saved as a PDF.
 - qrcode-generator (MIT licence), for the QR code on the printed sheet.
 - Cloudflare Workers for hosting.
 - GitHub for code and pull requests.
