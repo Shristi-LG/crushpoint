@@ -43,7 +43,7 @@ function labels() {
 }
 const pct = v => v < 2 ? 'Little change' : Math.round(v) + '%';
 function open(id, n = 0, now) {
-  venue = [...VENUES, OWN].find(v => v.id === id) ?? VENUES[0]; [...$('venues').children].forEach(b => b.dataset.id === venue.id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  venue = [...VENUES, OWN].find(v => v.id === id) ?? VENUES[0];
   $('own').hidden = $('steps').hidden = true; if (venue === OWN) return openOwn(now);
   $('stage').classList.remove('edit'); editing = false; scene.setEdit(false); $('steps').hidden = false; $('steps').innerHTML = venue.steps.map((s, i) => `<button>${esc(s.name)}</button>`).join(''); [...$('steps').children].forEach((b, i) => { b.onclick = () => go(i); });
   scene.setPlace(venue.id, venue.steps[0].lay); go(Math.min(n, venue.steps.length - 1)); scene.setFlat(flat, now || still);
@@ -176,12 +176,16 @@ function bindDrawing() {
 const TITLES = { home: 'CrushPoint', guide: 'How to use CrushPoint', evidence: 'Does CrushPoint work?' };
 let seen = false; new IntersectionObserver(q => { seen = q.at(-1).isIntersecting; }).observe($('stage'));
 /** The landing page tells the temple story with the same live scene: only people moving, no labels. It opens on the calm approved plan. Each moment: [name, step of the venue, how close]. */
-const MOMENTS = [['Start', 0, .72], ['Plan 1', 0, .6], ['Stall', 1, .54], ['Barrier', 2, .54], ['Repair', 3, .54]]; let moment = -1;
+const MOMENTS = [['Start', 0, .72], ['Plan 1', 0, .6], ['Stall', 1, .54], ['Barrier', 2, .54], ['Repair', 3, .54]]; let moment = -1, easy = null;
+/** The front page opens on the approved plan 12 seconds after its busy moment, when people simply walk through. */
+function calm() {
+  if (!easy) { const lay = structuredClone(venue.steps[0].lay), w = crowd(lay, venue.at + 12, venue.steps[0].snap); for (let i = 0; i < 240; i++) w.sim.step(); save(w); easy = w; } return rewind(easy);
+}
 function openHero() {
   hero = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero'; $('heroSlot').prepend($('stage')); scene.setHero(true); scene.setEdit(false); scene.setPlace('temple', venue.steps[0].lay); scene.setFlat(false, true); moment = -1; toMoment(0);
 }
 function toMoment(n) {
-  if (!hero || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = crowd(s.lay, venue.at, s.snap); step = b; owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
+  if (!hero || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = n ? crowd(s.lay, venue.at, s.snap) : calm(); step = b; owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
   document.querySelectorAll('.hold').forEach((q, i) => q.classList.toggle('on', i === n));
   [...$('reel').children].forEach((q, i) => i === n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current'));
 }
@@ -193,7 +197,7 @@ function route(saved) {
   const h = location.hash.slice(1), isVenue = [...VENUES, OWN].some(v => v.id === h), next = isVenue ? 'venue' : TITLES[h] ? h : 'home';
   for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== next; for (const a of document.querySelectorAll('#menu > [data-v]')) a.dataset.v === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   view = next; document.querySelector('footer').hidden = next === 'venue'; scrollTo(0, 0); document.title = isVenue ? `${[...VENUES, OWN].find(v => v.id === h).name} | CrushPoint` : TITLES[next];
-  if (isVenue) { const was = hero; hero = false; $('stage').classList.remove('hero'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, saved?.id === h ? saved.step : 0, true); if (was) scene.size(); $('venues').querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); } else if (next === 'home') openHero();
+  if (isVenue) { const was = hero; hero = false; $('stage').classList.remove('hero'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, saved?.id === h ? saved.step : 0, true); if (was) scene.size(); } else if (next === 'home') openHero();
 }
 
 // ---------- every frame ----------
@@ -211,7 +215,6 @@ function frame(now) {
 }
 function start(saved) {
   try { scene = makeScene($('stage'), () => hero ? narrow.matches ? { l: 0, r: 0, t: 90, b: $('stage').clientHeight * .42 } : { l: $('stage').clientWidth * .38, r: 0, t: 68, b: 40 } : narrow.matches ? { l: 0, r: 0, t: 50, b: 34 } : editing ? { l: 320, r: 0, t: 24, b: 24 } : { l: 336, r: 0, t: 56, b: 24 }); } catch (e) { $('say').textContent = 'The 3D view needs WebGL, which this browser has turned off.'; $('next').hidden = true; console.warn(e); const show = () => { const h = location.hash.slice(1), n = TITLES[h] ? h : h ? 'venue' : 'home'; for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== n; scrollTo(0, 0); }; show(); addEventListener('hashchange', show); return; }
-  $('venues').innerHTML = [...VENUES, OWN].map(v => `<button data-id="${v.id}">${esc(v.name)}</button>`).join(''); for (const b of $('venues').children) b.onclick = () => { location.hash = b.dataset.id; };
   $('pause').onclick = () => { playing = !playing; $('pause').textContent = playing ? 'Pause' : 'Play'; }; if (still) $('pause').textContent = 'Play';
   $('flat').onclick = () => { flat = !flat; $('flat').setAttribute('aria-pressed', flat); $('flat').textContent = flat ? '3D view' : 'Plan view'; if (!editing) scene.setFlat(flat, still); };
   $('before').onclick = () => glide(1); $('after').onclick = () => glide(0); const c = $('divider'); let held = false; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); sweep = 0; held = true; }; c.onpointermove = e => { if (held) setCut((e.clientX - $('stage').getBoundingClientRect().left) / $('stage').clientWidth); }; c.onpointerup = c.onpointercancel = () => { held = false; }; c.onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { sweep = 0; setCut(cut + d); e.preventDefault(); } };
