@@ -1,8 +1,10 @@
-import '@fontsource/barlow/latin-400.css'; import '@fontsource/barlow/latin-600.css';
-import '@fontsource/barlow-condensed/latin-600.css'; import '@fontsource/barlow-condensed/latin-700.css';
+import '@fontsource/yatra-one/latin-400.css';
+import '@fontsource/mukta/latin-400.css'; import '@fontsource/mukta/latin-600.css'; import '@fontsource/mukta/latin-700.css';
 import './style.css';
 // Everything here is read from the saved results, so the page cannot drift from the tests.
 const $ = (id: string) => document.getElementById(id)!;
+// The contents list is made from the headings, so it cannot fall out of step with them.
+document.querySelectorAll<HTMLElement>('#evidence section').forEach((s, i) => { const a = document.createElement('a'); s.id ||= `part-${i + 1}`; a.href = `#${s.id}`; a.textContent = s.querySelector('h3')!.textContent; $('contents').append(a); });
 function table(head: string[], rows: string[][], caption: string) {
   const t = document.createElement('table'), c = t.createCaption(), h = t.createTHead().insertRow(), b = t.createTBody();
   c.textContent = caption;

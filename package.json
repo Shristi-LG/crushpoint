@@ -24,6 +24,8 @@
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
     "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/mukta": "^6.0.0",
+    "@fontsource/yatra-one": "^6.0.0",
     "qrcode-generator": "^2.0.4"
   }
 }

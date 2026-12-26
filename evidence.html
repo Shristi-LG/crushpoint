@@ -4,8 +4,8 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Does CrushPoint work?</title>
 <meta name="description" content="How CrushPoint was tested: the Temple lane clash, how it held up when we changed the model, rain, a fallen person, a search for more clashes in every venue, how often the app misses a problem, recordings of real crowds, ten test layouts, and what it cannot tell you.">
-<meta name="theme-color" content="#121418">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231B1E23'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23F08A24'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#D6E7EB">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231D2752'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23FFB71B'/%3E%3C/svg%3E">
 </head>
 <body>
 <header><h1>CrushPoint</h1><a href="./">Open the planner</a></header>
@@ -14,6 +14,7 @@
   <p class="lead">CrushPoint is a computer model of a crowd. We tested it in many ways. Here is what we found, the good parts first, then the weak parts and why, then what we have not tested yet.</p>
   <p class="soft">How we score a plan: we add up the minutes that people spend squeezed together, at 4 or more people in one square metre. We call that the crowding score. Lower is better. Every number on this page is read from a saved result file, named under each part.</p>
   <p id="engine-note" class="soft"></p>
+  <nav id="contents" aria-label="On this page"></nav>
 
   <section id="clash">
     <h3>Two small changes, one big problem</h3>
@@ -74,7 +75,7 @@
     <p>At first, everyone took the shortest way out. When a side lane opened on Market street, almost everyone squeezed into it. People now move away from slow queues, and every shortlisted fix is also tested with everyone taking the shortest way. That is how the app can warn you when a fix only works with volunteers.</p>
   </section>
 
-  <section id="repair">
+  <section id="repair" class="weak">
     <h3>Weak point: the smallest repair is close to its limit</h3>
     <div class="slot"></div>
     <p class="soft">The repair rule changed once. On 24 December it changed from “smallest slide under 15%” to “smallest slide under 12%, else close to the limit”, the same rule as the app. We changed it after we had seen results on the old engine, and before every run we quote now.</p>
@@ -85,12 +86,12 @@
     <p class="file small soft">From results/temple-app-repair-after-engine-fixes-20261225-162420.json, results/temple-strength-chosen-after-engine-fixes-20261225-163348.json (rules in docs/temple-app-repair-rules.md, written before the run) and results/temple-settings-after-engine-fixes-20261224-200952.json.</p>
   </section>
 
-  <section id="space">
+  <section id="space" class="weak">
     <h3>Weak point: when people take up more space</h3>
     <div class="slot"></div>
   </section>
 
-  <section id="plan1">
+  <section id="plan1" class="weak">
     <h3>Weak point: the approved plan already has packed areas</h3>
     <div class="slot"></div>
   </section>
