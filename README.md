@@ -2,29 +2,41 @@
 
 **Two small changes to an event layout can each look fine and still pack a crowd together. CrushPoint tests them together, before people arrive.**
 
-**[See CrushPoint](https://crushpoint.kiwi61472.workers.dev/)** · [Try it in 3D](https://crushpoint.kiwi61472.workers.dev/#temple) · [Does it work?](https://crushpoint.kiwi61472.workers.dev/evidence.html) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
+**[See CrushPoint](https://crushpoint.kiwi61472.workers.dev/)** · [Try it now](https://crushpoint.kiwi61472.workers.dev/#temple) · [How to use it](https://crushpoint.kiwi61472.workers.dev/#guide) · [Does it work?](https://crushpoint.kiwi61472.workers.dev/#evidence) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
 
-![CrushPoint after testing a second change. Left: the plan now, with a packed crowd at the start of the lane. Right: the same crowd with the change, where the packed area fills more of the lane. The answer reads: Clash, 97% worse than Plan 1, 20 of 20 crowds give the same answer.](docs/images/clash.png)
+![The Temple lane story at its third step. The traffic police ask to move the shoe-stall barrier 3 m along. The card reads 97% more crowding than Plan 1: Clash. A line down the 3D scene compares the crowd with the stall only, on the left, and with both changes, on the right.](docs/images/clash.jpg)
 
-*The app on 26 December 2026. A flower stall was already accepted. Now the police want to move a barrier 3 m. The map shows one crowd; the 97% comes from 20.*
+*The website on 26 December 2026. A flower stall was already accepted. Now the police want to move a barrier 3 m. The scene shows one crowd; the 97% comes from 20.*
 
 A planning aid, not a safety certificate. When CrushPoint finds nothing, we say "no problem found in our tests compared with the approved plan".
 
 ## The clash in four pictures
 
-A made-up temple lane, 450 people, the same moment (about 45 seconds in). Red rings are people packed at 4 or more per square metre.
+A made-up temple lane, 450 people, the same moment in each picture (90 seconds in). People in red are packed at 4 or more per square metre. From picture 2 on, the line compares before (left) with after (right).
 
 | 1. Approved plan | 2. A vendor adds a stall |
 |---|---|
-| ![Approved plan: the crowd packs before the barrier in the lane](docs/images/1-approved.png) | ![With the stall: the packed area is about the same size](docs/images/2-stall.png) |
+| ![Plan 1: the crowd leaves the temple hall through one lane, with a packed spot before the barrier](docs/images/1-approved.jpg) | ![With the flower stall: 11% more crowding than Plan 1, no problem found](docs/images/2-stall.jpg) |
 | The starting point. It already has a packed area. | **11% worse: no problem found** |
 
 | 3. The police also move a barrier 3 m | 4. The repair CrushPoint suggests |
 |---|---|
-| ![With both changes: the packed area reaches further along the lane](docs/images/3-both.png) | ![With the repair: the barrier is moved 2 m up and people pass more freely](docs/images/4-repair.png) |
+| ![With both changes: the packed area fills much more of the lane, 97% more crowding than Plan 1, clash](docs/images/3-both.jpg) | ![With the repair: the barrier is moved 2 m up and the packed area is smaller again](docs/images/4-repair.jpg) |
 | **97% worse: clash.** It names both owners to talk to. | **Move the barrier 2 m up: no problem found, little change from the approved plan** |
 
-**See it yourself in about two minutes:** open [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple), watch the four short steps, press **Test a change yourself**, then **Test this request** for each of the two requests, then **Find a repair**.
+## Try it yourself
+
+| Page | What you do there |
+|---|---|
+| **1. The story** | Open a venue and four short steps play by themselves: the approved plan, two changes and the repair. Drag the line to compare before and after |
+| **2. Draw your own layout** | Add walls, barriers, gates, stalls, the crowd and the way out, or trace a floor plan (PDF or image). Then press **Run the crowd in 3D** |
+| **3. Test a change yourself** | The full planner, beside the 3D scene: test each change, find a repair, look for clashes and print the volunteer sheet. Your own layout opens here too, to be approved first |
+
+There are four example venues: [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple), [Open-air stage](https://crushpoint.kiwi61472.workers.dev/#stage), [Market street](https://crushpoint.kiwi61472.workers.dev/#market) and [College fest exit](https://crushpoint.kiwi61472.workers.dev/#fest). Or start with [your own layout](https://crushpoint.kiwi61472.workers.dev/#own).
+
+**To run the clash yourself:** open [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple/test) and press **Test this request**. Accept the stall, test the second request, then press **Find a repair**. On our laptop each test took about 45 seconds and the repair about 70.
+
+![The drawing page: a venue seen from above on a 1 metre grid, with tools for walls, barriers, gates, stalls, crowd and way out, and a button to run the crowd in 3D](docs/images/draw.jpg)
 
 ## The evidence
 
@@ -67,23 +79,23 @@ flowchart LR
   F -->|over 30%, or people<br/>left inside| I["Clash: stop,<br/>look for a repair"]
 ```
 
-Each person is a dot. Many times a second, every dot walks towards the nearest exit along the shortest path, slows down if someone is close ahead, and keeps a little space from neighbours and walls. When people avoid queues, they may switch to a less jammed exit every 2 seconds. This is the collision-free speed model (Tordeux, Chraibi and Seyfried, 2016), tuned on recordings of real people walking through gaps.
+In the calculation each person is a circle on a flat map; the 3D scene shows the same people walking. Many times a second, each one walks towards the nearest exit along the shortest path, slows down if someone is close ahead, and keeps a little space from neighbours and walls. When people avoid queues, they may switch to a less jammed exit every 2 seconds. This is the collision-free speed model (Tordeux, Chraibi and Seyfried, 2016), tuned on recordings of real people walking through gaps.
 
 A rise too small to count is also "no problem found", even if its percentage is high.
 
 ## What you can do with it
 
-| Step | In the app |
+| Step | On the website |
 |---|---|
 | **Before the event** | Draw the venue or trace a floor plan, watch the crowd, and let it look for the single change that helps most |
 | **Approve** | Lock the layout as Plan 1, with an owner's name or role for every stall, gate and barrier |
-| **Search ahead** | Look for pairs of changes that are fine alone but clash together. It can take several minutes |
+| **Search ahead** | Look for pairs of changes that are fine alone but clash together, and for the largest crowd the plan takes before it is clearly worse. The clash search can take several minutes |
 | **On the day** | Enter a change before it is made. CrushPoint tests it with all earlier changes and gives the answer, the owners to talk to and the smallest repair it finds |
-| **Hand over** | Print one A4 page for volunteers: the map, the spots to watch, who owns what, and a QR code that opens the plan |
+| **Hand over** | Print one A4 page for volunteers: the map, the spots to watch, who owns what, and a QR code that opens the plan. You can also copy a link to the plan, or save the day as a file |
 
 <img src="docs/images/volunteer-sheet.png" width="380" alt="The printed volunteer sheet: a map with three numbered spots to watch, a table of owners, the rules for changes, warning signs and a QR code">
 
-Everything runs in your browser. Nothing you draw leaves your device. All example venues are made up.
+All of this happens beside the live 3D scene, on a computer or a phone-size screen. Everything runs in your browser. Nothing you draw leaves your device. All example venues are made up.
 
 ## Where it is weak
 
@@ -195,7 +207,7 @@ We made 200 random cases (one or two small changes to an example venue). The app
 
 ## Run it yourself
 
-Node 24 or later (Node 22.19 also works for us). `npm install`, then `npm run dev` for the app, or `npm run build` for a static site in `dist`.
+Node 24 or later (Node 22.19 also works for us). `npm install`, then `npm run dev` for the website, or `npm run build` for a static site in `dist`.
 
 | Command | What it does |
 |---|---|
@@ -217,8 +229,8 @@ Result files are never overwritten; each records the code version and whether th
 | Folder | What is in it |
 |---|---|
 | `src/sim` | The crowd model, scoring, clash search and repairs |
-| `src/site` | The 3D site: the venues, the drawing tools and the planner panel |
-| `src/app` | The change desk, approvals, clash search and the printed sheet |
+| `src/site` | The website: the 3D scene, the venue stories, the drawing tools, the planner panel and the guide |
+| `src/app` | What the planner panel uses: testing a change, approvals, clash search and the printed sheet |
 | `scripts` | Everything that makes a result file |
 | `results` | Every saved result, including the old and failed runs we mention |
 | `docs` | Test rules, and the pictures on this page |
