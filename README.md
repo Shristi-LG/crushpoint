@@ -255,4 +255,4 @@ Result files are never overwritten; each records the code version and whether th
 - Model: collision-free speed model, Tordeux, Chraibi and Seyfried (2016).
 - **Projects that inspired us** (we did not copy their code): ExitLab, Bottleneck, Way Out, Nikaas, NorthStar, Breathing Room, CrowdPulse, Pulse and Redline. They simulate crowds in the browser and test one change at a time; CrushPoint looks at clashes between different people's changes.
 
-CrushPoint is under the [MIT licence](LICENSE).
+CrushPoint is under the [Apache License 2.0](LICENSE). Copyright and data credits are in [NOTICE](NOTICE).

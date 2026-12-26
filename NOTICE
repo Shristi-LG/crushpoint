@@ -1,0 +1,11 @@
+CrushPoint
+Copyright 2026 The CrushPoint team: Shristi Choudhary, Krishna Kumari and Suraj Kumar
+
+Third-party data
+
+data/bottleneck.json is derived from crowd recordings in the Pedestrian
+Dynamics Data Archive, Forschungszentrum Juelich, DOI 10.34735/ped.2006.2
+(DFG KL 1873/1-1, SE 1789/1-1). That data keeps its own licence, Creative
+Commons Attribution 4.0 International (CC BY 4.0),
+https://creativecommons.org/licenses/by/4.0/. The Apache License 2.0 does not
+apply to it.
