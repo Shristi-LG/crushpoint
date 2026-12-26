@@ -49,7 +49,7 @@ function open(id, n = 0, now) {
 function go(n) {
   step = n; const s = venue.steps[n], p = n ? venue.steps[s.from ?? n - 1] : null; A = p ? crowd(p.lay, venue.at, p.snap) : null; B = crowd(s.lay, venue.at, s.snap); owed = 0; scene.focus(n ? venue.focus : null);
   $('card').className = s.verdict ?? ''; $('say').innerHTML = (s.who ? `<b>${esc(s.who)}</b>` : '') + esc(s.say);
-  const words = s.head; $('big').className = words ? 'words' : ''; $('big').innerHTML = words ? esc(words) : `${pct(s.pct)}<small>more crowding<br>than Plan 1</small>`;
+  const words = s.head; $('big').hidden = false; $('big').className = words ? 'words' : ''; $('big').innerHTML = words ? esc(words) : `${pct(s.pct)}<small>more crowding<br>than Plan 1</small>`;
   $('verdict').hidden = !s.verdict; $('verdict').innerHTML = s.verdict ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">${ICON[s.verdict]}</svg>${WORDS[s.verdict]}` : '';
   $('note').textContent = s.note ?? ''; $('note').hidden = !s.note; const more = n + 1 < venue.steps.length; $('next').hidden = false; $('next').textContent = more ? s.next : 'Draw your own layout'; $('next').onclick = () => { if (more) go(n + 1); else location.hash = 'own'; };
   [...$('steps').children].forEach((b, i) => { b.className = i < n ? 'done' : ''; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); });
