@@ -31,7 +31,7 @@
 #desk .fixes{display:grid;gap:8px}#desk .fixes button{width:100%;display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:10px 14px;background:#fff;color:var(--ink);border-color:var(--line);font-weight:400}#desk .fixes button:hover{background:#fff}.fixes b{color:var(--good);align-self:center}.fixes small{grid-column:1/-1;color:var(--soft)}
 .num{font-weight:700;font-size:46px;line-height:1;letter-spacing:-.04em}.num.good{color:var(--good)}
 /* On the map: the place chosen for something new, and the item chosen in the form. */
-#stage:not(.edit) #ruler{display:block}#stage.hero #ruler{display:none!important}#ruler path.spot{fill:#ffb02e99;stroke:#fff;stroke-width:3;stroke-dasharray:7 5}#ruler path.chosen{stroke:#ffb02e;stroke-width:5;stroke-linecap:round;fill:none}
+#stage:not(.edit) #ruler{display:block}#stage.hero:not(.tour) #ruler{display:none!important}#ruler path.spot{fill:#ffb02e99;stroke:#fff;stroke-width:3;stroke-dasharray:7 5}#ruler path.chosen{stroke:#ffb02e;stroke-width:5;stroke-linecap:round;fill:none}
 .speed{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:6px;padding-left:12px;font-size:14px}.speed select{border:0;background:none;padding:0 6px;min-height:42px}
 /* Drawing */
 #picked{display:grid;gap:8px;padding:12px 14px;background:#eef2fc;border-radius:8px}#picked small{color:var(--soft)}#picked .choice button{min-height:44px}
