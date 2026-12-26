@@ -97,9 +97,10 @@ for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Opt
 for (const r of READY) venue.add(new Option(r.name, r.id));
 venue.onchange = () => {
   if (READY.some(r => r.id === venue.value)) { openExample(venue.value); return; }
-  if (approved && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
+  // The ready-made example can be opened again at any time, so leaving it needs no warning. Your own approved plan still asks.
+  if (approved && !approved.ready && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
-  if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
+  if (approved) { if (!approved.ready) note = 'The approval was deleted because you opened another venue.'; resetDesk(); approved = null; store(null); approving = false; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else { setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false); story = venueStory(layout, venue.selectedOptions[0]?.text ?? ''); paint(); }
 };
@@ -265,7 +266,7 @@ function backToPlan() {
  *  It takes the place of a plan that is approved or set aside, so it asks before touching anything. */
 function openExample(id: string) {
   const ready = READY.find(r => r.id === id)!, kept = approved ?? aside;
-  if (kept && !confirm(lossWarning(kept, 'Opening the example'))) { venue.value = venueShown; return; }
+  if (kept && !kept.ready && !confirm(lossWarning(kept, 'Opening the example'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
   dropLink(); resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
   setLayout(clone(current(approved)), false); venue.value = ready.id; setMode('run');
