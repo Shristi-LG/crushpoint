@@ -12,14 +12,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 #view-venue{display:grid;grid-template-rows:1fr;height:calc(100vh - 60px);height:calc(100dvh - 60px)}#stage{position:relative;overflow:hidden;height:100%;font-size:15px;line-height:1.45}
 #stage>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}#stage.edit>canvas{cursor:crosshair;touch-action:none}
 #card{position:absolute;z-index:3;left:20px;bottom:20px;width:316px;max-height:calc(100% - 40px);overflow:auto;background:var(--paper);border-radius:10px;padding:16px 18px 18px;box-shadow:0 12px 34px #1a14084d;display:flex;flex-direction:column;gap:10px}
-#steps{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px}
-#steps button{border:0;padding:0;background:none;font-size:13px;color:var(--soft);border-top:4px solid var(--line);border-radius:0;text-align:left}
-#steps button.done{border-top-color:#8ba4df}#steps button[aria-current]{color:var(--ink);font-weight:700;border-top-color:var(--blue)}
 #say{line-height:1.4}#say b{display:block}
-#big{font-weight:700;font-size:58px;line-height:1;letter-spacing:-.04em;display:flex;align-items:baseline;gap:10px}#big small{font-size:14px;font-weight:400;letter-spacing:0;line-height:1.25;color:var(--soft)}
-#big.words{font-size:23px;line-height:1.2;letter-spacing:-.01em;display:block}
-#verdict{font-size:17px;display:flex;gap:8px;align-items:center}#verdict svg{width:22px;height:22px;flex:none}
-.clash #big,.clash #verdict{color:var(--red)}.borderline #big,.borderline #verdict{color:var(--amber)}.clash #big small,.borderline #big small{color:var(--soft)}
 #live{color:var(--soft);font-variant-numeric:tabular-nums}#live b{color:var(--ink)}
 .note{font-size:13px;color:var(--soft)}.row{display:flex;gap:8px}.row>*{flex:1}
 /* Drawing: a side column with one row for each thing you can add. The picture is the real 3D model. */
@@ -28,7 +21,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 #tools li>button>span{flex:1}#tools b{display:block;font-size:16px;line-height:1.25}#tools small{color:var(--soft);font-size:13px}#tools em{font-style:normal;font-size:13px;font-variant-numeric:tabular-nums;color:var(--soft)}#tools canvas{flex:none;width:80px;height:52px;border-radius:8px}
 #tools .on{background:#eef2fc;box-shadow:inset 4px 0 0 var(--blue)}#tools .on>button:hover{background:none}#tools .opt{padding:0 18px 14px;display:grid;gap:10px;font-size:14px}#tools small{display:block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tools .opt label{color:var(--ink)}#own .opt input{width:96px}#own input[type=range]{border:0;padding:0;background:none;width:130px;accent-color:var(--blue)}#tools .opt .todo{color:var(--amber)}#knownBox{display:grid;gap:10px}#stage.drop::after{content:"Drop your floor plan here";position:absolute;inset:12px 12px 12px 332px;z-index:4;display:grid;place-items:center;border:3px dashed #fff;border-radius:12px;background:#121b25b3;color:#fff;font-size:24px;font-weight:700;pointer-events:none}#tools .opt p{color:var(--soft);line-height:1.4}.choice{display:flex;gap:6px}.choice button{flex:1;padding:0 2px;font-size:13px;white-space:nowrap}
 #own [aria-pressed=true]:not(li>button){background:var(--ink);color:#fff;border-color:var(--ink)}#undo:disabled{opacity:.45;cursor:default}
-#ruler{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}#stage:not(.edit) #ruler{display:none}#ruler path{fill:none;stroke:#fff;stroke-width:2}#ruler .halo{stroke:#0d151eb3;stroke-width:5}#ruler rect{fill:var(--ink)}#ruler text{fill:#fff;font-weight:700;font-size:16px;text-anchor:middle;font-variant-numeric:tabular-nums}#ruler .scale{font-size:14px;paint-order:stroke;stroke:#0d151ecc;stroke-width:4px}
+#ruler{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none}#ruler path{fill:none;stroke:#fff;stroke-width:2}#ruler .halo{stroke:#0d151eb3;stroke-width:5}#ruler rect{fill:var(--ink)}#ruler text{fill:#fff;font-weight:700;font-size:16px;text-anchor:middle;font-variant-numeric:tabular-nums}#ruler .scale{font-size:14px;paint-order:stroke;stroke:#0d151ecc;stroke-width:4px}
 #own label{display:flex;align-items:center;justify-content:space-between;gap:10px}#own input,#own select{border:1px solid #8a96a1;border-radius:6px;padding:0 10px;background:#fff;width:150px}#own{display:flex;flex-direction:column;gap:10px}
 #stage.edit #view,#stage.edit #key{display:none}#stage.edit .tag::after{display:none}
 #own .bad{color:var(--red)}
@@ -39,7 +32,7 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
 #divider svg{position:absolute;left:0;top:calc(50% - 22px);width:44px;height:44px;filter:drop-shadow(0 2px 5px #0006)}
 .side{position:absolute;z-index:3;top:16px;white-space:nowrap;font-weight:700;background:var(--ink)!important;color:#fff;border-color:var(--ink)}#after{background:var(--paper)!important;color:var(--ink);border-color:var(--paper)}
 .tag{position:absolute;left:0;top:0;z-index:1;pointer-events:none;white-space:nowrap;background:#fffffff2;font-size:13px;line-height:1.25;padding:5px 9px;border-radius:4px;box-shadow:0 2px 8px #0003}
-.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:26px;background:#fff}.tag.hot{background:var(--red);color:#fff;font-weight:700}.tag.hot::after{background:var(--red);height:62px}
+.tag::after{content:"";position:absolute;left:50%;top:100%;width:1px;height:26px;background:#fff}.tag.hot{background:var(--red);color:#fff;font-weight:700}.tag.hot::after{background:var(--red);height:92px}
 #foot{position:absolute;z-index:2;left:356px;bottom:20px;max-width:46ch;font-size:12px;color:#fff;text-shadow:0 1px 3px #000c,0 0 8px #0009;pointer-events:none}
 #stage.hero #card,#stage.hero #view,#stage.hero #foot,#stage.hero #key{display:none}
 

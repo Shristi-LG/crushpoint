@@ -8,6 +8,7 @@ export class OneTest {
   /** Called whenever either side starts or stops. */
   onChange: () => void = () => {};
   get deskBusy() { return this.desk > 0; }
+  get searchBusy() { return this.search > 0; }
   /** A change desk test, a repair search or the crowd number. Refused while the clash search runs. */
   async forDesk<T>(work: () => Promise<T>): Promise<T> {
     if (this.search) throw new ChangeError(SEARCH_RUNNING);

@@ -26,6 +26,20 @@ export const READY: Ready[] = [
       { text: 'Add a 1 × 2 m tea stall at 30 across, 12 down (owner: Tea vendor).', form: { kind: 'addStall', name: 'tea stall', w: 1, h: 2, x: 30, y: 12, owner: 'Tea vendor' } },
       { text: 'Add a 1 × 2 m snack stall at 30 across, 16 down (owner: Snack vendor).', form: { kind: 'addStall', name: 'snack stall', w: 1, h: 2, x: 30, y: 16, owner: 'Snack vendor' } },
     ] },
+  { id: 'ready-stage', name: 'Example: Open-air stage (approved)', venue: 'stage',
+    owners: { 'the east gate': 'Gate team lead', 'the ticket barrier': 'Ticket team', 'the centre divider': 'Stage crew lead' },
+    story: 'Open-air stage is approved as Plan 1. On the day, two teams each ask for one small change. Test them in this order.',
+    steps: [
+      { text: 'Add a 1 × 2 m water stall at 19.5 across, 28 down (owner: Water team).', form: { kind: 'addStall', name: 'water stall', w: 1, h: 2, x: 19.5, y: 28, owner: 'Water team' } },
+      { text: 'Add a 2 × 1 m T-shirt table at 17 across, 26.5 down (owner: Merchandise team).', form: { kind: 'addStall', name: 'T-shirt table', w: 2, h: 1, x: 17, y: 26.5, owner: 'Merchandise team' } },
+    ] },
+  { id: 'ready-market', name: 'Example: Market street (approved)', venue: 'market',
+    owners: { 'side lane': 'Gate team lead', 'police barricade': 'Traffic police' },
+    story: 'Market street is approved as Plan 1. In the evening, two sellers each ask for one small change. Test them in this order.',
+    steps: [
+      { text: 'Add a 1 × 2 m fruit cart at 54 across, 8.5 down (owner: Fruit seller).', form: { kind: 'addStall', name: 'fruit cart', w: 1, h: 2, x: 54, y: 8.5, owner: 'Fruit seller' } },
+      { text: 'Add a 1 × 2 m juice stall at 53 across, 18 down (owner: Juice seller).', form: { kind: 'addStall', name: 'juice stall', w: 1, h: 2, x: 53, y: 18, owner: 'Juice seller' } },
+    ] },
 ];
 
 /** The event's layout with its owners, approved as Plan 1 now. Measurements match the drawing, as for a venue measured on site. */

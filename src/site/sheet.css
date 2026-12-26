@@ -1,0 +1,67 @@
+@import '@fontsource/barlow/latin-400.css';@import '@fontsource/barlow/latin-600.css';@import '@fontsource/barlow-condensed/latin-600.css';@import '@fontsource/barlow-condensed/latin-700.css';
+/* The printed pages: the volunteer sheet for an approved plan, and the plain plan. They keep their own colours and Barlow. */
+#sheet button{border:1.5px solid var(--blue);background:var(--blue);color:#fff;font-weight:600;padding:0 16px}#sheet button.quiet{background:#fff;color:var(--ink);border-color:#8a96a1}
+.page ul{list-style:disc}.page ol{list-style:decimal}
+.vsheet .limits{background:none;color:inherit;padding-bottom:0}
+.vsheet .vhead{height:auto;box-shadow:none;transition:none}
+#sheet .small{font-size:14px}#sheet .soft{color:var(--soft)}#sheet .page *{line-height:inherit}
+#sheet{position:fixed;inset:0;z-index:30;overflow:auto;background:#e9edf0;padding:0 16px 32px}
+#sheet[hidden]{display:none}
+.sheetbar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 0;background:#e9edf0;color:var(--ink)}
+.sheetbar .quiet{color:var(--ink);border-color:var(--line)}
+.page{--ink:#14231d;--soft:#4d5f57;--rule:#cfd8d2;--hot:#c8321a;--good:#17603f;--bar:#ffd23f;color:var(--ink);max-width:210mm;margin:auto;background:#fff;padding:11mm;display:grid;gap:12px;font:15px/1.35 Barlow,system-ui,sans-serif}
+.page :is(h1,h2,h3){font-family:"Barlow Condensed","Arial Narrow",sans-serif;line-height:1.05;letter-spacing:0}
+.page svg{width:100%;max-height:118mm;font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+.page h2{font-size:38px}.page h3{margin:0 0 4px;font-size:20px;font-weight:600}.page section{display:grid;gap:10px;align-content:start}
+.page ol,.page ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.top{display:grid;grid-template-columns:auto 1fr 170px;gap:20px;align-items:end}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.spots li>*{display:block}.spots b{font-weight:600}
+.page .blank{display:flex;align-items:end;gap:8px;font-weight:600}
+.page input{background:#fff;color:var(--ink)}
+.page .blank input{flex:1;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;min-height:28px;padding:0 4px}
+@media(max-width:700px){.page{padding:18px 16px}.top,.cols{grid-template-columns:minmax(0,1fr)}.page .blank input{min-height:44px}}
+@page{size:A4;margin:10mm}
+@media print{
+  html,body{height:auto;background:#fff}
+  body.planning>:not(#sheet),.sheetbar{display:none!important}
+  #sheet{position:static;padding:0;background:none;overflow:visible}
+  .page{max-width:none;padding:0;gap:9px;font-size:13.5px;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  body{color:#14231d}
+  .top{grid-template-columns:auto 1fr 170px}.cols{grid-template-columns:1fr 1fr}
+  .page .blank input{min-height:24px}
+}
+@media print{:focus-visible{outline:none!important}}
+/* volunteer sheet (approved plan) */
+.vsheet{gap:10px;font-size:14px}
+.vsheet .vhead{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;background:none;color:var(--ink);padding:0;position:static;border:0;min-height:0;flex-wrap:nowrap}
+.vhead h2{font-size:30px;display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+.vhead p{margin:4px 0 0}
+.vsheet .fill{display:inline-block;min-width:140px;vertical-align:bottom}
+.vsheet .fill.wide{min-width:240px;flex:1}
+.vsheet .fill input{width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;min-height:26px;padding:0 4px;font:inherit}
+.vsheet .qr{margin:0;width:34mm}.vsheet .qr svg{width:100%;height:auto;max-height:none}
+.vsheet p{margin:0}
+.owners-table{width:100%;border-collapse:collapse;font-size:13px}
+.owners-table th,.owners-table td{text-align:left;border-bottom:1px solid #b8c2bc;padding:3px 4px;vertical-align:top}
+.vsheet .limits{border-top:1.5px solid var(--ink);padding-top:6px;font-size:12.5px}
+.vsheet .talk{list-style:none;padding:0;overflow-wrap:anywhere}
+@media print{
+  /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
+  .vsheet{font-size:10pt;line-height:1.25;gap:4px}
+  .vsheet>svg{max-height:52mm}
+  .vsheet .qr{width:48mm} /* larger squares, easier for a phone to read from paper; the map gives up the height */
+  .vhead h2{font-size:20pt}
+  .vsheet h3{font-size:12pt;margin:3px 0 1px}
+  /* The text flows down the left column and on into the right one, so neither runs over while the other has room. */
+  .vsheet .cols{display:block;columns:2;column-gap:16px}
+  .vsheet .cols>section{display:block}
+  .vsheet .cols>section>*{margin-bottom:3px}
+  .vsheet .cols h3{break-after:avoid}
+  .vsheet .cols :is(li,tr,p){break-inside:avoid}
+  .vsheet ul{gap:2px}
+  .owners-table{font-size:10pt}
+  .owners-table th,.owners-table td{padding:1px 4px}
+  .vsheet .limits{font-size:10pt;padding-top:3px}
+  .vsheet .fill input{min-height:18px}
+}

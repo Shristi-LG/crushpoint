@@ -49,7 +49,7 @@ export function volunteerSheet(p: SheetPlan, m: PackMap, close: () => void): HTM
     i.oninput = () => { info[k] = i.value; saveInfo(info); };
     return el('span', `fill${wide ? ' wide' : ''}`, '', i);
   };
-  const print = el('button', '', 'Print or save as PDF'); print.id = 'print'; print.onclick = () => window.print();
+  const print = el('button', '', 'Print or save as PDF'); print.id = 'print-sheet'; print.onclick = () => window.print();
   const back = el('button', 'quiet', 'Close'); back.id = 'close-sheet'; back.onclick = close;
 
   const spots = watchSpots(p.layout, m), code = qr(p.link);
