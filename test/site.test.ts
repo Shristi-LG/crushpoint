@@ -7,18 +7,29 @@ import { MAPS, CHECKS } from '../src/site/proof.js';
 import { VENUES } from '../src/site/venues.js';
 
 const read = (f: string) => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
-const pages = ['index.html', 'app.html', 'evidence.html'], page = read('index.html');
-/** Where the browser is sent when the front door opens with this hash. */
+const pages = ['index.html', 'evidence.html'], page = read('index.html');
+/** Where the browser is sent when the old planner page opens with this hash. */
 const sentTo = (hash: string) => { let to = ''; vm.runInNewContext(read('public/old-links.js'), { location: { hash, replace: (u: string) => { to = u; } } }); return to; };
 
 test('old plan links and printed QR codes still open their plan', () => {
-  assert.equal(sentTo('#z=abc-_1'), 'app.html#z=abc-_1'); assert.equal(sentTo('#v=abc'), 'app.html#v=abc');
-  for (const h of ['', '#temple', '#guide', '#evidence']) assert.equal(sentTo(h), '');
+  assert.equal(sentTo('#z=abc-_1'), './#z=abc-_1'); assert.equal(sentTo('#v=abc'), './#v=abc'); assert.equal(sentTo(''), './#temple');
+  assert.match(read('public/app.html'), /<script src="\.\/old-links\.js">/); assert.match(read('src/site/app.js'), /openLink\(\)/);
 });
 test('every page is built, and the new page obeys the security header', () => {
   for (const p of pages) assert.ok(read('vite.config.ts').includes(`'${p}'`), p);
   assert.doesNotMatch(page, /\sstyle="|<style|\son[a-z]+="|<script(?![^>]*\ssrc=)/); assert.doesNotMatch(read('src/site/app.js') + read('src/site/pages.js'), /\sstyle="/);
   assert.doesNotMatch(page, /<(?:script|link|img)[^>]+(?:src|href)="https?:/);
+});
+test('nothing on the site leads to the old 2D planner', () => {
+  for (const f of ['index.html', 'evidence.html', 'src/site/app.js', 'src/site/pages.js', 'src/site/planner.ts']) assert.doesNotMatch(read(f), /app\.html|<iframe/, f);
+});
+test('testing the example requests one after the other gives exactly the layouts shown for each venue', async () => {
+  const { READY, openReady } = await import('../src/app/ready-events.ts'), { accept, current } = await import('../src/app/approval.ts'), { blankForm, toChange } = await import('../src/app/desk-text.ts');
+  const bare = (l: any) => JSON.parse(JSON.stringify({ ...l, stalls: l.stalls ?? [] }, (k, v) => k === 'owner' ? undefined : v));
+  for (const v of VENUES) {
+    const r = READY.find(q => q.venue === v.id)!; assert.ok(r, v.id); let a = openReady(r); assert.equal(r.steps.length, 2);
+    r.steps.forEach((s, i) => { assert.ok(v.steps[i + 1].who); a = accept(a, toChange({ ...blankForm(), ...s.form }, current(a), `s${i}`)); assert.deepEqual(bare(current(a)), bare(v.steps[i + 1].lay), `${v.id} ${i + 1}`); });
+  }
 });
 test('links and pictures on the landing page lead somewhere', () => {
   const views = ['home', 'guide', 'evidence', 'temple', 'stage', 'market', 'fest', 'own'];

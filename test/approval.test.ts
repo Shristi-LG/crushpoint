@@ -84,9 +84,9 @@ test('the question before deleting a plan says what is lost', () => {
   assert.match(lossWarning(one, 'Opening another venue'), /^Opening another venue deletes your approved plan \(Plan 1\) from this browser/);
   assert.match(lossWarning(two, 'Opening another venue'), /\(Plan 2\) and its 1 accepted change from/);
 });
-test('both examples open approved, with made-up owners on every item', async () => {
+test('every example opens approved, with made-up owners on every item', async () => {
   const { READY, openReady } = await import('../src/app/ready-events.ts');
-  assert.deepEqual(READY.map(r => r.id), ['ready-temple', 'ready-fest']);
+  assert.deepEqual(READY.map(r => r.id), ['ready-temple', 'ready-fest', 'ready-stage', 'ready-market']);
   for (const r of READY) { const a = openReady(r); assert.deepEqual(approvalProblems(a.plan1), [], r.id); }
 });
 test('the Temple lane steps: the stall first, then the barrier, each owner named, and no result given away', async () => {

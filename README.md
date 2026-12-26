@@ -2,7 +2,7 @@
 
 **Two small changes to an event layout can each look fine and still pack a crowd together. CrushPoint tests them together, before people arrive.**
 
-**[See CrushPoint](https://crushpoint.kiwi61472.workers.dev/)** · [Tool on its own page](https://crushpoint.kiwi61472.workers.dev/app.html) · [Does it work?](https://crushpoint.kiwi61472.workers.dev/evidence.html) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
+**[See CrushPoint](https://crushpoint.kiwi61472.workers.dev/)** · [Try it in 3D](https://crushpoint.kiwi61472.workers.dev/#temple) · [Does it work?](https://crushpoint.kiwi61472.workers.dev/evidence.html) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
 
 ![CrushPoint after testing a second change. Left: the plan now, with a packed crowd at the start of the lane. Right: the same crowd with the change, where the packed area fills more of the lane. The answer reads: Clash, 97% worse than Plan 1, 20 of 20 crowds give the same answer.](docs/images/clash.png)
 
@@ -24,7 +24,7 @@ A made-up temple lane, 450 people, the same moment (about 45 seconds in). Red ri
 | ![With both changes: the packed area reaches further along the lane](docs/images/3-both.png) | ![With the repair: the barrier is moved 2 m up and people pass more freely](docs/images/4-repair.png) |
 | **97% worse: clash.** It names both owners to talk to. | **Move the barrier 2 m up: no problem found, little change from the approved plan** |
 
-**See it yourself in about two minutes:** open the app, press **Try the example: two small changes, one clash**, and follow the steps.
+**See it yourself in about two minutes:** open [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple), press **Test this request** for each of the two requests, then **Find a repair**.
 
 ## The evidence
 
@@ -217,7 +217,8 @@ Result files are never overwritten; each records the code version and whether th
 | Folder | What is in it |
 |---|---|
 | `src/sim` | The crowd model, scoring, clash search and repairs |
-| `src/app` | The screens, the map and the printed sheet |
+| `src/site` | The 3D site: the venues, the drawing tools and the planner panel |
+| `src/app` | The change desk, approvals, clash search and the printed sheet |
 | `scripts` | Everything that makes a result file |
 | `results` | Every saved result, including the old and failed runs we mention |
 | `docs` | Test rules, and the pictures on this page |

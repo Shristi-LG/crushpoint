@@ -1,6 +1,6 @@
 // The change desk screen. The control room enters a change, the desk tests it against Plan 1,
 // and an accepted change makes the next plan version. Screens call `desk` only (see desk.ts).
-import { desk } from './desk.ts';
+import { desk, oneTest } from './desk.ts';
 import { applyChanges, ChangeError, weatherText, type Change, type CrowdNumber, type RepairAnswer, type TestResult } from '../sim/changes.ts';
 import { crowdText } from '../sim/crowd-number.ts';
 import { CALM } from './verdict.ts';
@@ -22,17 +22,25 @@ type Busy = { what: 'test' | 'repair' | 'crowd'; ctrl: AbortController; progress
 let crowd: { plan: string; result: CrowdNumber } | null = null;
 let form: Form = blankForm(), busy: Busy | null = null, error = '', tested: { change: Change; result: TestResult } | null = null, repair: RepairAnswer | null = null;
 
-/** True while the form is waiting for a new stall's place, so a click on the map places it (and does not test). */
-export const deskPlacing = () => form.kind === 'addStall' && !busy && !tested;
+/** Changes that need a place on the map. */
+const PLACED: Kind[] = ['addStall', 'fallenPerson', 'collapse', 'sittingCrowd'];
+/** True while the form is waiting for a place, so a click on the map sets it (and does not test). */
+export const deskPlacing = () => PLACED.includes(form.kind) && !busy && !tested;
+/** A click on a barricade, gate or stall chooses it in the form, if this kind of change can use it. */
+export function deskChoose(item: string, l: Layout): boolean { if (!deskFree() || !itemsFor(form.kind, l).includes(item)) return false; form = { ...form, item }; error = ''; return true; }
+/** The item chosen in the form, or changed by the test on screen. */
+export const deskItem = () => tested ? 'itemId' in tested.change ? tested.change.itemId : tested.change.kind === 'addStall' ? tested.change.stall.name : '' : form.item;
+/** Types a change into the form and tests it at once. */
+export function deskTry(a: Approved, f: Partial<Form>, save: (a: Approved) => void, repaint: () => void) { if (deskFree()) { deskFill(f); void run(a, 'test', save, repaint); } }
 /** A click or drag on the map, in metres. final: the pointer was let go, so redraw the panel; otherwise only the boxes change. */
 export function deskPlace(x: number, y: number, l: Layout, final: boolean, repaint: () => void) {
-  form = { ...form, ...placeAt(form, x, y, l) }; error = '';
+  form = { ...form, ...placeAt(form.kind === 'fallenPerson' ? { ...form, w: 1, h: 1 } : form, x, y, l) }; error = '';
   if (final) { repaint(); return; }
   for (const [id, v] of [['desk-x', form.x], ['desk-y', form.y]] as const) { const i = document.getElementById(id) as HTMLInputElement | null; if (i) i.value = String(v); }
 }
-/** The new stall to outline on the map, before and while it is tested. */
+/** The new stall, fall or blocked area to outline on the map, before and while it is tested. */
 export function deskGhost(): Rect | null {
-  const s = tested?.change.kind === 'addStall' ? tested.change.stall : form.kind === 'addStall' && !tested ? form : null;
+  const s = tested?.change.kind === 'addStall' ? tested.change.stall : tested || !PLACED.includes(form.kind) ? null : form.kind === 'fallenPerson' ? { ...form, w: 1, h: 1 } : form;
   return s && [s.x, s.y, s.w, s.h].every(Number.isFinite) && s.w > 0 && s.h > 0 ? { x: s.x, y: s.y, w: s.w, h: s.h } : null;
 }
 /** The crowd number line for this plan version, if it has been found, for the printed sheet. */
@@ -41,11 +49,11 @@ export const crowdFor = (a: Approved) => crowd && crowd.plan === planKey(a) && !
 export function deskFill(f: Partial<Form>) { if (deskFree()) { form = { ...blankForm(), ...f }; error = ''; } }
 /** True while the form is on screen: no test is running and no answer is waiting. */
 export const deskFree = () => !busy && !tested;
-/** After a test, the map shows the plan as it is next to the plan with this change (and its repair, once found), so the clash is seen and not only read. */
-export function deskCompare(a: Approved): { key: string; label: string; layout: Layout } | null {
+/** After a test, the map shows the plan as it is next to the plan with this change, so the clash is seen and not only read. Once a repair is found: the change without it, next to the change with it. */
+export function deskCompare(a: Approved): { before: Layout; from: string; label: string; layout: Layout } | null {
   if (!tested || busy || tested.change.kind === 'rain') return null;
-  const fix = repair && 'repair' in repair ? repair.repair : null, changes = [...a.changes.map(c => c.change), tested.change, ...(fix ? [fix] : [])];
-  try { return { key: JSON.stringify(changes), label: fix ? 'With the repair' : 'With this change', layout: applyChanges(a.plan1, changes).layout }; } catch { return null; }
+  const fix = repair && 'repair' in repair ? repair.repair : null, soFar = a.changes.map(c => c.change), changed = [...soFar, tested.change], lay = (c: Change[]) => applyChanges(a.plan1, c).layout;
+  try { return fix ? { before: lay(changed), from: 'Without the repair', label: 'With the repair', layout: lay([...changed, fix]) } : { before: lay(soFar), from: `Plan ${version(a)} now`, label: 'With this change', layout: lay(changed) }; } catch { return null; }
 }
 /** What to press next, from what is on the desk now, whatever change it is. Null while the form is free to fill in. */
 export function deskHint(): string | null {
@@ -78,7 +86,7 @@ function pick<T extends string>(options: [T, string][], v: T, set: (t: T) => voi
 /** a: the approved plan. save: store the new approval (Plan N+1) and show it. repaint: redraw the panel. */
 export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () => void): HTMLElement {
   const box = el('section', 'stack desk'), site = current(a);
-  box.append(el('h3', '', 'Change desk'), el('p', 'soft', `Tell the desk what changed on site. It tests the change on top of everything accepted so far, against Plan 1.`));
+  box.append(el('h3', '', busy ? 'Testing' : tested ? 'The answer' : 'Test any change'), ...(busy || tested ? [] : [el('p', 'soft', 'Say what someone wants to change. It is tested on top of everything accepted so far, against Plan 1.')]));
 
   if (busy) {
     const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = busy.progress; p.setAttribute('aria-label', busy.what === 'test' ? 'Testing the change' : busy.what === 'repair' ? 'Looking for a repair' : 'Finding the largest crowd');
@@ -109,24 +117,25 @@ export function deskBox(a: Approved, save: (a: Approved) => void, repaint: () =>
   }
   if (f.kind === 'gateSpeed' && items.length) box.append(row('People per minute', num(f.perMinute, n => set({ perMinute: n }), 1), 'desk-rate'));
   if (f.kind === 'fallenPerson' || f.kind === 'collapse' || f.kind === 'sittingCrowd') {
-    box.append(el('p', 'small soft', 'Where, in metres from the top-left corner of the map.'), el('div', 'two', '', row('Across, m', num(f.x, n => set({ x: n })), 'desk-x'), row('Down, m', num(f.y, n => set({ y: n })), 'desk-y')));
+    box.append(el('p', 'small soft', 'Click the map where it is, or type it in metres from the top-left corner.'), el('div', 'two', '', row('Across, m', num(f.x, n => set({ x: n })), 'desk-x'), row('Down, m', num(f.y, n => set({ y: n })), 'desk-y')));
     if (f.kind !== 'fallenPerson') box.append(el('div', 'two', '', row('Width, m', num(f.w, n => set({ w: n })), 'desk-w'), row('Depth, m', num(f.h, n => set({ h: n })), 'desk-h')));
   }
   if (!EVENTS.includes(f.kind)) box.append(row('Who did it (optional)', text(f.owner, s => set({ owner: s }), 'Name or role'), 'desk-owner'));
   box.append(btn('Test this change', 'go', () => run(a, 'test', save, repaint), 'desk-test'));
   if (a.changes.length) box.append(logView(a, save));
-  box.append(crowdView(a, repaint));
   return box;
 }
 
 function resultView(a: Approved, t: { change: Change; result: TestResult }, save: (a: Approved) => void, repaint: () => void): HTMLElement {
   const r = t.result, v = r.verdict, event = EVENTS.includes(t.change.kind), out = el('div', `stack result ${v}`);
   if (r.fake) out.append(el('p', 'fake', 'Test data: made-up numbers while the real test is being built. Do not save, share or quote them.'));
-  out.append(el('p', 'soft', t.change.label), el('div', 'verdict', VERDICT[v]), el('p', 'small', MEANS[v]), el('p', 'lead', headline(r)), el('p', 'small soft', heldLine(r)));
-  out.append(el('details', '', '', el('summary', '', 'Both ways of walking'), el('p', 'small soft', 'Every change is tested twice: once with people avoiding queues, once with everyone taking the shortest way. The worse one decides.'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
+  // The answer and what to do come first; how it was reached comes under the buttons.
+  const why: HTMLElement[] = [el('p', 'small soft', heldLine(r)), el('p', 'small', MEANS[v])];
+  out.append(el('p', 'soft label', t.change.label), el('p', 'lead', headline(r)), el('div', 'verdict', VERDICT[v]));
+  why.push(el('details', '', '', el('summary', '', 'Both ways of walking'), el('p', 'small soft', 'Every change is tested twice: once with people avoiding queues, once with everyone taking the shortest way. The worse one decides.'), ...r.habits.map(h => el('p', 'small', habitLine(h)))));
   // Every verdict compares with Plan 1. If Plan 1 itself has real crowding (more than the "very little crowding" limit), say so.
   const base = Math.max(...r.habits.map(h => h.plan1Score));
-  if (base >= CALM) out.append(el('p', 'warn', `Plan 1 already has crowding here (${Math.round(base)} person-minutes packed tight in our tests). This answer only compares with Plan 1. Check that crowding with your safety officer.`));
+  if (base >= CALM) why.push(el('p', 'warn', `Plan 1 already has crowding here (${Math.round(base)} person-minutes packed tight in our tests). This answer only compares with Plan 1. Check that crowding with your safety officer.`));
   if (r.weather) out.append(el('p', 'warn', weatherText(r.weather)));
   const who = talkTo(r);
   if (who.length) out.append(el('p', '', `Talk to: ${who.join(', ')}.`));
@@ -159,13 +168,16 @@ function resultView(a: Approved, t: { change: Change; result: TestResult }, save
     else if (v === 'borderline') rows.unshift(btn(`Accept anyway: Plan ${n}`, 'quiet', () => done([t.change]), 'desk-accept'));
     out.append(el('div', 'row', '', ...rows));
   }
-  return out;
+  out.append(...why); return out;
 }
 
 /** "Largest crowd with no problem found" for the plan as it stands now. Never called a safe number. */
-function crowdView(a: Approved, repaint: () => void): HTMLElement {
+export function crowdBox(a: Approved, repaint: () => void): HTMLElement {
   const box = el('div', 'stack crowd'), n = version(a), known = crowd?.plan === planKey(a) ? crowd : null;
   box.append(el('h4', '', 'Largest crowd with no problem found'));
+  if (busy?.what === 'crowd') { const p = el('progress'); p.id = 'desk-prog'; p.max = 1; p.value = busy.progress; p.setAttribute('aria-label', 'Finding the largest crowd'); box.append(el('p', '', 'Trying bigger crowds on this plan. This takes about a minute.'), p, btn('Cancel', 'quiet', () => busy?.ctrl.abort(), 'desk-cancel')); return box; }
+  if (busy || oneTest.searchBusy) { box.append(el('p', 'small soft', 'Another test is running. This can start when it ends.')); return box; }
+  if (error) box.append(el('p', 'warn', error));
   if (known) box.append(el('p', '', crowdText(known.result)), ...(known.result.fake ? [el('p', 'fake', 'Test data: made-up number.')] : []));
   else box.append(el('p', 'small soft', `How many people Plan ${n} takes before it is clearly worse than planned, in our tests.`));
   box.append(btn(known ? 'Find it again' : 'Find the largest crowd', 'quiet', () => runCrowd(a, repaint), 'desk-crowd'));

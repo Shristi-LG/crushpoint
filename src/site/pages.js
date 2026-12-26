@@ -7,18 +7,6 @@ import { CHECKS, MAPS } from './proof.js';
 const $ = id => document.getElementById(id), all = (s, r = document) => [...r.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const press = (list, on) => list.forEach(b => b.setAttribute('aria-pressed', b === on)), smooth = { behavior: still ? 'auto' : 'smooth', block: 'start' };
 
-// ---------- the real tool, inside the home page ----------
-{
-  const box = $('tool'), frame = $('toolFrame'), phone = matchMedia('(max-width:860px)');
-  for (const b of document.querySelectorAll('[data-tool]')) b.onclick = () => { box.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); box.focus({ preventScroll: true }); };
-  // On a phone the tool is as tall as its content, so there is one scroll, not two. The printable sheet gets one screen of its own.
-  let sheetOpen = false;
-  const fit = () => { const page = frame.contentDocument?.body; if (page && !$('view-home').hidden) frame.style.height = !phone.matches ? '' : sheetOpen ? innerHeight - 84 + 'px' : page.offsetHeight + 2 + 'px'; };
-  const ready = () => { const page = frame.contentDocument?.body; if (!page?.querySelector('main')) return; new ResizeObserver(fit).observe(page); fit();
-    new MutationObserver(() => { const on = page.classList.contains('planning'); if (on === sheetOpen) return; sheetOpen = on; fit(); if (phone.matches) (on ? frame : box).scrollIntoView({ block: 'start', behavior: 'instant' }); }).observe(page, { attributes: true, attributeFilter: ['class'] }); };
-  frame.addEventListener('load', ready); ready(); phone.addEventListener('change', fit);
-}
-
 // ---------- navbar ----------
 document.querySelector('.skip').onclick = () => document.querySelector('main').focus();
 {

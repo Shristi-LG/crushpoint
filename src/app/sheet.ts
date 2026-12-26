@@ -50,7 +50,7 @@ export function map(l: Layout, m: PackMap, spots: Spot[], before?: Layout) {
 export function sheet(l: Layout, m: PackMap, applied: Applied | null, close: () => void): HTMLElement {
   const spots = watchSpots(l, m);
   const blank = (label: string, id: string) => { const i = el('input'); i.id = id; i.maxLength = 60; i.autocomplete = 'off'; return el('label', 'blank', label, i); };
-  const print = el('button', '', 'Print or save as PDF'); print.id = 'print'; print.onclick = () => window.print();
+  const print = el('button', '', 'Print or save as PDF'); print.id = 'print-sheet'; print.onclick = () => window.print();
   const back = el('button', 'quiet', 'Close'); back.id = 'close-sheet'; back.onclick = close;
   const setup = applied ? el('ol', '', '', ...applied.steps.map(t => el('li', '', t))) : el('p', '', 'No changes. Set everything out exactly as on the map.');
   const watch = spots.length ? el('ol', 'spots', '', ...spots.map(p => el('li', '', '', el('b', '', p.where), el('span', '', `Expect it packed from about ${mins(p.from)} to ${mins(p.to)}`), blank('Volunteer', '')))) : el('p', '', 'The simulation found no tightly packed spots. Still keep a volunteer at every exit.');

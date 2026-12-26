@@ -1,2 +1,2 @@
-// Links and printed QR codes made before the landing page open a plan at the site's front door. Send them on to the app.
-if (/^#[vz]=/.test(location.hash)) location.replace('app.html' + location.hash);
+// The planner used to have its own page. Links and printed QR codes that point there open the same plan in 3D.
+location.replace('./' + (/^#[vz]=/.test(location.hash) ? location.hash : '#temple'));
