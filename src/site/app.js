@@ -176,12 +176,16 @@ function bindDrawing() {
 const TITLES = { home: 'CrushPoint', guide: 'How to use CrushPoint', evidence: 'Does CrushPoint work?' };
 let seen = false; new IntersectionObserver(q => { seen = q.at(-1).isIntersecting; }).observe($('stage'));
 /** The landing page tells the temple story with the same live scene: only people moving, no labels. It opens on the calm approved plan. Each moment: [name, step of the venue, how close]. */
-const MOMENTS = [['Start', 0, .72], ['Plan 1', 0, .6], ['Stall', 1, .54], ['Barrier', 2, .54], ['Repair', 3, .54]]; let moment = -1;
+const MOMENTS = [['Start', 0, .72], ['Plan 1', 0, .6], ['Stall', 1, .54], ['Barrier', 2, .54], ['Repair', 3, .54]]; let moment = -1, easy = null;
+/** The front page opens on the approved plan 12 seconds after its busy moment, when people simply walk through. */
+function calm() {
+  if (!easy) { const lay = structuredClone(venue.steps[0].lay), w = crowd(lay, venue.at + 12, venue.steps[0].snap); for (let i = 0; i < 240; i++) w.sim.step(); save(w); easy = w; } return rewind(easy);
+}
 function openHero() {
   hero = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero'; $('heroSlot').prepend($('stage')); scene.setHero(true); scene.setEdit(false); scene.setPlace('temple', venue.steps[0].lay); scene.setFlat(false, true); moment = -1; toMoment(0);
 }
 function toMoment(n) {
-  if (!hero || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = crowd(s.lay, venue.at, s.snap); step = b; owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
+  if (!hero || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = n ? crowd(s.lay, venue.at, s.snap) : calm(); step = b; owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
   document.querySelectorAll('.hold').forEach((q, i) => q.classList.toggle('on', i === n));
   [...$('reel').children].forEach((q, i) => i === n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current'));
 }
