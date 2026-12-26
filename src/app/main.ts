@@ -11,7 +11,7 @@ import { Finder, Cancelled, FULL, QUIET, type Found, type Result } from './finde
 import { needsGuiding } from '../sim/search.ts';
 import { packed, sheet, type Applied } from './sheet.ts';
 import { nextName, small, verdict } from './verdict.ts';
-import { crowdFor, deskBox, deskFill, deskFree, deskHint, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
+import { crowdFor, deskBox, deskCompare, deskFill, deskFree, deskHint, deskGhost, deskPlace, deskPlacing, prepareDesk, resetDesk } from './desk-panel.ts';
 import { clashBox, syncClashes } from './clash-panel.ts';
 import { volunteerSheet } from './volunteer-sheet.ts';
 import { EXAMPLE, READY, openReady, stepAt } from './ready-events.ts';
@@ -53,8 +53,14 @@ function stored(): Layout | null { try { return cleanLayout(JSON.parse(localStor
 function save() { try { localStorage.setItem(KEY, JSON.stringify(layout)); } catch { /* storage off: the app still works */ } }
 
 // ---------- state changes
+let compareKey = ''; // which change desk result the map is showing side by side, if any
+function makeWorlds(): World[] {
+  const cmp = approved && mode === 'run' ? deskCompare(approved) : null; compareKey = cmp?.key ?? '';
+  if (cmp && approved) return [new World(layout, `Plan ${version(approved)} now`), new World(cmp.layout, cmp.label)];
+  return picked ? [new World(layout, 'Before'), new World(picked.fix.layout, 'After')] : [new World(layout)];
+}
 function restart() {
-  worlds = picked ? [new World(layout, 'Before'), new World(picked.fix.layout, 'After')] : [new World(layout)];
+  worlds = makeWorlds();
   if (mode === 'run') playing = true;
   paint();
 }
@@ -91,9 +97,10 @@ for (const v of [...VENUES, { id: 'own', name: 'My layout' }]) venue.add(new Opt
 for (const r of READY) venue.add(new Option(r.name, r.id));
 venue.onchange = () => {
   if (READY.some(r => r.id === venue.value)) { openExample(venue.value); return; }
-  if (approved && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
+  // The ready-made example can be opened again at any time, so leaving it needs no warning. Your own approved plan still asks.
+  if (approved && !approved.ready && !confirm(lossWarning(approved, 'Opening another venue'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
-  if (approved) { resetDesk(); approved = null; store(null); approving = false; note = 'The approval was deleted because you opened another venue.'; }
+  if (approved) { if (!approved.ready) note = 'The approval was deleted because you opened another venue.'; resetDesk(); approved = null; store(null); approving = false; }
   if (venue.value === 'own') setLayout(stored() ?? clone(BLANK));
   else { setLayout(clone(VENUES.find(v => v.id === venue.value)!.layout), false); story = venueStory(layout, venue.selectedOptions[0]?.text ?? ''); paint(); }
 };
@@ -124,6 +131,8 @@ const issues = () => { const s = worlds[0].sim; return problems(s.requested, s.n
 
 function paint() {
   syncClashes(approved);
+  { const cmp = approved && mode === 'run' ? deskCompare(approved) : null; if ((cmp?.key ?? '') !== compareKey) { worlds = makeWorlds(); playing = true; } }
+  $('legend').hidden = mode === 'edit';
   const p = document.createDocumentFragment(), bad = issues(), alert = note ? el('p', 'warn', note) : null;
   if (alert) { alert.setAttribute('role', 'alert'); p.append(alert); note = ''; }
   if (aside) p.append(el('div', 'stack', '', el('p', 'soft', `This layout is not approved. Your approved plan (Plan ${version(aside)}) is still saved in this browser.`), btn('Go back to my approved plan', '', backToPlan, 'back-to-plan')));
@@ -257,7 +266,7 @@ function backToPlan() {
  *  It takes the place of a plan that is approved or set aside, so it asks before touching anything. */
 function openExample(id: string) {
   const ready = READY.find(r => r.id === id)!, kept = approved ?? aside;
-  if (kept && !confirm(lossWarning(kept, 'Opening the example'))) { venue.value = venueShown; return; }
+  if (kept && !kept.ready && !confirm(lossWarning(kept, 'Opening the example'))) { venue.value = venueShown; return; }
   undo = []; image = null; sel = null;
   dropLink(); resetDesk(); approved = openReady(ready); store(approved); approving = false; prepareDesk(approved);
   setLayout(clone(current(approved)), false); venue.value = ready.id; setMode('run');
@@ -506,22 +515,22 @@ function frame(now: number) {
   }
   g.setTransform(q, 0, 0, q, 0, 0);
   const H = h - (mode === 'run' ? 62 : 0);
-  g.fillStyle = '#17503d'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#20242A'; g.fillRect(0, 0, w, h);
   if (worlds.length === 1) {
     const top = mode === 'edit' ? 62 : 0;
     g.save(); g.translate(0, top); view = draw(g, w, H - top, worlds[0], { edit: mode === 'edit', sel, image, owners: true }); g.restore();
     view = { ...view, y: view.y + top };
     const ghost = mode === 'run' && approved ? deskGhost() : null; // the new stall, outlined until it is accepted
-    if (ghost) { g.fillStyle = 'rgba(255,210,63,.55)'; g.strokeStyle = '#ffd23f'; g.lineWidth = 2; g.setLineDash([6, 4]); g.fillRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.strokeRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.setLineDash([]); }
+    if (ghost) { g.fillStyle = 'rgba(240,138,36,.55)'; g.strokeStyle = '#F08A24'; g.lineWidth = 2; g.setLineDash([6, 4]); g.fillRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.strokeRect(view.x + ghost.x * view.s, view.y + ghost.y * view.s, ghost.w * view.s, ghost.h * view.s); g.setLineDash([]); }
     if (mode === 'run') canvas.style.cursor = approved && deskPlacing() ? 'crosshair' : '';
   } else {
     const side = fit(layout, w / 2, H).s > fit(layout, w, H / 2).s; // side by side or stacked, whichever is larger
     worlds.forEach((s, i) => {
       const pw = side ? w / 2 : w, ph = side ? H : H / 2;
       g.save(); g.translate(side ? i * pw : 0, side ? 0 : i * ph); g.beginPath(); g.rect(0, 0, pw, ph); g.clip();
-      draw(g, pw, ph, s, { image, before: i ? layout : undefined, owners: true }); g.restore();
+      draw(g, pw, ph, s, { image, before: i ? layout : undefined, owners: !compareKey }); g.restore(); // two small maps: owners stay in the panel's "Talk to" line
     });
-    g.fillStyle = '#0f3a2b'; if (side) g.fillRect(w / 2 - 1.5, 0, 3, H); else g.fillRect(0, H / 2 - 1.5, w, 3);
+    g.fillStyle = '#121418'; if (side) g.fillRect(w / 2 - 1.5, 0, 3, H); else g.fillRect(0, H / 2 - 1.5, w, 3);
   }
   if (now - shown > 200) { shown = now; live(); }
   requestAnimationFrame(frame);
