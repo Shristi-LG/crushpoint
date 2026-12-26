@@ -61,11 +61,13 @@ function count() {
 }
 
 // ---------- your own layout ----------
-const OWN = { id: 'own', name: 'Your own layout' }, TOOLS = [['wall', 'Wall'], ['barricade', 'Barrier'], ['gate', 'Gate'], ['stall', 'Stall'], ['crowd', 'Crowd'], ['exit', 'Way out'], ['erase', 'Erase'], ['undo', 'Undo']];
-const HELP = { wall: 'Drag to draw a wall.', barricade: 'Drag to draw a crowd barrier.', gate: 'Drag to draw a shut gate.', stall: 'Click to place a 1 × 2 m stall.', crowd: 'Drag a box where people stand. It holds 2 people per m².', exit: 'Drag a box where people leave.', erase: 'Click anything to remove it.' };
+const OWN = { id: 'own', name: 'Your own layout' };
+/** One row for each thing you can draw: [tool, name, what it is, what to do]. */
+const TOOLS = [['wall', 'Wall', 'Fixed in place', 'Drag on the map. The length shows as you draw.'], ['barricade', 'Barrier', 'Can be moved later', 'Drag on the map. The length shows as you draw.'], ['gate', 'Gate', 'Shut or open', 'Drag across the gap it closes.'], ['stall', 'Stall', 'Solid box', 'Pick a size, then click the map.'], ['crowd', 'Crowd', 'Where people stand', 'Drag a box. It holds 2 people per m².'], ['exit', 'Way out', 'Where people leave', 'Drag a box outside the last gate.']];
+const SIZES = [[1, 2], [2, 1], [2, 2], [3, 2]];
 const W = (x1, y1, x2, y2, kind, name) => ({ x1, y1, x2, y2, ...(kind ? { kind, name } : {}) });
 const START = { width: 40, height: 28, walls: [W(3, 3, 27, 3), W(3, 25, 27, 25), W(3, 3, 3, 25), W(27, 3, 27, 11), W(27, 15, 27, 25), W(24, 10, 24, 14, 'barricade', 'barrier 1')], exits: [{ x: 35, y: 4, w: 4, h: 20 }], spawns: [{ x: 5, y: 6, w: 13, h: 16, count: 350 }], stalls: [] };
-let own = structuredClone(START), plan1 = null, tool = 'wall', editing = false, undo = [], base = null, from = null;
+let own = structuredClone(START), plan1 = null, tool = 'wall', gateOpen = false, stallSize = SIZES[0], pics = null, ruler = null, editing = false, undo = [], base = null, from = null;
 try { const s = JSON.parse(localStorage.getItem('crushpoint-own')); if (s?.walls && s.exits && s.spawns) own = { ...s, stalls: s.stalls ?? [] }; } catch { /* storage may be off */ }
 const keep = () => { try { localStorage.setItem('crushpoint-own', JSON.stringify(own)); } catch { /* storage may be off */ } }, people = l => l.spawns.reduce((s, q) => s + q.count, 0);
 const nextName = (l, kind) => { for (let i = 1; ; i++) { const n = `${{ barricade: 'barrier', gate: 'gate', stall: 'stall' }[kind]} ${i}`; if (![...l.walls, ...l.stalls].some(q => q.name === n)) return n; } };
@@ -73,17 +75,49 @@ function openOwn(now) { edit(now); }
 function edit(now) {
   editing = true; scene.focus(null); $('stage').classList.add('edit'); scene.setPlace('own', own); scene.setEdit(true); scene.setFlat(true, now || still); show(); $('card').className = '';
   $('say').innerHTML = plan1 ? '<b>Plan 1 is kept.</b>Change something, then run the crowd to compare.' : '<b>Draw your venue from above.</b>One grid square is 1 metre.'; for (const i of ['big', 'verdict', 'live', 'note']) $(i).hidden = true; $('own').hidden = false; $('next').hidden = false; $('next').textContent = 'Run the crowd in 3D'; $('next').onclick = run;
-  $('own').innerHTML = `<div id="tools" role="group" aria-label="Drawing tools">${TOOLS.map(([t, n]) => `<button data-t="${t}"${t === 'undo' ? '' : ` aria-pressed="${t === tool}"`}>${n}</button>`).join('')}</div><p id="help" class="note">${HELP[tool]}</p><label>People <input id="ppl" type="number" min="10" max="2000" step="10" value="${people(own)}"></label><label>Start from <select id="tmpl"><option value="">This drawing</option><option value="blank">Empty ground</option><option value="start">Simple yard</option>${VENUES.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></label><p id="bad" class="bad" role="status"></p>`;
-  for (const b of $('tools').children) b.onclick = () => { if (b.dataset.t === 'undo') { if (undo.length) { own = undo.pop(); keep(); show(); $('ppl').value = people(own); } return; } tool = b.dataset.t; for (const q of $('tools').children) if (q.dataset.t !== 'undo') q.setAttribute('aria-pressed', q === b); $('help').textContent = HELP[tool]; };
-  $('ppl').onchange = e => { const n = Math.max(10, Math.min(2000, Math.round(+e.target.value) || 10)), t = people(own); e.target.value = n; if (!t) return; push(); let left = n; own.spawns.forEach((s, i) => { s.count = i === own.spawns.length - 1 ? left : Math.round(s.count / t * n); left -= s.count; }); keep(); show(); };
+  ruler = null; pics ??= scene.previews(86, 56, '#dde4ea');
+  $('own').innerHTML = `<ul id="tools" aria-label="Things to draw">${TOOLS.map(([t, n, what]) => `<li data-t="${t}"><button><span><b>${n}</b><small>${what}</small></span><em></em></button><div class="opt"></div></li>`).join('')}</ul><div class="row"><button id="erase">Erase</button><button id="undo">Undo</button></div><label>Start from <select id="tmpl"><option value="">This drawing</option><option value="blank">Empty ground</option><option value="start">Simple yard</option>${VENUES.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></label><p id="bad" class="bad" role="status"></p>`;
+  for (const li of $('tools').children) { li.firstChild.append(pics[li.dataset.t]); li.firstChild.onclick = () => choose(li.dataset.t); }
+  $('erase').onclick = () => choose('erase'); $('undo').onclick = () => { if (!undo.length) return; own = undo.pop(); ruler = null; keep(); show(); }; choose(tool);
   $('tmpl').onchange = e => { const v = e.target.value; if (!v) return; push(); plan1 = null; own = v === 'blank' ? { width: 40, height: 28, walls: [], exits: [], spawns: [], stalls: [] } : v === 'start' ? structuredClone(START) : { stalls: [], ...structuredClone(VENUES.find(q => q.id === v).steps[0].lay) }; keep(); edit(); };
+}
+/** Picks a tool and opens its options inside its own row. */
+function choose(t) {
+  tool = t; $('erase').setAttribute('aria-pressed', t === 'erase'); $('bad').textContent = t === 'erase' ? 'Click anything on the map to remove it.' : ''; $('bad').className = t === 'erase' ? 'note' : 'bad';
+  for (const li of $('tools').children) {
+    const on = li.dataset.t === t, box = li.lastChild; li.classList.toggle('on', on); li.firstChild.setAttribute('aria-pressed', on); box.hidden = !on; box.innerHTML = ''; if (!on) continue;
+    const choice = (name, list) => `<div class="choice" role="group" aria-label="${name}">${list.map(([text, now]) => `<button aria-pressed="${now}">${text}</button>`).join('')}</div>`;
+    box.innerHTML = `<p>${TOOLS.find(q => q[0] === t)[3]}</p>` + (t === 'gate' ? choice('New gates are', [['Shut', !gateOpen], ['Open', gateOpen]]) : t === 'stall' ? choice('Stall size in metres', SIZES.map(q => [`${q[0]} × ${q[1]} m`, q === stallSize])) : t === 'crowd' ? '<label>People in total <input id="ppl" type="number" min="10" max="2000" step="10"></label>' : '');
+    box.querySelectorAll('.choice button').forEach((b, i, all) => { b.onclick = () => { if (t === 'gate') gateOpen = i === 1; else stallSize = SIZES[i]; all.forEach(q => q.setAttribute('aria-pressed', q === b)); }; });
+    if (t === 'crowd') $('ppl').onchange = e => { const n = Math.max(10, Math.min(2000, Math.round(+e.target.value) || 10)), sum = people(own); e.target.value = n; if (!sum) return; push(); let left = n; own.spawns.forEach((s, i) => { s.count = i === own.spawns.length - 1 ? left : Math.round(s.count / sum * n); left -= s.count; }); keep(); show(); };
+    if (!narrow.matches) li.scrollIntoView({ block: 'nearest' });
+  }
+  tally();
+}
+/** How many of each are on the plan. */
+function tally() {
+  if (!$('tools')) return; const n = { wall: own.walls.filter(w => !w.kind || w.kind === 'fixed').length, barricade: own.walls.filter(w => w.kind === 'barricade').length, gate: own.walls.filter(w => w.kind === 'gate').length, stall: own.stalls.length, crowd: own.spawns.length, exit: own.exits.length };
+  for (const li of $('tools').children) { const k = n[li.dataset.t]; li.querySelector('em').innerHTML = k ? `${k}<span class="sr"> on the plan</span>` : ''; } if ($('ppl') && document.activeElement !== $('ppl')) $('ppl').value = people(own); $('undo').disabled = !undo.length;
+}
+const metres = v => `${+v.toFixed(1)} m`, edges = q => [[q.x, q.y, q.x + q.w, q.y], [q.x, q.y, q.x, q.y + q.h]];
+/** The dimension lines for what is being drawn, and the scale of the map. Redrawn every frame, so they follow the drag and the zoom. */
+function measure() {
+  const w = $('stage').clientWidth, h = $('stage').clientHeight, left = narrow.matches ? 0 : 320, bottom = narrow.matches ? scene.el.clientHeight : h, mid = scene.at(own.width / 2, own.height / 2, 0), px = Math.abs(scene.at(own.width / 2 + 1, own.height / 2, 0)[0] - mid[0]), f = v => v.toFixed(1); let o = '';
+  for (const [x1, y1, x2, y2] of ruler?.lines ?? []) {
+    const p = scene.at(x1, y1, 0), q = scene.at(x2, y2, 0), n = Math.hypot(q[0] - p[0], q[1] - p[1]); if (n < 1) continue; const c = ruler.from ? scene.at(...ruler.from, 0) : mid, u = [(q[0] - p[0]) / n, (q[1] - p[1]) / n]; let v = [-u[1], u[0]]; if (((p[0] + q[0]) / 2 - c[0]) * v[0] + ((p[1] + q[1]) / 2 - c[1]) * v[1] < 0) v = v.map(k => -k);
+    const L = Math.hypot(x2 - x1, y2 - y1), at = (d, off) => `${f(p[0] + u[0] * d + v[0] * off)} ${f(p[1] + u[1] * d + v[1] * off)}`; let path = `M${at(0, 6)}L${at(0, 32)}M${at(n, 6)}L${at(n, 32)}M${at(0, 26)}L${at(n, 26)}`; if (px > 7) for (let m = 1; m < L - .01; m++) path += `M${at(m / L * n, 26)}L${at(m / L * n, m % 5 ? 21 : 16)}`;
+    const text = metres(L), W = text.length * 10 + 20, X = Math.max(left + W / 2 + 6, Math.min(w - W / 2 - 6, (p[0] + q[0]) / 2 + v[0] * (32 + W / 2 * Math.abs(v[0]) + 8))), Y = Math.max(20, Math.min(bottom - 20, (p[1] + q[1]) / 2 + v[1] * 50));
+    o += `<path class="halo" d="${path}"/><path d="${path}"/><rect x="${f(X - W / 2)}" y="${f(Y - 15)}" width="${W}" height="30" rx="6"/><text x="${f(X)}" y="${f(Y + 6)}">${text}</text>`;
+  }
+  const s = px * 5, x = w - 24, y = bottom - 24, bar = `M${f(x - s)} ${y - 8}V${y}H${x}V${y - 8}`; o += `<path class="halo" d="${bar}"/><path d="${bar}"/><text class="scale" x="${f(x - s / 2)}" y="${y - 8}">5 m</text>`;
+  if (measure.last !== o) $('ruler').innerHTML = measure.last = o;
 }
 const push = () => { undo.push(structuredClone(own)); if (undo.length > 40) undo.shift(); };
 /** While drawing, the plan is shown without a moving crowd. */
-function show(l = own) { A = null; compare('', ''); B = { lay: l, n: 0, x: [], y: [], v: [], alive: [], level: [], d: [], packed: 0, mid: null, saved: 1, mark() {}, sim: { step() {}, time: 0, exited: 0 } }; labels(); }
+function show(l = own) { A = null; compare('', ''); B = { lay: l, n: 0, x: [], y: [], v: [], alive: [], level: [], d: [], packed: 0, mid: null, saved: 1, mark() {}, sim: { step() {}, time: 0, exited: 0 } }; labels(); tally(); }
 function run() {
   const l = structuredClone(own), w = l.exits.length && people(l) ? crowd(l, 0) : null, bad = !l.exits.length ? 'Draw a way out first.' : !people(l) ? 'Draw a crowd first.' : w.n < people(l) ? `Only ${w.n} of ${people(l)} people fit. Make the crowd area bigger.` : w.sim.stranded ? `${w.sim.stranded} people cannot reach a way out.` : '';
-  if (bad) { $('bad').textContent = bad; return; } keep(); save(w); editing = false; $('stage').classList.remove('edit'); scene.setEdit(false); scene.focus(null); scene.setFlat(flat, still); B = w; A = plan1 ? crowd(plan1, 0) : null; if (A && !A.saved) save(A); playing = true; $('pause').textContent = 'Pause';
+  if (bad) { $('bad').className = 'bad'; $('bad').textContent = bad; return; } keep(); save(w); editing = false; $('stage').classList.remove('edit'); scene.setEdit(false); scene.focus(null); scene.setFlat(flat, still); B = w; A = plan1 ? crowd(plan1, 0) : null; if (A && !A.saved) save(A); playing = true; $('pause').textContent = 'Pause';
   compare('Plan 1', 'Your change'); labels(); $('note').hidden = false; $('say').innerHTML = A ? '<b>Your change against Plan 1.</b>The same people start in the same places.' : '<b>Your crowd is on the move.</b>Watch where it packs tight.'; $('note').textContent = 'This is one crowd. For a verdict, open the layout in CrushPoint, which tests 20.';
   $('own').innerHTML = `<div class="row"><button id="back">Edit</button><button id="again">Restart</button></div>${plan1 ? '<button id="drop">Forget Plan 1</button>' : ''}<a class="btn" id="full" href="${APP}" target="_blank" rel="noopener">Full test in CrushPoint</a>`;
   $('back').onclick = () => edit(); $('again').onclick = () => { rewind(B); if (A) rewind(A); }; if (plan1) $('drop').onclick = () => { plan1 = null; run(); };
@@ -94,17 +128,17 @@ async function pack(l) { const { stalls, ...rest } = l, b = new Uint8Array(await
 const half = v => Math.round(v * 2) / 2, clampTo = ([x, y]) => [Math.max(0, Math.min(own.width, half(x))), Math.max(0, Math.min(own.height, half(y)))], near = (w, x, y) => { const dx = w.x2 - w.x1, dy = w.y2 - w.y1, t = Math.max(0, Math.min(1, ((x - w.x1) * dx + (y - w.y1) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - w.x1 - t * dx, y - w.y1 - t * dy); };
 function draw(e) {
   const p = scene.ground(e); if (!p || !from) return; let [x, y] = clampTo(p), [a, b] = from, l = structuredClone(base);
-  if (tool === 'crowd' || tool === 'exit') { const q = { x: Math.min(a, x), y: Math.min(b, y), w: Math.abs(x - a), h: Math.abs(y - b) }; if (q.w < 1 || q.h < 1) { own = base; return show(); } if (tool === 'exit') l.exits.push(q); else { const n = Math.min(2000 - people(l), Math.round(q.w * q.h / 5) * 10); if (n > 0) l.spawns.push({ ...q, count: n }); } }
-  else { if (Math.abs(x - a) < Math.abs(y - b) * .18) x = a; if (Math.abs(y - b) < Math.abs(x - a) * .18) y = b; if (Math.hypot(x - a, y - b) < 1) { own = base; return show(); } l.walls.push(tool === 'wall' ? W(a, b, x, y) : W(a, b, x, y, tool, nextName(l, tool))); }
+  if (tool === 'crowd' || tool === 'exit') { const q = { x: Math.min(a, x), y: Math.min(b, y), w: Math.abs(x - a), h: Math.abs(y - b) }; if (q.w < 1 || q.h < 1) { own = base; ruler = null; return show(); } ruler = { lines: edges(q), from: [q.x + q.w / 2, q.y + q.h / 2] }; if (tool === 'exit') l.exits.push(q); else { const n = Math.min(2000 - people(l), Math.round(q.w * q.h / 5) * 10); if (n > 0) l.spawns.push({ ...q, count: n }); } }
+  else { if (Math.abs(x - a) < Math.abs(y - b) * .18) x = a; if (Math.abs(y - b) < Math.abs(x - a) * .18) y = b; if (Math.hypot(x - a, y - b) < 1) { own = base; ruler = null; return show(); } ruler = { lines: [[a, b, x, y]] }; l.walls.push(tool === 'wall' ? W(a, b, x, y) : { ...W(a, b, x, y, tool, nextName(l, tool)), ...(tool === 'gate' && gateOpen ? { open: true } : {}) }); }
   own = l; show();
 }
 function bindDrawing() {
   const el = scene.el; el.addEventListener('pointerdown', e => {
-    if (!editing || e.button) return; const p = scene.ground(e); if (!p || p[0] < -1 || p[1] < -1 || p[0] > own.width + 1 || p[1] > own.height + 1) return; $('bad').textContent = ''; push();
+    if (!editing || e.button) return; const p = scene.ground(e); if (!p || p[0] < -1 || p[1] < -1 || p[0] > own.width + 1 || p[1] > own.height + 1) return; if (tool !== 'erase') $('bad').textContent = ''; ruler = null; push();
     if (tool === 'erase') { const [x, y] = p, inside = q => x >= q.x && x <= q.x + q.w && y >= q.y && y <= q.y + q.h, l = structuredClone(own), cutAt = (arr, i) => i >= 0 && !!arr.splice(i, 1); cutAt(l.stalls, l.stalls.findIndex(inside)) || cutAt(l.walls, l.walls.findIndex(w => near(w, x, y) < .7)) || cutAt(l.spawns, l.spawns.findIndex(inside)) || cutAt(l.exits, l.exits.findIndex(inside)); own = l; end(); return show(); }
-    if (tool === 'stall') { const l = structuredClone(own); l.stalls.push({ x: Math.max(0, Math.min(l.width - 1, half(p[0] - .5))), y: Math.max(0, Math.min(l.height - 2, half(p[1] - 1))), w: 1, h: 2, name: nextName(l, 'stall') }); own = l; end(); return show(); }
+    if (tool === 'stall') { const l = structuredClone(own), [w, h] = stallSize, q = { x: Math.max(0, Math.min(l.width - w, half(p[0] - w / 2))), y: Math.max(0, Math.min(l.height - h, half(p[1] - h / 2))), w, h, name: nextName(l, 'stall') }; l.stalls.push(q); own = l; ruler = { lines: edges(q), from: [q.x + w / 2, q.y + h / 2] }; end(); return show(); }
     base = own; from = clampTo(p); el.setPointerCapture(e.pointerId);
-  }); const end = () => { from = null; keep(); if ($('ppl')) $('ppl').value = people(own); };
+  }); const end = () => { from = null; keep(); tally(); };
   el.addEventListener('pointermove', e => { if (from) draw(e); }); for (const n of ['pointerup', 'pointercancel']) el.addEventListener(n, () => { if (from) end(); });
 }
 
@@ -142,10 +176,11 @@ function frame(now) {
   scene.draw(A ?? B, B, A ? cut : 0, moved, real);
   const w = $('stage').clientWidth, x = cut * w, m = mid() * w; $('divider').style.left = x + 'px'; $('before').style.left = Math.max(8, m - $('before').offsetWidth - 14) + 'px'; $('after').style.left = m + 14 + 'px';
   for (const q of tags) { const p = q.at(); let ok = !!p; if (ok) { const [X, Y] = scene.at(...p), k = q.t.offsetWidth / 2; ok = (!A || (q.right ? X - k > x + 3 : X + k < x - 3)) && X - k > 4 && X + k < w - 4; q.t.style.transform = `translate(${Math.round(X - k)}px,${Math.round(Y - q.t.offsetHeight - (q.hot ? 62 : 26))}px)`; } q.t.style.visibility = ok ? '' : 'hidden'; }
+  if (editing) measure();
   if (now - told > 400) { told = now; count(); }
 }
 function start(saved) {
-  try { scene = makeScene($('stage'), () => hero ? narrow.matches ? { l: 0, r: 0, t: 90, b: $('stage').clientHeight * .42 } : { l: $('stage').clientWidth * .38, r: 0, t: 68, b: 40 } : narrow.matches ? { l: 0, r: 0, t: 50, b: 34 } : { l: 336, r: 0, t: 56, b: 24 }); } catch (e) { $('say').textContent = 'The 3D view needs WebGL, which this browser has turned off.'; $('next').hidden = true; console.warn(e); const show = () => { const h = location.hash.slice(1), n = TITLES[h] ? h : h ? 'venue' : 'home'; for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== n; scrollTo(0, 0); }; show(); addEventListener('hashchange', show); return; }
+  try { scene = makeScene($('stage'), () => hero ? narrow.matches ? { l: 0, r: 0, t: 90, b: $('stage').clientHeight * .42 } : { l: $('stage').clientWidth * .38, r: 0, t: 68, b: 40 } : narrow.matches ? { l: 0, r: 0, t: 50, b: 34 } : editing ? { l: 320, r: 0, t: 24, b: 24 } : { l: 336, r: 0, t: 56, b: 24 }); } catch (e) { $('say').textContent = 'The 3D view needs WebGL, which this browser has turned off.'; $('next').hidden = true; console.warn(e); const show = () => { const h = location.hash.slice(1), n = TITLES[h] ? h : h ? 'venue' : 'home'; for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== n; scrollTo(0, 0); }; show(); addEventListener('hashchange', show); return; }
   $('venues').innerHTML = [...VENUES, OWN].map(v => `<button data-id="${v.id}">${esc(v.name)}</button>`).join(''); for (const b of $('venues').children) b.onclick = () => { location.hash = b.dataset.id; };
   $('pause').onclick = () => { playing = !playing; $('pause').textContent = playing ? 'Pause' : 'Play'; }; if (still) $('pause').textContent = 'Play';
   $('flat').onclick = () => { flat = !flat; $('flat').setAttribute('aria-pressed', flat); $('flat').textContent = flat ? '3D view' : 'Plan view'; if (!editing) scene.setFlat(flat, still); };
