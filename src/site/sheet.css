@@ -32,34 +32,50 @@
   .page .blank input{min-height:24px}
 }
 @media print{:focus-visible{outline:none!important}}
-/* volunteer sheet (approved plan) */
+/* volunteer sheet (approved plan): the layout of the sheet preview. Person C's words are unchanged. */
 .vsheet{gap:10px;font-size:14px}
-.vsheet .vhead{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;background:none;color:var(--ink);padding:0;position:static;border:0;min-height:0;flex-wrap:nowrap}
+.vsheet .vtop{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--rule);padding-bottom:6px;font-size:12px;color:var(--soft)}
+.vsheet .vbrand{display:flex;align-items:center;gap:7px;margin:0;font-weight:600;font-size:14px;color:var(--ink);letter-spacing:.02em}.vbrand svg{width:20px;height:20px;flex:none}
+.vsheet .vhead{display:block;background:none;color:var(--ink);padding:0;position:static;border:0;min-height:0}
 .vhead h2{font-size:30px;display:flex;flex-wrap:wrap;align-items:end;gap:6px}
 .vhead p{margin:4px 0 0}
 .vsheet .fill{display:inline-block;min-width:140px;vertical-align:bottom}
 .vsheet .fill.wide{min-width:240px;flex:1}
 .vsheet .fill input{width:100%;border:0;border-bottom:1.5px solid var(--ink);border-radius:0;min-height:26px;padding:0 4px;font:inherit}
-.vsheet .qr{margin:0;width:34mm}.vsheet .qr svg{width:100%;height:auto;max-height:none}
 .vsheet p{margin:0}
+.vmap{display:grid;grid-template-columns:minmax(0,1fr) 46mm;gap:14px;border:1.5px solid var(--ink);border-radius:6px;padding:10px 12px}
+.vmapin{display:grid;gap:6px;align-content:start}.vmapin svg{width:100%;max-height:110mm}
+.vkey{border-left:1px solid var(--rule);padding-left:12px;display:flex;flex-direction:column;gap:6px}
+.vkey h4{margin:0;font:700 16px "Barlow Condensed","Arial Narrow",sans-serif}
+.vkey ul{list-style:none!important;padding:0!important;margin:0;display:grid;gap:4px;font-size:12px;line-height:1.2}
+.vkey li{display:flex;align-items:center;gap:8px}.vkey li svg{width:26px;height:11px;flex:none;max-height:none}
+.vsheet .qr{margin:auto 0 0;padding-top:8px;border-top:1px solid var(--rule);text-align:center}.vsheet .qr svg{width:100%;height:auto;max-height:none}.vsheet .qr figcaption{font-size:11px;color:var(--soft)}
+.vsheet .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.vsheet .col{display:grid;gap:12px}
+.vsheet .vbox{border:1px solid #9aa7a0;border-radius:6px;padding:10px 12px;display:grid;gap:6px;align-content:start}
+.vbox h3{display:flex;align-items:center;gap:8px;margin:0}
+.vbox h3 .no{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px Barlow,sans-serif;font-style:normal;flex:none}
+.vbox h3:not(:first-child){margin-top:4px;font-size:16px}
 .owners-table{width:100%;border-collapse:collapse;font-size:13px}
 .owners-table th,.owners-table td{text-align:left;border-bottom:1px solid #b8c2bc;padding:3px 4px;vertical-align:top}
-.vsheet .limits{border-top:1.5px solid var(--ink);padding-top:6px;font-size:12.5px}
+.owners-table th{color:var(--soft);font-weight:600}
+.owners-table .ok{width:26px;text-align:center}.owners-table .tick{display:inline-block;width:12px;height:12px;border:1.3px solid var(--ink);border-radius:2px;vertical-align:middle}
+.vsheet .limits{background:none;color:inherit;border-top:1.5px solid var(--ink);padding:6px 0 0;font-size:12.5px}
 .vsheet .talk{list-style:none;padding:0;overflow-wrap:anywhere}
+@media(max-width:700px){.vmap,.vsheet .cols{grid-template-columns:minmax(0,1fr)}.vkey{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:8px}}
 @media print{
   /* One A4 page. Person C's rule and safety wording is never cut, so the map shrinks first; text stays at 10 pt or more. */
-  .vsheet{font-size:10pt;line-height:1.25;gap:4px}
-  .vsheet>svg{max-height:52mm}
-  .vsheet .qr{width:48mm} /* larger squares, easier for a phone to read from paper; the map gives up the height */
-  .vhead h2{font-size:20pt}
-  .vsheet h3{font-size:12pt;margin:3px 0 1px}
-  /* The text flows down the left column and on into the right one, so neither runs over while the other has room. */
-  .vsheet .cols{display:block;columns:2;column-gap:16px}
-  .vsheet .cols>section{display:block}
-  .vsheet .cols>section>*{margin-bottom:3px}
-  .vsheet .cols h3{break-after:avoid}
-  .vsheet .cols :is(li,tr,p){break-inside:avoid}
-  .vsheet ul{gap:2px}
+  .vsheet{font-size:10pt;line-height:1.22;gap:5px}
+  .vtop{font-size:9pt;padding-bottom:3px}.vsheet .vbrand{font-size:11pt}.vbrand svg{width:14px;height:14px}
+  .vhead h2{font-size:18pt}.vhead p{margin-top:1px}
+  .vmap{grid-template-columns:minmax(0,1fr) 40mm;gap:8px;padding:5px 8px;border-width:1px}
+  .vmapin{gap:3px}.vmapin svg{max-height:56mm}#sheet .vsheet .small{font-size:9pt}
+  .vkey{gap:3px;padding-left:8px}.vkey h4{font-size:12pt}.vkey ul{gap:1px;font-size:9pt}.vkey li svg{width:20px;height:9px}
+  .vsheet .qr{padding-top:3px}.vsheet .qr svg{width:27mm;margin:auto;display:block}.vsheet .qr figcaption{font-size:8.5pt}
+  .vsheet .cols,.vsheet .col{gap:5px}
+  .vsheet .vbox{padding:4px 8px;gap:2px;break-inside:avoid}
+  .vsheet h3{font-size:12pt;margin:1px 0}.vbox h3 .no{width:16px;height:16px;font-size:9pt}.vbox h3:not(:first-child){font-size:11pt}
+  .vsheet ul{gap:1px}
   .owners-table{font-size:10pt}
   .owners-table th,.owners-table td{padding:1px 4px}
   .vsheet .limits{font-size:10pt;padding-top:3px}

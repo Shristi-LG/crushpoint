@@ -238,8 +238,9 @@ function toMoment(n) {
   [...$('reel').children].forEach((q, i) => i === n ? q.setAttribute('aria-current', 'step') : q.removeAttribute('aria-current'));
 }
 function bindMoments() {
-  const m = [...document.querySelectorAll('.moment')], to = i => scrollTo({ top: i ? m[i].getBoundingClientRect().top + scrollY + innerHeight * .2 : 0, behavior: still ? 'auto' : 'smooth' }); document.querySelector('.film').classList.add('live'); m.forEach(q => $('reel').before(q.firstElementChild)); $('reel').innerHTML = MOMENTS.map(q => `<button aria-label="${q[0]}"></button>`).join(''); [...$('reel').children].forEach((b, i) => { b.onclick = () => to(i); }); $('play').onclick = () => to(1);
-  const eye = new IntersectionObserver(q => q.forEach(e => { if (e.isIntersecting) toMoment(m.indexOf(e.target)); }), { rootMargin: '-55% 0px -44% 0px' }); m.forEach(q => eye.observe(q));
+  const m = [...document.querySelectorAll('.moment')], SHOW = 2700; let timer = 0;
+  const next = () => { clearTimeout(timer); if (still) return; timer = setTimeout(() => { if (hero && !tour && seen && !document.hidden) toMoment((moment + 1) % MOMENTS.length); next(); }, SHOW); };
+  document.querySelector('.film').classList.add('live'); m.forEach(q => $('reel').before(q.firstElementChild)); $('reel').innerHTML = MOMENTS.map(q => `<button><span>${q[0]}</span></button>`).join(''); [...$('reel').children].forEach((b, i) => { b.onclick = () => { toMoment(i); next(); }; }); next();
 }
 /** The guide acts out its six steps with the same live scene. Each one: what is on the map, how close, and what is pointed at. */
 const OWNERS = [['Queue marshal', 17, 13.5], ['Traffic police', 24, 16], ['Gate team lead', 30, 18]]; let stop = -1;
@@ -264,7 +265,7 @@ function route() {
   const [h, test] = location.hash.slice(1).split('/'), isVenue = [...VENUES, OWN].some(v => v.id === h), next = isVenue ? 'venue' : TITLES[h] ? h : 'home';
   for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== next; for (const a of document.querySelectorAll('#menu > [data-v]')) a.dataset.v === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.body.classList.toggle('venue', isVenue); view = next; document.querySelector('footer').hidden = next === 'venue'; scrollTo(0, 0); document.title = isVenue ? `${[...VENUES, OWN].find(v => v.id === h).name} | CrushPoint` : TITLES[next];
-  if (isVenue) { const was = hero; leaveTour(); hero = false; $('stage').classList.remove('hero', 'tour', 'busy'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, true, test === 'test'); if (was) scene.size(); } else { planner.leave(); if (next === 'home') openHero(); else if (next === 'guide') openTour(); }
+  if (isVenue) { const was = hero; leaveTour(); hero = false; $('stage').classList.remove('hero', 'tour', 'busy'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, true, test === 'test'); if (was) scene.size(); } else { planner.leave(); if (next === 'home') openHero(); }
 }
 
 // ---------- every frame ----------
@@ -296,6 +297,6 @@ function start() {
   $('pause').onclick = () => setPlaying(!playing); $('again').onclick = () => { for (const w of [A, B]) if (w) rewind(w); setPlaying(true); }; $('speed').onchange = e => { speed = +e.target.value; }; if (still) $('pause').textContent = 'Play';
   $('flat').onclick = () => { flat = !flat; $('flat').setAttribute('aria-pressed', flat); $('flat').textContent = flat ? '3D view' : 'Plan view'; if (!editing) scene.setFlat(flat, still); };
   $('before').onclick = () => glide(1); $('after').onclick = () => glide(0); const c = $('divider'); let held = false; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); sweep = 0; held = true; }; c.onpointermove = e => { if (held) { lap = 0; setCut((e.clientX - $('stage').getBoundingClientRect().left) / $('stage').clientWidth); } }; c.onpointerup = c.onpointercancel = () => { held = false; }; c.onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { sweep = lap = 0; setCut(cut + d); e.preventDefault(); } };
-  bindDrawing(); keptPlan().then(p => { if (!p || plan) return; plan = p; if (editing) edit(true); }); bindMoments(); bindTour(); void openLink().then(done => { if (!done) route(); }); addEventListener('hashchange', async () => { if (!await openLink()) route(); }); new ResizeObserver(() => { scene.size(); if (A && !sweep) setCut(mid()); }).observe($('stage')); requestAnimationFrame(frame);
+  bindDrawing(); keptPlan().then(p => { if (!p || plan) return; plan = p; if (editing) edit(true); }); bindMoments(); void openLink().then(done => { if (!done) route(); }); addEventListener('hashchange', async () => { if (!await openLink()) route(); }); new ResizeObserver(() => { scene.size(); if (A && !sweep) setCut(mid()); }).observe($('stage')); requestAnimationFrame(frame);
 }
 start();
