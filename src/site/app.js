@@ -39,10 +39,10 @@ function compare(l, r) { $('before').textContent = l; $('after').textContent = r
 
 function label(text, at, right = true, hot = false) { const t = document.createElement('span'); t.className = 'tag' + (hot ? ' hot' : ''); t.textContent = text; $('stage').append(t); tags.push({ t, at, right, hot }); }
 function labels() {
-  tags.forEach(q => q.t.remove()); tags = []; if (hero && (!tour || !A)) return; const l = B.lay; if (editing) { for (const q of l.spawns) label(`Crowd: ${q.count}`, () => [q.x + q.w / 2, q.y + q.h / 2, 0]); for (const q of l.exits) label('Way out', () => [q.x + q.w / 2, q.y + q.h / 2, 0]); return; }
+  tags.forEach(q => q.t.remove()); tags = []; if (hero && (!tour || !A)) return; const only = part >= 0 && venue.steps[part].show; const l = B.lay; if (editing) { for (const q of l.spawns) label(`Crowd: ${q.count}`, () => [q.x + q.w / 2, q.y + q.h / 2, 0]); for (const q of l.exits) label('Way out', () => [q.x + q.w / 2, q.y + q.h / 2, 0]); return; }
   // Next to a comparison only what differs is named; otherwise everything a change could be about, if there is room.
   const all = [...l.walls.filter(w => w.kind === 'barricade' || w.kind === 'gate'), ...(l.stalls ?? [])], was = A ? new Set([...A.lay.walls, ...(A.lay.stalls ?? [])].map(q => JSON.stringify(q))) : null;
-  if (was || !narrow.matches) for (const q of all) if (q.name && (!was || !was.has(JSON.stringify(q)))) { const p = 'x1' in q ? [(q.x1 + q.x2) / 2, (q.y1 + q.y2) / 2, 1.2] : [q.x + q.w / 2, q.y + q.h / 2, 2.8], n = q.name.replace(/^the /, ''); label(n[0].toUpperCase() + n.slice(1), () => p); }
+  if (was || !narrow.matches) for (const q of all) if (q.name && (only ? only.includes(q.name) : !was || !was.has(JSON.stringify(q)))) { const p = 'x1' in q ? [(q.x1 + q.x2) / 2, (q.y1 + q.y2) / 2, 1.2] : [q.x + q.w / 2, q.y + q.h / 2, 2.8], n = q.name.replace(/^the /, ''); label(n[0].toUpperCase() + n.slice(1), () => p); }
   label('Packed tight here', () => B.mid && [...B.mid, 1.7], true, true); if (A) label('Packed tight here', () => A.mid && [...A.mid, 1.7], false, true);
 }
 /** The planner in the side panel. It decides what the map shows; this file moves the crowd. */
@@ -59,18 +59,37 @@ planner.setHost({
   crowd: () => ({ requested: people(B.lay), placed: B.n, stranded: B.sim.stranded }),
 });
 const setPlaying = on => { playing = on; $('pause').textContent = on ? 'Pause' : 'Play'; };
+// ---------- the story of a venue: four saved steps that play by themselves, before you test anything ----------
+const SAYS = { noProblem: ['No problem found', '<circle cx="12" cy="12" r="10"/><path d="M7 12l4 4 7-8"/>'], borderline: ['Borderline', '<circle cx="12" cy="12" r="10"/><path d="M12 6v7M12 16v2"/>'], clash: ['Clash', '<path d="M12 2 23 21H1zM12 9v6M12 17v2"/>'] }, LAP = 8, FOOT = $('foot').textContent;
+let part = -1, lap = 0;
+function endStory() { part = -1; $('stage').classList.remove('telling', 'clash', 'borderline'); $('tale').hidden = $('remark').hidden = $('self').hidden = true; $('foot').textContent = FOOT; }
+function openStory(now) {
+  planner.leave(); editing = false; shown = ''; ruler = null; $('stage').classList.remove('edit'); $('stage').classList.add('telling'); scene.setEdit(false); $('desk').replaceChildren(); $('own').hidden = $('desk').hidden = true; for (const i of ['steps', 'live', 'tale', 'next', 'self']) $(i).hidden = false; $('foot').textContent = 'Made-up venues and owners. The crowd moves live with CrushPoint’s own engine. Percentages come from its full 20-crowd test.';
+  $('steps').innerHTML = venue.steps.map(s => `<button>${esc(s.name)}</button>`).join(''); [...$('steps').children].forEach((b, i) => { b.onclick = () => toPart(i); });
+  $('next').textContent = 'Draw your own layout'; $('next').onclick = () => { drawNext = true; location.hash = 'own'; }; $('self').onclick = () => { location.hash = venue.id + '/test'; }; $('card').scrollTop = 0; scene.setPlace(venue.id, venue.steps[0].lay); toPart(0); scene.setFlat(flat, now || still);
+}
+function toPart(n) {
+  part = n; lap = 0; const s = venue.steps[n], get = q => crowd(q.lay, venue.at, q.snap); owed = 0; A = n ? get(venue.steps[s.from ?? n - 1]) : null; B = get(s); scene.focus(n ? venue.focus : null);
+  for (const k of ['clash', 'borderline']) $('stage').classList.toggle(k, s.verdict === k); $('say').innerHTML = (s.who ? `<b>${esc(s.who)}</b>` : '') + esc(s.say); $('big').className = s.head ? 'words' : ''; $('big').innerHTML = s.head ? esc(s.head) : `${Math.round(s.pct)}%<small>more crowding<br>than Plan 1</small>`;
+  $('judged').hidden = !s.verdict; $('judged').innerHTML = s.verdict ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">${SAYS[s.verdict][1]}</svg>${SAYS[s.verdict][0]}` : ''; $('remark').textContent = s.note ?? ''; $('remark').hidden = !s.note;
+  [...$('steps').children].forEach((b, i) => { b.className = i < n ? 'done' : ''; i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'); b.style.setProperty('--p', still && i === n ? 1 : 0); }); compare(s.l ?? '', s.r ?? ''); labels(); count();
+}
+/** Each step stays for a few seconds, then the next one opens. The last one stays. Pausing, or moving the divider, waits. */
+function playStory(real) {
+  if (part < 0 || !playing || still) return; lap = Math.min(1, lap + real / LAP); if (lap === 1 && part + 1 < venue.steps.length) return toPart(part + 1); $('steps').children[part]?.style.setProperty('--p', lap);
+}
 /** The planner's side of the panel, with the crowd walking in 3D. */
-function plannerView(now) { editing = false; shown = ''; $('stage').classList.remove('edit'); scene.setEdit(false); $('own').hidden = $('next').hidden = true; $('desk').hidden = $('steps').hidden = $('live').hidden = false; scene.setFlat(flat, now || still); }
+function plannerView(now) { endStory(); editing = false; shown = ''; $('stage').classList.remove('edit'); scene.setEdit(false); $('own').hidden = $('next').hidden = true; $('desk').hidden = $('steps').hidden = $('live').hidden = false; scene.setFlat(flat, now || still); }
 let drawNext = false;
-function open(id, now) {
+function open(id, now, test) {
   venue = [...VENUES, OWN].find(v => v.id === id) ?? VENUES[0];
   if (venue === OWN) { const a = drawNext ? null : planner.ownPlan(); drawNext = false; if (a) { plannerView(now); planner.openOwnPlan(a); } else edit(now); return; }
-  scene.setPlace(venue.id, venue.steps[0].lay); plannerView(now); planner.openVenue(venue.id);
+  if (!test) return openStory(now); scene.setPlace(venue.id, venue.steps[0].lay); plannerView(now); planner.openVenue(venue.id);
 }
 const people = l => l.spawns.reduce((s, q) => s + q.count, 0), tight = d => d > 5 ? 'over 5' : d.toFixed(1);
 function count() {
   if (hero || editing) return; const w = [A, B].filter(Boolean), ready = w.every(q => q.saved); $('live').hidden = false;
-  $('live').innerHTML = !ready ? 'Fast-forwarding to the busy moment' : `<span><b>${B.packed}</b> packed tight now${A ? `, <b>${A.packed}</b> on the left` : ''}</span><span><b>${B.n - B.sim.exited}</b> of ${B.n} still inside</span><span>Tightest spot: <b>${tight(B.peak)}</b> per m²</span>` + (venue === OWN ? `<span><b>${Math.round(B.spent)}</b> person-minutes packed tight so far</span>` : '');
+  $('live').innerHTML = !ready ? 'Fast-forwarding to the busy moment' : `<span><b>${B.packed}</b> packed tight now${A ? `, <b>${A.packed}</b> on the left` : ''}</span>` + (part >= 0 ? '' : `<span><b>${B.n - B.sim.exited}</b> of ${B.n} still inside</span><span>Tightest spot: <b>${tight(B.peak)}</b> per m²</span>` + (venue === OWN ? `<span><b>${Math.round(B.spent)}</b> person-minutes packed tight so far</span>` : ''));
 }
 
 // ---------- your own layout ----------
@@ -86,7 +105,7 @@ const keep = () => { try { localStorage.setItem('crushpoint-own', JSON.stringify
 const nextName = (l, kind) => { for (let i = 1; ; i++) { const n = `${{ barricade: 'barrier', gate: 'gate', stall: 'stall' }[kind]} ${i}`; if (![...l.walls, ...l.stalls].some(q => q.name === n)) return n; } };
 const sizeOf = () => `<label>Ground, metres <span class="wh"><input id="gw" type="number" min="10" max="${MAX_SIZE}" value="${own.width}" aria-label="Width of the ground, metres"><input id="gh" type="number" min="10" max="${MAX_SIZE}" value="${own.height}" aria-label="Depth of the ground, metres"></span></label>`;
 function edit(now) {
-  planner.leave(); shown = ''; editing = true; sel = null; scene.focus(null); $('stage').classList.add('edit'); ground(); scene.setEdit(true); scene.setFlat(true, now || still); show();
+  endStory(); planner.leave(); shown = ''; editing = true; sel = null; scene.focus(null); $('stage').classList.add('edit'); ground(); scene.setEdit(true); scene.setFlat(true, now || still); show();
   $('say').innerHTML = '<b>Draw your venue from above.</b>One grid square is 1 metre.'; for (const i of ['live', 'steps', 'desk']) $(i).hidden = true; $('own').hidden = $('next').hidden = false; $('next').textContent = 'Run the crowd in 3D'; $('next').onclick = run;
   ruler = null; pics ??= scene.previews(86, 56, '#dde4ea');
   $('own').innerHTML = `<ul id="tools" aria-label="Things to draw">${TOOLS.map(([t, n, what]) => `<li data-t="${t}"><button><span><b>${n}</b><small>${what}</small></span><em></em></button><div class="opt"></div></li>`).join('')}</ul><div class="row"><button id="select">Select</button><button id="erase">Erase</button><button id="undo">Undo</button></div><div id="picked" hidden></div><p id="bad" class="bad" role="status"></p><details id="more-own"><summary>Size, templates and files</summary><div>${sizeOf()}<label>Start from <select id="tmpl"><option value="">This drawing</option><option value="blank">Empty ground</option><option value="start">Simple yard</option>${VENUES.map(v => `<option value="${v.id}">${esc(v.name)}</option>`).join('')}</select></label><div class="row"><button id="save-own">Save file</button><button id="open-own">Open file</button></div></div></details>`;
@@ -211,7 +230,7 @@ function calm() {
   if (!easy) { const lay = structuredClone(venue.steps[0].lay), w = crowd(lay, venue.at + 12, venue.steps[0].snap); for (let i = 0; i < 240; i++) w.sim.step(); save(w); easy = w; } return rewind(easy);
 }
 function openHero() {
-  leaveTour(); hero = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero'; $('heroSlot').prepend($('stage')); scene.setHero(true); scene.setEdit(false); scene.setPlace('temple', venue.steps[0].lay); scene.setFlat(false, true); moment = -1; toMoment(0);
+  leaveTour(); endStory(); hero = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero'; $('heroSlot').prepend($('stage')); scene.setHero(true); scene.setEdit(false); scene.setPlace('temple', venue.steps[0].lay); scene.setFlat(false, true); moment = -1; toMoment(0);
 }
 function toMoment(n) {
   if (!hero || tour || n === moment) return; moment = n; const [, b, z] = MOMENTS[n], s = venue.steps[b]; A = null; B = n ? crowd(s.lay, venue.at, s.snap) : calm(); owed = 0; $('stage').parentElement.classList.toggle('told', n > 0); scene.focus([22.8, 14.4, narrow.matches ? z * .8 : z]); compare('', ''); labels(); count();
@@ -225,7 +244,7 @@ function bindMoments() {
 /** The guide acts out its six steps with the same live scene. Each one: what is on the map, how close, and what is pointed at. */
 const OWNERS = [['Queue marshal', 17, 13.5], ['Traffic police', 24, 16], ['Gate team lead', 30, 18]]; let stop = -1;
 function openTour() {
-  hero = tour = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero tour'; $('tourSlot').prepend($('stage')); scene.setPlace('temple', venue.steps[0].lay); stop = -1; toStop(0, true);
+  endStory(); hero = tour = true; editing = false; venue = VENUES.find(v => v.id === 'temple'); $('stage').className = 'hero tour'; $('tourSlot').prepend($('stage')); scene.setPlace('temple', venue.steps[0].lay); stop = -1; toStop(0, true);
 }
 function leaveTour() { if (!tour) return; tour = false; ruler = null; stop = -1; scene.setEdit(false); $('print').classList.remove('show'); }
 function toStop(n, now) {
@@ -242,10 +261,10 @@ function bindTour() {
   const eye = new IntersectionObserver(q => q.forEach(e => { if (e.isIntersecting) toStop(boxes.indexOf(e.target)); }), { rootMargin: small ? '-70% 0px -29% 0px' : '-54% 0px -45% 0px' }); boxes.forEach(b => eye.observe(b));
 }
 function route() {
-  const h = location.hash.slice(1), isVenue = [...VENUES, OWN].some(v => v.id === h), next = isVenue ? 'venue' : TITLES[h] ? h : 'home';
+  const [h, test] = location.hash.slice(1).split('/'), isVenue = [...VENUES, OWN].some(v => v.id === h), next = isVenue ? 'venue' : TITLES[h] ? h : 'home';
   for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== next; for (const a of document.querySelectorAll('#menu > [data-v]')) a.dataset.v === next ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
   document.body.classList.toggle('venue', isVenue); view = next; document.querySelector('footer').hidden = next === 'venue'; scrollTo(0, 0); document.title = isVenue ? `${[...VENUES, OWN].find(v => v.id === h).name} | CrushPoint` : TITLES[next];
-  if (isVenue) { const was = hero; leaveTour(); hero = false; $('stage').classList.remove('hero', 'tour', 'busy'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, true); if (was) scene.size(); } else { planner.leave(); if (next === 'home') openHero(); else if (next === 'guide') openTour(); }
+  if (isVenue) { const was = hero; leaveTour(); hero = false; $('stage').classList.remove('hero', 'tour', 'busy'); $('venueSlot').append($('stage')); scene.setHero(false); open(h, true, test === 'test'); if (was) scene.size(); } else { planner.leave(); if (next === 'home') openHero(); else if (next === 'guide') openTour(); }
 }
 
 // ---------- every frame ----------
@@ -253,7 +272,8 @@ function frame(now) {
   requestAnimationFrame(frame); if (!seen || !B) { last = now; return; } const ms = now - last, real = Math.min(.25, ms / 1000 || 0), dt = Math.min(.05, real); last = now; if (ms < 400) scene.pace(ms);
   const pair = [A, B].filter(Boolean), cold = pair.find(w => !w.saved); let moved = 0;
   if (cold) { if (warm(cold, performance.now() + 22)) rewind(cold); else cold.mark(); moved = dt; }
-  else { if (playing) { const rate = hero ? 2 : speed, t0 = performance.now(); let ran = 0; owed = Math.min(.6, owed + dt * rate); while (owed > .05 && performance.now() - t0 < 16) { for (const w of pair) w.sim.step(); owed -= .05; ran += .05; } for (const w of pair) { w.mark(); if (w.sim.exited < w.n) w.spent += w.packed * ran / 60; } moved = dt * rate; if (!editing && pair.every(w => w.sim.time > w.at + 40 || w.sim.exited >= w.n - w.sim.stranded) && venue !== OWN) pair.forEach(rewind); } }
+  else { if (playing) { const rate = hero || part >= 0 ? 2 : speed, t0 = performance.now(); let ran = 0; owed = Math.min(.6, owed + dt * rate); while (owed > .05 && performance.now() - t0 < 16) { for (const w of pair) w.sim.step(); owed -= .05; ran += .05; } for (const w of pair) { w.mark(); if (w.sim.exited < w.n) w.spent += w.packed * ran / 60; } moved = dt * rate; if (!editing && pair.every(w => w.sim.time > w.at + 40 || w.sim.exited >= w.n - w.sim.stranded) && venue !== OWN) pair.forEach(rewind); } }
+  if (!cold) playStory(real);
   if (cold) { /* the divider waits for both crowds */ } else if (sweep === 1) { setCut(cut - real * .62); if (cut <= .02) sweep = 2; } else if (sweep) { setCut(cut + (aim - cut) * Math.min(1, real * 5)); if (Math.abs(aim - cut) < .003) sweep = 0; }
   scene.draw(A ?? B, B, A ? cut : 0, moved, real);
   const w = $('stage').clientWidth, x = cut * w, m = mid() * w; $('divider').style.left = x + 'px'; $('before').style.left = Math.max(8, m - $('before').offsetWidth - 14) + 'px'; $('after').style.left = m + 14 + 'px';
@@ -272,10 +292,10 @@ async function openLink() {
   drawNext = true; route(); own = { stalls: [], ...l }; venue = OWN; plannerView(true); planner.openDrawing(l, true); scene.size(); return true;
 }
 function start() {
-  try { scene = makeScene($('stage'), () => tour ? { l: 0, r: 0, t: 30, b: 20 } : hero ? narrow.matches ? { l: 0, r: 0, t: 90, b: $('stage').clientHeight * .42 } : { l: $('stage').clientWidth * .38, r: 0, t: 68, b: 40 } : narrow.matches ? { l: 0, r: 0, t: 50, b: 34 } : editing ? { l: 360, r: 0, t: 24, b: 24 } : { l: 360, r: 0, t: 56, b: 24 }); } catch (e) { $('say').textContent = 'The 3D view needs WebGL, which this browser has turned off.'; $('next').hidden = true; console.warn(e); const show = () => { const h = location.hash.slice(1), n = TITLES[h] ? h : h ? 'venue' : 'home'; for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== n; scrollTo(0, 0); }; show(); addEventListener('hashchange', show); return; }
+  try { scene = makeScene($('stage'), () => tour ? { l: 0, r: 0, t: 30, b: 20 } : hero ? narrow.matches ? { l: 0, r: 0, t: 90, b: $('stage').clientHeight * .42 } : { l: $('stage').clientWidth * .38, r: 0, t: 68, b: 40 } : narrow.matches ? { l: 0, r: 0, t: 50, b: 34 } : editing ? { l: 360, r: 0, t: 24, b: 24 } : { l: 360, r: 0, t: 56, b: 24 }); } catch (e) { $('say').textContent = 'The 3D view needs WebGL, which this browser has turned off.'; $('next').hidden = true; console.warn(e); const show = () => { const h = location.hash.slice(1).split('/')[0], n = TITLES[h] ? h : h ? 'venue' : 'home'; for (const q of ['home', 'guide', 'evidence', 'venue']) $('view-' + q).hidden = q !== n; scrollTo(0, 0); }; show(); addEventListener('hashchange', show); return; }
   $('pause').onclick = () => setPlaying(!playing); $('again').onclick = () => { for (const w of [A, B]) if (w) rewind(w); setPlaying(true); }; $('speed').onchange = e => { speed = +e.target.value; }; if (still) $('pause').textContent = 'Play';
   $('flat').onclick = () => { flat = !flat; $('flat').setAttribute('aria-pressed', flat); $('flat').textContent = flat ? '3D view' : 'Plan view'; if (!editing) scene.setFlat(flat, still); };
-  $('before').onclick = () => glide(1); $('after').onclick = () => glide(0); const c = $('divider'); let held = false; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); sweep = 0; held = true; }; c.onpointermove = e => { if (held) setCut((e.clientX - $('stage').getBoundingClientRect().left) / $('stage').clientWidth); }; c.onpointerup = c.onpointercancel = () => { held = false; }; c.onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { sweep = 0; setCut(cut + d); e.preventDefault(); } };
+  $('before').onclick = () => glide(1); $('after').onclick = () => glide(0); const c = $('divider'); let held = false; c.onpointerdown = e => { c.setPointerCapture(e.pointerId); sweep = 0; held = true; }; c.onpointermove = e => { if (held) { lap = 0; setCut((e.clientX - $('stage').getBoundingClientRect().left) / $('stage').clientWidth); } }; c.onpointerup = c.onpointercancel = () => { held = false; }; c.onkeydown = e => { const d = { ArrowLeft: -.03, ArrowRight: .03 }[e.key]; if (d) { sweep = lap = 0; setCut(cut + d); e.preventDefault(); } };
   bindDrawing(); keptPlan().then(p => { if (!p || plan) return; plan = p; if (editing) edit(true); }); bindMoments(); bindTour(); void openLink().then(done => { if (!done) route(); }); addEventListener('hashchange', async () => { if (!await openLink()) route(); }); new ResizeObserver(() => { scene.size(); if (A && !sweep) setCut(mid()); }).observe($('stage')); requestAnimationFrame(frame);
 }
 start();

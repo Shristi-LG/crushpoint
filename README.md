@@ -24,7 +24,7 @@ A made-up temple lane, 450 people, the same moment (about 45 seconds in). Red ri
 | ![With both changes: the packed area reaches further along the lane](docs/images/3-both.png) | ![With the repair: the barrier is moved 2 m up and people pass more freely](docs/images/4-repair.png) |
 | **97% worse: clash.** It names both owners to talk to. | **Move the barrier 2 m up: no problem found, little change from the approved plan** |
 
-**See it yourself in about two minutes:** open [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple), press **Test this request** for each of the two requests, then **Find a repair**.
+**See it yourself in about two minutes:** open [Temple lane](https://crushpoint.kiwi61472.workers.dev/#temple), watch the four short steps, press **Test a change yourself**, then **Test this request** for each of the two requests, then **Find a repair**.
 
 ## The evidence
 
