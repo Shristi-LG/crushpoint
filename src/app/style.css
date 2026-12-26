@@ -194,3 +194,7 @@ td.bad{color:var(--hot);font-weight:600}
   header:has(#venue) #share{grid-area:share}
   header:has(#venue) #plantag{grid-area:tag;justify-self:start}
 }
+
+/* The name leads back to the front page, and looks as it did before. */
+header h1 a { all: unset; cursor: pointer; }
+header h1 a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

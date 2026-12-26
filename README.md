@@ -2,7 +2,7 @@
 
 **Two small changes to an event layout can each look fine and still pack a crowd together. CrushPoint tests them together, before people arrive.**
 
-**[Open the app](https://crushpoint.kiwi61472.workers.dev/)** · [Does it work?](https://crushpoint.kiwi61472.workers.dev/evidence.html) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
+**[See CrushPoint](https://crushpoint.kiwi61472.workers.dev/)** · [Open the app](https://crushpoint.kiwi61472.workers.dev/app.html) · [Does it work?](https://crushpoint.kiwi61472.workers.dev/evidence.html) · [Evidence](#the-evidence) · [Weak points](#where-it-is-weak) · [Run it yourself](#run-it-yourself)
 
 ![CrushPoint after testing a second change. Left: the plan now, with a packed crowd at the start of the lane. Right: the same crowd with the change, where the packed area fills more of the lane. The answer reads: Clash, 97% worse than Plan 1, 20 of 20 crowds give the same answer.](docs/images/clash.png)
 
@@ -226,7 +226,8 @@ Result files are never overwritten; each records the code version and whether th
 ## Tools we used
 
 - TypeScript and Vite; Node.js for tests and result scripts.
-- Barlow and Barlow Condensed fonts (Fontsource).
+- Barlow, Barlow Condensed and B612 fonts (Fontsource).
+- three.js (MIT licence), for the 3D venues on the website.
 - qrcode-generator (MIT licence), for the QR code on the printed sheet.
 - Cloudflare Workers for hosting.
 - GitHub for code and pull requests.

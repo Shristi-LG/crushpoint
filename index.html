@@ -1,34 +1,119 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
 <title>CrushPoint</title>
-<meta name="description" content="Draw your event layout, see where the crowd gets dangerous, and find the single change that helps most.">
+<meta name="description" content="CrushPoint tests every change to your event plan on a simulated crowd, before the real one arrives.">
 <meta property="og:title" content="CrushPoint">
-<meta property="og:description" content="See where your event crowd gets dangerous, and find the single change that helps most.">
-<meta name="theme-color" content="#121418">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231B1E23'/%3E%3Ccircle cx='8' cy='8' r='4' fill='%23F08A24'/%3E%3C/svg%3E">
+<meta property="og:description" content="Two small changes. One dangerous crowd. Test every change to your event plan before people arrive.">
+<meta name="theme-color" content="#121b25">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23121b25'/%3E%3Cpath d='M5 6l9 7v6l-9 7zM27 6l-9 7v6l9 7z' fill='%23fff'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23e5483d'/%3E%3C/svg%3E">
+<script src="./old-links.js"></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
 </head>
 <body>
-<header>
-  <h1>CrushPoint</h1>
-  <label>Venue <select id="venue"></select></label>
-  <span id="plantag" class="pill" hidden></span>
-  <div class="seg" role="group" aria-label="Mode"><button id="m-run" aria-pressed="true">Watch crowd</button><button id="m-edit" aria-pressed="false">Edit layout</button></div>
-  <a href="evidence.html" target="_blank" rel="noopener">Does it work?</a>
-  <button id="share" class="quiet">Copy link</button>
+<button class="skip btn">Skip to content</button>
+<header class="over">
+  <a class="brand" href="#home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 3l12 9v8L2 29zM30 3l-12 9v8l12 9z" fill="currentColor"/><circle cx="16" cy="16" r="3.6" fill="#e5483d"/></svg>CrushPoint</a>
+  <nav id="menu" aria-label="Main">
+    <button id="places" data-v="venue" aria-expanded="false" aria-controls="panel">Venues <svg viewBox="0 0 12 8" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
+    <div id="panel" hidden><a href="#temple"><img src="./src/site/img/temple.jpg" alt="" loading="lazy"><b>Temple lane</b><span>450 people, one narrow lane</span></a><a href="#stage"><img src="./src/site/img/stage.jpg" alt="" loading="lazy"><b>Open-air stage</b><span>800 people, one way out</span></a><a href="#market"><img src="./src/site/img/market.jpg" alt="" loading="lazy"><b>Market street</b><span>1,200 shoppers, side lane shut</span></a><a href="#fest"><img src="./src/site/img/fest.jpg" alt="" loading="lazy"><b>College fest exit</b><span>600 students, one open gate</span></a><a href="#own"><img src="./src/site/img/own.jpg" alt="" loading="lazy"><b>Your own layout</b><span>Draw it, then run the crowd</span></a></div>
+    <a href="#guide" data-v="guide">How to use it</a><a href="#evidence" data-v="evidence">Does it work?</a>
+  </nav>
+  <a class="btn main go" href="app.html">Open the app</a>
+  <button id="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 26 26" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 8h20M3 18h20"/></svg></button>
+  <i id="bar" aria-hidden="true"></i>
 </header>
-<main>
-  <section id="stage" aria-label="Venue plan">
-    <div id="tools" hidden role="toolbar" aria-label="Drawing tools"></div>
-    <div id="legend" aria-label="What the dot colours mean"><span><i class="d calm"></i>Under 2.5 people per m²</span><span><i class="d mid"></i>2.5 to 4</span><span><i class="d hot"></i>4 or more: packed tight</span></div>
-    <canvas id="c" role="img" aria-label="The venue seen from above, with the crowd"></canvas>
-    <div id="bar"><button id="play">Pause</button><button id="again" class="quiet">Restart</button><label>Speed <select id="speed"><option value="1">1×</option><option value="3" selected>3×</option><option value="8">8×</option></select></label><span id="clock">0:00</span></div>
+<main tabindex="-1" class="i1">
+
+<div id="view-home">
+  <section class="film" aria-label="One temple lane, two small changes">
+    <div id="heroSlot"><nav class="reel" id="reel" aria-label="Moments"></nav><p id="heroLive"></p></div>
+    <div class="moments">
+      <div class="moment"><div class="hold"><h1>Two small changes. One dangerous crowd.</h1><p>CrushPoint tests every change to your event plan on a simulated crowd, before the real one arrives.</p><div class="acts"><button class="btn main" id="play">Watch it happen</button><a class="btn ghost" href="#own">Draw your venue</a></div></div></div>
+      <div class="moment"><div class="hold"><h2>A temple lane, planned and approved</h2><p>450 people leave the hall through one lane. It gets busy at the mouth, but it keeps moving.</p></div></div>
+      <div class="moment"><div class="hold"><div class="n">11%</div><h2>Meena adds a flower stall</h2><p>One metre by two. The lane gets slightly more crowded, and nobody would refuse it.</p></div></div>
+      <div class="moment"><div class="hold"><div class="n hot">97%</div><h2>Then police move a barrier 3 m</h2><p>On its own, that changes almost nothing. With the stall, crowding nearly doubles.</p></div></div>
+      <div class="moment"><div class="hold"><div class="n">2 m</div><h2>That is all the repair takes</h2><p>CrushPoint finds it: slide the barrier 2 m up. The stall stays, and crowding is back close to the approved plan.</p><div class="acts"><a class="btn main" href="#temple">Try it yourself</a></div></div></div>
+    </div>
   </section>
-  <aside id="panel" aria-label="Results"></aside>
+
+  <section class="sum sand"><div class="wrap">
+    <div><h2>Nobody made a mistake. The plan still broke.</h2><p class="lead">Each request was checked, and each was fine. No one checked them together. That is the gap CrushPoint fills.</p></div>
+    <dl><div><dt>Barrier alone <b>1% less</b></dt><dd><i class="i2"></i></dd></div><div><dt>Stall alone <b>11%</b></dt><dd><i class="i3"></i></dd></div><div class="both"><dt>Both together <b>97%</b></dt><dd><i class="i4"></i></dd></div></dl>
+  </div></section>
+
+  <section class="doors"><div class="wrap"><h2>Step into a venue</h2><p class="lead">Every one starts with an approved plan. Make the changes and watch what the crowd does.</p></div><div class="fan"><a href="#temple"><img src="./src/site/img/temple.jpg" alt="" loading="lazy"><span><b>Temple lane</b>450 people, one narrow lane</span></a><a href="#stage"><img src="./src/site/img/stage.jpg" alt="" loading="lazy" class="i5"><span><b>Open-air stage</b>800 people, one way out</span></a><a href="#market"><img src="./src/site/img/market.jpg" alt="" loading="lazy" class="i6"><span><b>Market street</b>1,200 shoppers, side lane shut</span></a><a href="#fest"><img src="./src/site/img/fest.jpg" alt="" loading="lazy" class="i7"><span><b>College fest exit</b>600 students, one open gate</span></a><a href="#own"><img src="./src/site/img/own.jpg" alt="" loading="lazy"><span><b>Your own layout</b>Draw it, then run the crowd</span></a></div></section>
+
+  <section class="flow i8"><div class="wrap"><div class="top"><h2>From a drawing to a briefed team</h2><a class="btn" href="#guide">See how to use it</a></div><ol><li><svg viewBox="0 0 240 200" aria-hidden="true"><path d="M30 40H150V80M150 120V160H30V40" fill="none" stroke="#15202b" stroke-width="5" stroke-linecap="round"/><rect x="46" y="58" width="66" height="84" fill="#2453c433" stroke="#2453c4" stroke-dasharray="5 5" stroke-width="2"/><path d="M196 58l14 14-46 46-18 4 4-18z" fill="#fff" stroke="#15202b" stroke-width="4" stroke-linejoin="round"/></svg><h3>Draw</h3><p>Pick a venue or draw your own, with an owner for every item.</p></li><li><svg viewBox="0 0 240 200" aria-hidden="true"><rect x="62" y="30" width="116" height="140" rx="6" fill="#fff" stroke="#15202b" stroke-width="5"/><path d="M82 60H158M82 82H140" fill="none" stroke="#15202b" stroke-width="5" stroke-linecap="round"/><circle cx="168" cy="140" r="30" fill="#2453c4"/><path d="M154 141l10 10 19-22" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h3>Approve</h3><p>Lock it as Plan 1. Every later change is compared with it.</p></li><li><svg viewBox="0 0 240 200" aria-hidden="true"><path d="M20 60H220M20 140H220" fill="none" stroke="#15202b" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="84" r="7" fill="#5b6d7e"/><circle cx="44" cy="116" r="7" fill="#5b6d7e"/><circle cx="66" cy="98" r="7" fill="#d9881a"/><circle cx="84" cy="80" r="7" fill="#c3201c"/><circle cx="86" cy="102" r="7" fill="#c3201c"/><circle cx="88" cy="122" r="7" fill="#c3201c"/><circle cx="104" cy="92" r="7" fill="#c3201c"/><circle cx="106" cy="114" r="7" fill="#c3201c"/><circle cx="122" cy="102" r="7" fill="#c3201c"/><circle cx="172" cy="100" r="7" fill="#5b6d7e"/><circle cx="200" cy="112" r="7" fill="#5b6d7e"/><path d="M138 82V138" stroke="#b77900" stroke-width="8"/></svg><h3>Test</h3><p>Someone wants a change? Test it on top of all the others.</p></li><li><svg viewBox="0 0 240 200" aria-hidden="true"><g transform="rotate(-5 120 100)"><rect x="60" y="22" width="120" height="156" rx="4" fill="#fff" stroke="#15202b" stroke-width="5"/><path d="M78 48H124M78 66H114M78 134H162M78 152H148" fill="none" stroke="#15202b" stroke-width="5" stroke-linecap="round"/><path d="M138 42h26v26h-26zM78 86h84v30H78z" fill="#15202b"/></g></svg><h3>Share</h3><p>Take the repair, then print one sheet for the volunteers.</p></li></ol></div></section>
+
+  <section class="honest dark"><div class="wrap"><div><h2>We tried to catch it out 200 times</h2><p class="lead i9">Each square is one random case, checked against a longer run of our own model. The app gave the same answer in 198. We also compared it with recordings of real people, and we show where it is weak.</p><div class="acts"><a class="btn main" href="#evidence">Does it work?</a></div></div><figure><div class="mini" id="mini" role="img" aria-label="200 squares. Two are white, where the app got it wrong."></div><figcaption>Grey is no problem, amber is borderline, red is a clash. The two white squares are the ones it got wrong.</figcaption></figure></div></section>
+
+  <section class="last"><img src="./src/site/img/story2.jpg" alt="" loading="lazy"><div class="wrap"><h2>What will change at your next event?</h2><div class="acts"><a class="btn main" href="#own">Draw your venue</a><a class="btn ghost" href="#guide">How to use it</a></div></div></section>
+</div>
+
+<div id="view-guide" hidden>
+  <section class="g-top sand"><div class="wrap"><div><h1>Plan it once. Test every change.</h1><p class="lead">Follow one temple lane from an empty page to a printed volunteer sheet. It runs in your browser, with nothing to install.</p></div>
+    <ul class="need"><li><svg viewBox="0 0 32 32" fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7l8-3 8 3 8-3v21l-8 3-8-3-8 3zM12 4v21M20 7v21"/></svg><div><b>A plan of the venue</b><span>A sketch with measurements is enough</span></div></li><li><svg viewBox="0 0 32 32" fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11h26v10H3zM9 11v5M15 11v5M21 11v5"/></svg><div><b>A tape measure</b><span>You will check two things on site</span></div></li><li><svg viewBox="0 0 32 32" fill="none" stroke="#15202b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="10" r="5"/><path d="M2 27c0-6 4-9 9-9s9 3 9 9M21 6a5 5 0 010 9M24 19c4 1 6 4 6 8"/></svg><div><b>The number of people</b><span>Use the largest crowd you expect</span></div></li></ul></div></section>
+  <section class="build"><div class="wrap"><ol><li class="stepbox"><span class="no">Step 1</span><h2>Draw the place</h2><p>Start from an example, or open <strong>Edit layout</strong> and draw walls, barriers, gates and stalls. Then mark where people stand and where they leave. One square is 1 metre.</p><span class="press">Press <kbd>Edit layout</kbd></span></li><li class="stepbox"><span class="no">Step 2</span><h2>Give everything an owner</h2><p>Every barrier, gate and stall gets a name and someone responsible. A role is enough, like “Traffic police”. Never a phone number.</p><span class="press">Press <kbd>Fix in Edit layout</kbd></span></li><li class="stepbox"><span class="no">Step 3</span><h2>Measure two things, then lock it</h2><p>Take the tape measure to two items on site, so you know the map is the right size. Approving locks the plan, and everyone works from the same one.</p><span class="press">Press <kbd>Approve as Plan 1</kbd></span></li><li class="stepbox"><span class="no">Step 4</span><h2>Someone asks for a change. Test it.</h2><p>A flower stall was fine. Then the police move a barrier. The change desk tests it on top of the stall, with 20 crowds and two ways of walking.</p><span class="press">Press <kbd>Test this change</kbd></span></li><li class="stepbox"><span class="no">Step 5</span><h2>Take the smallest repair</h2><p>CrushPoint tries small moves and suggests the smallest one that passes. Here, the barrier goes 2 m up and the stall stays. Talk to its owner first.</p><span class="press">Press <kbd>Find a repair</kbd></span></li><li class="stepbox"><span class="no">Step 6</span><h2>Hand out one sheet</h2><p>The map, who owns what, and a code to scan. Give a copy to everyone at a gate or barrier.</p></li></ol>
+    <div><div class="board"><div class="sheet"><div class="bhead"><b>Temple lane</b><span id="gState" role="status"></span></div><svg id="plan" viewBox="0 0 460 300" role="img" aria-label="The temple lane plan, which changes with each step"></svg><div id="print"><img src="./src/site/img/sheet.jpg" alt="The printed volunteer sheet, with a map, a table of owners and a code to scan"></div></div><nav class="rail" id="rail" aria-label="Steps"></nav></div></div></div></section>
+  <section class="read" id="read"><div class="wrap"><div><h2>How to read the answer</h2><p class="lead">Every answer compares the time people spend packed tight with your approved plan. Slide to see where the lines are.</p></div>
+    <div class="dial"><output id="pc" for="more"></output><p class="word" id="word"></p><p class="do" id="do"></p><div class="track"><input type="range" id="more" min="0" max="100" value="11" aria-label="More crowding than Plan 1"><span class="i10">Fine</span><span class="i11">Stop</span><span class="i12">Do not go ahead</span></div><label class="stuck"><input type="checkbox" id="stuck"> Some people cannot get out</label></div></div></section>
+  <section class="ticks"><div class="wrap"><div class="head"><h2>Your event checklist</h2><p class="count" id="tally" role="status"></p></div><div class="cols" id="list"></div><p class="fine">Your ticks stay in this browser.</p></div></section>
+  <section class="never dark"><div class="wrap"><h2>What not to use it for</h2><ul><li><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8h36v34H14zM22 18h20M22 27h12"/><circle cx="44" cy="44" r="9"/><path d="M39 52l-2 8 7-4 7 4-2-8"/></svg><h3>A safety certificate</h3><p>It is a planning aid. Security staff or the police agree the final plan.</p></li><li><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 34h12l6-16 10 32 7-20 4 4h13"/></svg><h3>Predicting injuries</h3><p>It only says whether one plan is more crowded than another.</p></li><li><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 54h13V42h13V30h13V18h13"/></svg><h3>Stairs, slopes or fire</h3><p>None of them are in the model.</p></li><li><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="20" cy="16" r="6"/><path d="M20 24v16l-8 14M20 40l9 13M20 30l14-7"/><path d="M44 14h14M46 26h12M44 38h14"/></svg><h3>Panic, pushing or falling</h3><p>People in the model walk calmly, so real danger can be higher.</p></li></ul></div></section>
+</div>
+
+<div id="view-evidence" hidden>
+  <section class="e-top dark"><div class="wrap"><div><h1>Does it work?</h1><p class="lead">We made 200 random changes and asked the app about each one. Then we ran the same case on 50 other crowds and took that as the right answer.</p><p class="score">It got 198 right. It missed 1 of 56 clashes, with no false alarms in 135 cases.</p></div>
+    <div><p class="wkey"><span><i class="k0"></i>No problem</span><span><i class="k1"></i>Borderline</span><span><i class="k2"></i>Clash</span><span><i class="miss"></i>App was wrong</span></p><div id="waffle" role="group" aria-label="200 cases. Use the arrow keys to move between them."></div><p id="wsay" role="status"></p><p class="fine">This compares the app with a longer run of its own model, not with real crowds.</p></div></div></section>
+  <nav class="jump" aria-label="On this page"><div class="wrap"><button data-to="real">Real people</button><button data-to="knobs">Changed settings</button><button data-to="maps13">13 maps</button><button data-to="weak">Weak points</button><button data-to="limits">Limits</button></div></nav>
+
+  <section class="part sand" id="real"><div class="wrap"><div class="intro"><h2>We checked it against real people</h2><p class="lead">Researchers in Germany recorded people walking through gaps. We tuned on 3 widths, then tested on 7 others. Pick a width.</p></div>
+    <div class="lab"><canvas id="gap" role="img" aria-label="Live crowd of 180 simulated people walking through one gap, seen from above"></canvas><div class="side2"><div><h3 id="wl" class="i13">Gap width in metres</h3><div class="widths" id="widths" role="group" aria-labelledby="wl"></div></div><div class="vs"><div><b id="vr"></b><span>real people per second</span><i id="br"></i></div><div class="sim2"><b id="vs"></b><span>simulated people per second</span><i id="bs"></i></div></div><p id="labsay" role="status"></p></div></div>
+    <p class="fine">Across the 7 widths we never tuned on, the average error is 5.3% for how fast people get through and 5.2% for how tightly they pack. In a second study with different people, our time gaps were 6.6% to 8.9% shorter than real ones. The moving crowd is an illustration; the numbers come from our saved tests.</p></div></section>
+
+  <section class="part" id="knobs"><div class="wrap"><div class="intro"><h2>We changed the model. The clash stayed.</h2><p class="lead">What if people walk faster, or take more space? We pushed six settings up and down by 20% and ran the two temple changes again.</p></div>
+    <div class="knobs"><div><div class="list" id="set" role="group" aria-label="Setting"></div><div class="lohi" id="lohi" role="group" aria-label="Amount"><button>20% lower</button><button>As it is</button><button>20% higher</button></div></div>
+      <div class="beam"><div class="read2" aria-live="polite"><div><b id="q1"></b>more crowding, if people avoid queues</div><div><b id="q2"></b>if people take the shortest way</div></div><svg id="strip" role="img" aria-label="All 24 results lie between 70% and 149%, far above the 30% line where a clash begins"></svg></div></div>
+    <p class="fine">It was a clash in 12 of 12 cases, on every one of 20 crowds. In rain, using our own guess of how people walk in it, the two changes were 91% and 101% worse. We chose this example by hand; later, our clash search found the same two changes by itself.</p></div></section>
+
+  <section class="part dark" id="maps13"><div class="wrap"><div class="intro"><h2>Then we went looking for more</h2><p class="lead">We tried 4,431 pairs of small changes on 13 maps, each fine on its own. We tested every suspected clash again on 20 new crowds.</p></div>
+    <ul class="maps" id="maps"><li class="tell"><b>46</b><p>clashes confirmed, on 8 of the 13 maps. For 43 of them, we found a repair under our 12% target.</p></li></ul>
+    <p class="fine">Each red square is one clash. “Fix” is a separate test on ten of the maps: a fix holds only if it beats doing nothing on all 20 new crowds. 4 of 7 held. We improved the tool after the first run, so that test is not fully blind. 19 of the 46 clashes leave a gap under 0.9 m, where our model is less reliable. 22 other pairs left people stuck inside and are not counted here; the open-air stage example on this site is that kind.</p></div></section>
+
+  <section class="part" id="weak"><div class="wrap"><div class="intro"><h2>Where it is weak</h2><p class="lead">Each block is one changed setting. Solid passed, striped only just passed, and a cross failed.</p></div><ul class="led"><li><div><h3>Moving the barrier 2 m up</h3><p>The temple repair the app suggests.</p></div><div class="cells" role="img" aria-label="12 of 12 passed"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><p>Stayed under 12% in every changed setting. In 4 of the 12, though, the stall alone was already 15% or more worse.</p></li><li><div><h3>Sliding the stall 2.5 m</h3><p>The other temple repair, if the barrier moves first.</p></div><div class="cells" role="img" aria-label="9 of 12 passed, 3 failed"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="out"></i><i class="out"></i><i class="out"></i></div><p>Failed with faster walking, more space per person and a shorter push.</p></li><li><div><h3>The college fest repair</h3><p>Moving stall B 1 m down.</p></div><div class="cells" role="img" aria-label="8 of 12 passed, 3 close to the limit, 1 failed"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="half"></i><i class="half"></i><i class="half"></i><i class="out"></i></div><p>Under 12% in 8 settings, only just passing in 3, and 15.2% worse in 1.</p></li><li><div><h3>Bags and children</h3><p>Each person takes 20% more space.</p></div><strong>20% worse</strong><p>The flower stall alone is then no longer a harmless change.</p></li><li><div><h3>A fallen person in the gap</h3><p>One fixed block, 0.5 m by 0.7 m.</p></div><strong class="red">114% worse</strong><p>For people taking the shortest way. We do not model tripping or helping, so real danger can be higher.</p></li><li><div><h3>The approved plan itself</h3><p>“No problem found” compares with Plan 1.</p></div><strong>Already packed</strong><p>The temple lane has packed areas before anyone changes anything.</p></li></ul></div></section>
+
+  <section class="part sand" id="limits"><div class="wrap zero"><div class="o" aria-hidden="true">0</div><div><h2>Real venues tested so far</h2><p class="lead i14">Every venue here is made up. Next, we plan to measure one real gate or lane, draw it and test it. Until then, know the limits.</p>
+    <ul><li>It does not predict injuries or deaths, and it is not a safety certificate.</li><li>The recordings cover about 180 people, soldiers, walking calmly through one gap.</li><li>Pushing, falling, panic and fights are not modelled. Neither are stairs, slopes, fire or two crowds meeting.</li><li>Above about 5 people per square metre it is unchecked, so the app only says “over 5”.</li><li>How people choose a way out is our assumption, not a measurement.</li><li>With 20 crowds, it can miss something that happens once in 50.</li></ul>
+    <div class="acts"><a class="btn main" href="evidence.html">Every test in full</a><a class="btn" href="https://github.com/Shristi-LG/crushpoint/tree/main/results" target="_blank" rel="noopener">Saved result files</a></div></div></div></section>
+</div>
+
+<div id="view-venue" hidden>
+  <h1 class="sr">Venues</h1>
+  <nav id="venues" aria-label="Venues"></nav>
+  <div id="venueSlot">
+  <div id="stage">
+    <p id="key"><span><i class="i15"></i>Close: 2.5 to 4 per m²</span><span><i class="i16"></i>Packed tight: 4 or more</span></p>
+    <button class="side" id="before"></button><button class="side" id="after"></button>
+    <div id="divider" role="slider" tabindex="0" aria-label="Compare before and after" aria-valuemin="0" aria-valuemax="100"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="#fff"/><path d="M17 15l-7 7 7 7M27 15l7 7-7 7" fill="none" stroke="#15202b" stroke-width="2.5"/></svg></div>
+    <section id="card" aria-label="Plan and steps">
+      <nav id="steps" aria-label="Steps"></nav>
+      <p id="say"></p>
+      <p id="big"></p>
+      <h2 id="verdict" aria-live="polite"></h2>
+      <div id="own" hidden></div>
+      <p id="live"></p>
+      <p id="note" class="note"></p>
+      <button id="next" class="main"></button>
+    </section>
+    <div id="view"><button id="flat" aria-pressed="false">Plan view</button><button id="pause">Pause</button></div>
+    <p id="foot">Made-up venues and owners. The crowd moves live with CrushPoint's own engine. Percentages come from its full 20-crowd test.</p>
+  </div>
+  </div>
+</div>
 </main>
-<div id="sheet" role="dialog" aria-modal="true" aria-label="Printable crowd plan" hidden></div>
-<input id="file" type="file" hidden>
-<script type="module" src="/src/app/main.ts"></script>
+<footer><div class="wrap"><div><b>CrushPoint</b><p>A planning aid, not a safety certificate. All venues, people and requests shown here are made up.</p></div><ul><li><a href="#temple">Venues</a></li><li><a href="#guide">How to use it</a></li><li><a href="#evidence">Does it work?</a></li><li><a href="https://github.com/Shristi-LG/crushpoint">Code on GitHub</a></li></ul><p>Crowd recordings: Pedestrian Dynamics Data Archive, Forschungszentrum Jülich, CC BY 4.0, <a href="https://doi.org/10.34735/ped.2006.2">DOI 10.34735/ped.2006.2</a>. Second study: Kretz, Grünebohm and Schreckenberg (2006). Crowd model: Tordeux, Chraibi and Seyfried (2016).</p></div></footer>
+<script type="module" src="/src/site/pages.js"></script>
+<script type="module" src="/src/site/app.js"></script>
 </body>
 </html>

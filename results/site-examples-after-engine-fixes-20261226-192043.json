@@ -1,0 +1,551 @@
+{
+ "what": "The website's four example venues (src/site/venues.js): each later step compared with that venue's steps[0].lay as Plan 1, the change desk's way: its crowds, both habits, people left inside, judge(). Percent shown is the worse habit's.",
+ "script": "scripts/site-examples.ts",
+ "tag": "after-engine-fixes",
+ "git": {
+  "commit": "d57edab4be37b392aef468f0a91323949b4506b4",
+  "branch": "a/new-pages",
+  "uncommittedChanges": false,
+  "uncommittedFiles": [],
+  "warning": null
+ },
+ "node": "v26.14.0",
+ "crowds": "20 (3 when the map traps people)",
+ "firstSeed": 7001,
+ "habits": "both (avoidQueues, shortestWay); the worse one decides",
+ "rain": false,
+ "matchRule": "same verdict, and the same whole percent after rounding",
+ "allMatch": false,
+ "minutes": 6,
+ "workers": 10,
+ "steps": [
+  {
+   "venue": "fest",
+   "venueName": "College fest exit",
+   "step": 1,
+   "name": "Change 1",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "0d969c88b3814c62803d070e5704bb20a1b60e2885838195da8240c7365b9041",
+   "layoutSha": "48a9b2a5d5dcd22001e32bcbb0828eca9f9de80fe00ef3579c016f35ed9b2abb",
+   "page": {
+    "pct": 7.7,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 7.671486169379484,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 335.06374999985957,
+      "plan1Score": 313.88124999987883,
+      "worsePct": 6.748571314785101,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 356.180416666507,
+      "plan1Score": 330.8029166665302,
+      "worsePct": 7.671486169379484,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "fest",
+   "venueName": "College fest exit",
+   "step": 2,
+   "name": "Change 2",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "0d969c88b3814c62803d070e5704bb20a1b60e2885838195da8240c7365b9041",
+   "layoutSha": "5e9c4d1ff15f1454c23a7286c77cacff0ff6ba2bb3119b8fa5d5d532b4f10ca4",
+   "page": {
+    "pct": 38.5,
+    "verdict": "clash"
+   },
+   "result": {
+    "verdict": "clash",
+    "worstHabit": "avoidQueues",
+    "worsePct": 38.5214684427959,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 434.7929166664355,
+      "plan1Score": 313.88124999987883,
+      "worsePct": 38.5214684427959,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 440.8920833330967,
+      "plan1Score": 330.8029166665302,
+      "worsePct": 33.27938210942172,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "fest",
+   "venueName": "College fest exit",
+   "step": 3,
+   "name": "Repair",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "0d969c88b3814c62803d070e5704bb20a1b60e2885838195da8240c7365b9041",
+   "layoutSha": "d31a7cd319158481687e5779b648a4b8f8f9ebc7fb4781758ed916ef00dd3a34",
+   "page": {
+    "pct": 10.8,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "avoidQueues",
+    "worsePct": 10.761899072759421,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 347.6608333331815,
+      "plan1Score": 313.88124999987883,
+      "worsePct": 10.761899072759421,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 365.30166666649876,
+      "plan1Score": 330.8029166665302,
+      "worsePct": 10.428792571604019,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "temple",
+   "venueName": "Temple lane",
+   "step": 1,
+   "name": "Change 1",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "8d4252fb8f4766df167d1ea7d0fa90a5c598158925ce95343b27eac9f0aa7ffa",
+   "layoutSha": "4f581971c53e2b2a4c83f10265ef366b3335a03aab861a358b6018f456422827",
+   "page": {
+    "pct": 11,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 10.239149622150826,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 210.36833333330634,
+      "plan1Score": 203.784999999979,
+      "worsePct": 3.230528907097198,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 239.9120833332795,
+      "plan1Score": 217.62874999996637,
+      "worsePct": 10.239149622150826,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": false
+  },
+  {
+   "venue": "temple",
+   "venueName": "Temple lane",
+   "step": 2,
+   "name": "Change 2",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "8d4252fb8f4766df167d1ea7d0fa90a5c598158925ce95343b27eac9f0aa7ffa",
+   "layoutSha": "e369da42da6b68693695aa68bd989f5cea1566e3e10d33861de404b3ce12705e",
+   "page": {
+    "pct": 97,
+    "verdict": "clash"
+   },
+   "result": {
+    "verdict": "clash",
+    "worstHabit": "shortestWay",
+    "worsePct": 96.317696995384,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 387.6608333331451,
+      "plan1Score": 203.784999999979,
+      "worsePct": 90.23030808606377,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 427.24374999977573,
+      "plan1Score": 217.62874999996637,
+      "worsePct": 96.317696995384,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ]
+   },
+   "matches": false
+  },
+  {
+   "venue": "temple",
+   "venueName": "Temple lane",
+   "step": 3,
+   "name": "Repair",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "8d4252fb8f4766df167d1ea7d0fa90a5c598158925ce95343b27eac9f0aa7ffa",
+   "layoutSha": "dc93165bcdd34dbb0eda94219d1bb9bf7833f69b799447a1b716a6d5caaff558",
+   "page": {
+    "pct": 0.8,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "avoidQueues",
+    "worsePct": 0.8213313050512168,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 205.45874999997744,
+      "plan1Score": 203.784999999979,
+      "worsePct": 0.8213313050512168,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 215.93749999996794,
+      "plan1Score": 217.62874999996637,
+      "worsePct": -0.7771261839250074,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "stage",
+   "venueName": "Open-air stage",
+   "step": 1,
+   "name": "Change 1",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "58208321625e15ccba767aba89c804fbd247050c5c5c538b4c855c7b11f7007a",
+   "layoutSha": "cd5b74a4d9aee09ebaca703af8a544b7dfef30530f5d215c0abaaf1f297c0048",
+   "page": {
+    "pct": 4.5,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 4.518435680325047,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 248.1266666666053,
+      "plan1Score": 272.15333333325015,
+      "worsePct": -8.828356563696515,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 395.2604166664715,
+      "plan1Score": 378.172916666487,
+      "worsePct": 4.518435680325047,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "stage",
+   "venueName": "Open-air stage",
+   "step": 2,
+   "name": "Change 2",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "58208321625e15ccba767aba89c804fbd247050c5c5c538b4c855c7b11f7007a",
+   "layoutSha": "0c7bad630d1e44ed5b21f6da291c4164adc6158b908684893148cfbda239f057",
+   "page": {
+    "pct": 204.3,
+    "verdict": "clash"
+   },
+   "result": {
+    "verdict": "clash",
+    "worstHabit": "shortestWay",
+    "worsePct": 204.34743806628805,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 365.46541666649864,
+      "plan1Score": 272.15333333325015,
+      "worsePct": 34.28658476836968,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 1150.9595833350118,
+      "plan1Score": 378.172916666487,
+      "worsePct": 204.34743806628805,
+      "stuck": 34.45,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "stage",
+   "venueName": "Open-air stage",
+   "step": 3,
+   "name": "Repair",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "58208321625e15ccba767aba89c804fbd247050c5c5c538b4c855c7b11f7007a",
+   "layoutSha": "5981349462ae2532b9a531060e8939f04301406d646911d843e74f6705cd6d37",
+   "page": {
+    "pct": 7,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 6.975424601838058,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 238.6674999999472,
+      "plan1Score": 272.15333333325015,
+      "worsePct": -12.304032040753928,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 404.5520833331297,
+      "plan1Score": 378.172916666487,
+      "worsePct": 6.975424601838058,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "market",
+   "venueName": "Market street",
+   "step": 1,
+   "name": "Change 1",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "2e6a0552f9730b493ba4b89d00a5b146cc9e9cc2f3e259d081a2c9ef2fdbb12b",
+   "layoutSha": "dbc5139d3688286bdc60b7a8be88be514e82605ca58e8badc272a81cec7593c7",
+   "page": {
+    "pct": 8.4,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 8.366562612394905,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 357.1874999998395,
+      "plan1Score": 352.533333333177,
+      "worsePct": 1.3202061270795824,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 406.7412499997944,
+      "plan1Score": 375.33833333315636,
+      "worsePct": 8.366562612394905,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "market",
+   "venueName": "Market street",
+   "step": 2,
+   "name": "Change 2",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "2e6a0552f9730b493ba4b89d00a5b146cc9e9cc2f3e259d081a2c9ef2fdbb12b",
+   "layoutSha": "26b3e2976708e0bac5a0b62659a37268140bbd75f739307764908d635b4de702",
+   "page": {
+    "pct": 55.7,
+    "verdict": "clash"
+   },
+   "result": {
+    "verdict": "clash",
+    "worstHabit": "shortestWay",
+    "worsePct": 55.70474194391064,
+    "heldOn": {
+     "crowds": 20,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 515.0283333330293,
+      "plan1Score": 352.533333333177,
+      "worsePct": 46.09351361571229,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 584.4195833329662,
+      "plan1Score": 375.33833333315636,
+      "worsePct": 55.70474194391064,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "clash"
+     }
+    ]
+   },
+   "matches": true
+  },
+  {
+   "venue": "market",
+   "venueName": "Market street",
+   "step": 3,
+   "name": "Repair",
+   "crowds": 20,
+   "trapped": false,
+   "plan1Sha": "2e6a0552f9730b493ba4b89d00a5b146cc9e9cc2f3e259d081a2c9ef2fdbb12b",
+   "layoutSha": "0c8dd47977d2de99dd79ed2f24a518ac18800ed558fde3afa1584ad674995484",
+   "page": {
+    "pct": 7.9,
+    "verdict": "noProblem"
+   },
+   "result": {
+    "verdict": "noProblem",
+    "worstHabit": "shortestWay",
+    "worsePct": 7.876782280872003,
+    "heldOn": {
+     "crowds": 19,
+     "of": 20
+    },
+    "habits": [
+     {
+      "habit": "avoidQueues",
+      "score": 346.7904166665157,
+      "plan1Score": 352.533333333177,
+      "worsePct": -1.629042170952302,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     },
+     {
+      "habit": "shortestWay",
+      "score": 404.9029166664627,
+      "plan1Score": 375.33833333315636,
+      "worsePct": 7.876782280872003,
+      "stuck": 0,
+      "plan1Stuck": 0,
+      "verdict": "noProblem"
+     }
+    ]
+   },
+   "matches": true
+  }
+ ]
+}
