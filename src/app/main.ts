@@ -133,6 +133,7 @@ function paint() {
   syncClashes(approved);
   { const cmp = approved && mode === 'run' ? deskCompare(approved) : null; if ((cmp?.key ?? '') !== compareKey) { worlds = makeWorlds(); playing = true; } }
   $('legend').hidden = mode === 'edit';
+  $('legend').classList.toggle('two', worlds.length > 1);
   const p = document.createDocumentFragment(), bad = issues(), alert = note ? el('p', 'warn', note) : null;
   if (alert) { alert.setAttribute('role', 'alert'); p.append(alert); note = ''; }
   if (aside) p.append(el('div', 'stack', '', el('p', 'soft', `This layout is not approved. Your approved plan (Plan ${version(aside)}) is still saved in this browser.`), btn('Go back to my approved plan', '', backToPlan, 'back-to-plan')));
