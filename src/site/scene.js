@@ -152,14 +152,23 @@ export function makeScene(stage, inset) {
     if (trace && trace.material.map.image !== canvas) { trace.material.map.dispose(); trace.material.dispose(); wipe(trace); trace = null; } L.lay = R.lay = null;
     if (canvas) { if (!trace) { const map = new T.CanvasTexture(canvas); map.colorSpace = T.SRGBColorSpace; map.anisotropy = 8; trace = new T.Mesh(new T.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1 })); trace.renderOrder = -1; scene.add(trace); } trace.scale.set(w, 1, h); trace.position.set(w / 2, .03, h / 2); trace.material.opacity = shade; } showTrace();
   }
-  const M = new T.Matrix4();
+  const M = new T.Matrix4(), by = [0, 0, 1];
+  /** Where to draw someone who is close to a wall. The engine keeps a body's centre 0.115 m from the wall's middle line, but the wall is drawn 0.24 m thick,
+   *  so the picture (never the engine) moves them beside it, and shortens the step of anyone facing it. by: x, y, longest step. */
+  function beside(walls, x, y, fx, fy) {
+    by[0] = x; by[1] = y; by[2] = 1;
+    for (const w of walls) {
+      const X = w.x2 - w.x1, Y = w.y2 - w.y1, t = Math.max(0, Math.min(1, ((x - w.x1) * X + (y - w.y1) * Y) / (X * X + Y * Y || 1))), dx = x - w.x1 - t * X, dy = y - w.y1 - t * Y, s = Math.hypot(dx, dy); if (s >= .8 || s < 1e-6) continue;
+      const to = Math.max(s, .4 + Math.max(0, s - .115) * .4 / .685), k = (to - s) / s; by[0] += dx * k; by[1] += dy * k; by[2] = Math.min(by[2], Math.max(0, to - .28) / (.47 * Math.abs(fx * dx + fy * dy) / s + 1e-6));
+    }
+  }
   function fill(s, w, dt) {
-    if (s.lay !== w.lay) site(s, w.lay); const n = Math.min(w.n, CAP);
+    if (s.lay !== w.lay) site(s, w.lay); const n = Math.min(w.n, CAP), walls = w.lay.walls.filter(q => !q.open);
     for (let i = 0; i < n; i++) {
       const j = i >> 1, k = i & 1, m = s.people[k], e = m.instanceMatrix.array, o = j * 16; if (!w.alive[i]) { e.fill(0, o, o + 15); e[o + 13] = -9; e[o + 15] = 1; continue; }
       const v = w.v[i]; let d = Math.atan2(w.sim.ex[i], w.sim.ey[i]) - s.face[i]; d -= Math.round(d / TAU) * TAU; s.face[i] += d * Math.min(1, dt * 5 * (.2 + v)); s.step[i] += v * dt * 4.6 + (s.step[i] ? 0 : i + .1);
-      const h = .93 + (i * 37 % 17) / 110 - k * .05, c = Math.cos(s.face[i]) * h, q = Math.sin(s.face[i]) * h; e[o] = c; e[o + 1] = 0; e[o + 2] = -q; e[o + 3] = 0; e[o + 4] = 0; e[o + 5] = h; e[o + 6] = 0; e[o + 7] = 0; e[o + 8] = q; e[o + 9] = 0; e[o + 10] = c; e[o + 11] = 0; e[o + 12] = w.x[i]; e[o + 13] = 0; e[o + 14] = w.y[i]; e[o + 15] = 1;
-      const a = m.geometry.attributes.aNow.array; a[j * 3] = s.step[i]; a[j * 3 + 1] = Math.min(1, v); a[j * 3 + 2] = w.level[i];
+      const h = .93 + (i * 37 % 17) / 110 - k * .05, c = Math.cos(s.face[i]) * h, q = Math.sin(s.face[i]) * h; e[o] = c; e[o + 1] = 0; e[o + 2] = -q; e[o + 3] = 0; e[o + 4] = 0; e[o + 5] = h; e[o + 6] = 0; e[o + 7] = 0; e[o + 8] = q; e[o + 9] = 0; e[o + 10] = c; e[o + 11] = 0; beside(walls, w.x[i], w.y[i], q / h, c / h); e[o + 12] = by[0]; e[o + 13] = 0; e[o + 14] = by[1]; e[o + 15] = 1;
+      const a = m.geometry.attributes.aNow.array; a[j * 3] = s.step[i]; a[j * 3 + 1] = Math.min(1, v, by[2]); a[j * 3 + 2] = w.level[i];
     }
     s.people.forEach((m, k) => { m.count = (n + 1 - k) >> 1; m.instanceMatrix.needsUpdate = true; m.geometry.attributes.aNow.needsUpdate = true; });
     const D = w.d, A = s.data; for (let i = 0; i < D.length; i++) { const v = Math.max(0, Math.min(1, (D[i] - 2.4) / 2.2)), a = A[i * 4 + 3]; A[i * 4] = 226; A[i * 4 + 1] = 140 - 118 * v; A[i * 4 + 2] = 24; A[i * 4 + 3] = a + (Math.min(1, v * 1.5) * 205 - a) * .12; } s.tex.needsUpdate = true;
