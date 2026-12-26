@@ -33,7 +33,7 @@ We score a layout by the **crowding score**: the minutes people spend packed at 
 
 ## Results so far
 
-All numbers come from saved result files in [`results/`](results/), each with the code version it was made with. Only results from the model after the engine fixes of 24 December are quoted here (20 crowds each, both ways of walking).
+All numbers come from saved result files in [`results/`](results/), each with the code version it was made with. Only results from the model after the engine fixes of 24 December are quoted here (20 crowds each, both ways of walking), except one line on how we chose the Temple lane example, which is marked as old.
 
 ### The Temple lane clash
 
@@ -51,6 +51,9 @@ Each change alone stays under 15% worse. Together they are more than 30% worse o
 - **Rain** (our own assumption: 30% slower walking, 10% more space between people): together the two changes are 91.3% and 100.9% worse than the approved plan in rain (`results/temple-rain-after-engine-fixes-20261224-202041.json`).
 - **The smallest repair:** sliding the stall 2.5 m along the lane brings it to 3.4% and 10.9% worse than the approved plan.
 - **The guided example in the app goes stall first, then barrier**, so the app suggests "move the shoe-stall barrier 2 m up". The 2.5 m stall slide is what it suggests for the other order, barrier first.
+- **In the browser, the app shows 11% and 97%**: 11% worse for the stall alone (18 of 20 crowds give the same answer) and 97% worse for both (20 of 20), then "move the shoe-stall barrier 2 m up". The app uses its own 20 crowds, not the ones in the table (`results/temple-example-browser-edge-20261226-121012.json`, a browser result: Microsoft Edge 159 on the live site, code version `375b16e`, 26 December).
+- **How we chose this example:** by hand. An earlier version had the stall 1 m to the left and the barrier moved 2 m instead of 3 m. On the engine before the fixes, its stall alone was already 15.4% worse and its repair (a 2 m slide) 15.2% worse, so only borderline (`results/temple-clash-before-engine-fixes-20261224-190248.json`, old, before the engine fixes). Later, the clash search found this example's two changes by itself.
+- **The repair rule changed once:** on 24 December, from "smallest slide under 15%" to "smallest slide under 12%, else close to the limit" (the app's rule). We changed it after we had seen results on the old engine, and before every run we quote now.
 
 ### Weak points
 
@@ -65,7 +68,7 @@ The model was tuned on recordings of real people walking through gaps of 3 width
 
 **Weak point: the narrowest gap, 0.9 m.** There the model lets through about 14% fewer people than in reality (1.36 against 1.58 people per second), and in 1 of the 20 crowds people jammed completely and not everyone got out. Results for gaps this narrow are less reliable. That width was used for tuning, so it is not part of the average above.
 
-**A second study.** In a second study with different people (Kretz and others, 2006), our time gaps were 6.6% to 8.9% shorter than real ones. Our model let people through faster than in real life. This covers only two gap widths, 1.0 m and 1.2 m. (`results/kretz-after-engine-fixes-20261225-135540.json`, 20 crowds, both walking habits; rules written before the run in `docs/kretz-test-rules.md`.)
+**A second study.** In a second study with different people (Kretz and others, 2006), our time gaps were 6.6% to 8.9% shorter than real ones. Our model let people through faster than in real life. This covers only two gap widths, 1.0 m and 1.2 m. (`results/kretz-after-engine-fixes-20261225-135540.json`, 20 crowds, both ways of walking; rules written before the run in `docs/kretz-test-rules.md`.)
 
 ### Ten layouts we did not design it around
 
@@ -106,7 +109,7 @@ We made 200 random cases (one or two small changes to an example venue). The app
 
 ### Still to come
 
-- A real place, measured and traced: *to be added*.
+- Next step: test a real, measured venue.
 
 ## What it cannot do
 

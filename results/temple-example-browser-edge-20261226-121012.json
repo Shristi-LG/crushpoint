@@ -1,0 +1,85 @@
+{
+ "what": "BROWSER RESULT, not a Node run: the guided example (Temple lane, stall first, then barrier) run once in the app on the live site, with the exact text the app showed on screen.",
+ "kind": "browser-result",
+ "url": "https://crushpoint.kiwi61472.workers.dev/",
+ "liveCommit": "375b16e8b4b10cbf187ff3bb8ebe3e5793ed1ad8",
+ "liveCommitCheck": "main at this commit was built from a fresh clone; all 23 built files were byte-for-byte the same as the files served by the live site, and the live page loaded assets/index-CbrXF-og.js.",
+ "browser": {
+  "name": "Microsoft Edge (headless)",
+  "version": "Edg/159.0.4402.78",
+  "v8": "15.9.17.7",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36 Edg/159.0.0.0",
+  "os": "Windows 11"
+ },
+ "window": "1366 x 900, desktop",
+ "profile": "new, empty browser profile; localStorage and sessionStorage cleared before the run",
+ "date": "2026-12-26",
+ "startedUtc": "2026-12-26T06:40:12Z",
+ "finishedUtc": "2026-12-26T06:41:45Z",
+ "how": "Edge was driven over its DevTools protocol: press Try the example, fill in and test step 1, accept, fill in and test step 2, press Find a repair, accept. The script is not part of this project; only its output is saved here.",
+ "appSettings": "What the app itself uses (CROWDS and FIRST in src/sim/test-change.ts at this commit): 20 crowds starting at seed 7001, both ways of walking; the percentage shown is the worse of the two ways, rounded.",
+ "onScreen": {
+  "step1": {
+   "change": "Add a 1 x 2 m flower stall at 28.5 across, 12 down (owner: Meena)",
+   "verdict": "No problem found",
+   "shown": "11% worse than Plan 1",
+   "agreement": "18 of 20 crowds on their own give the same answer.",
+   "seconds": 11,
+   "fullText": [
+    "flower stall added (1 m by 2 m)",
+    "No problem found",
+    "Compared with Plan 1: at most 15% worse in our tests, or too small a rise to count. It says nothing about crowding that Plan 1 already had.",
+    "11% worse than Plan 1",
+    "18 of 20 crowds on their own give the same answer.",
+    "Both ways of walking",
+    "Plan 1 already has crowding here (218 person-minutes packed tight in our tests). This answer only compares with Plan 1. Check that crowding with your safety officer.",
+    "Accept: this becomes Plan 2",
+    "Don’t make this change"
+   ]
+  },
+  "step2": {
+   "change": "Move the shoe-stall barrier 3 m right (owner: Traffic police)",
+   "verdict": "Clash",
+   "shown": "97% worse than Plan 1",
+   "agreement": "20 of 20 crowds on their own give the same answer.",
+   "talkTo": "Talk to: Meena (flower stall), Traffic police (shoe-stall barrier).",
+   "seconds": 15,
+   "fullText": [
+    "the shoe-stall barrier moved 3 m right",
+    "Clash",
+    "Compared with Plan 1: more than 30% worse in our tests, or some people could not get out. Do not make this change as it is.",
+    "97% worse than Plan 1",
+    "20 of 20 crowds on their own give the same answer.",
+    "Both ways of walking",
+    "Plan 1 already has crowding here (218 person-minutes packed tight in our tests). This answer only compares with Plan 1. Check that crowding with your safety officer.",
+    "Talk to: Meena (flower stall), Traffic police (shoe-stall barrier).",
+    "Find a repair",
+    "Don’t make this change"
+   ]
+  },
+  "repair": {
+   "shown": "Move the shoe-stall barrier 2 m up",
+   "result": "With it: no problem found, little change from Plan 1.",
+   "seconds": 16,
+   "fullText": [
+    "Smallest repair found",
+    "Move the shoe-stall barrier 2 m up",
+    "With it: no problem found, little change from Plan 1.",
+    "Accept the change with this repair: Plan 3",
+    "Don’t make this change"
+   ]
+  },
+  "end": {
+   "badge": "Plan 3 approved",
+   "text": "Both changes are in the plan. You can print the plan for volunteers, or choose another venue."
+  }
+ },
+ "compareWithNode": {
+  "file": "results/temple-strength-chosen-after-engine-fixes-20261225-163348.json",
+  "note": "Same app code and the same 20 crowds (7001 to 7020), run in Node 22.19 instead of the browser: stall alone 3.2% / 10.2%, both 90.2% / 96.3% (more than 30% worse on 20 of 20 crowds in both ways), repair 0.8% / -0.8%. The browser shows 11% and 97%: about one point apart, because the browser does its arithmetic very slightly differently."
+ },
+ "notes": [
+  "The app shows only rounded numbers, so this file has only what was on screen; it has no per-crowd scores.",
+  "Run once. Not repeated in other browsers."
+ ]
+}

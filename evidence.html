@@ -18,6 +18,10 @@
   <section id="clash">
     <h3>Two small changes, one big problem</h3>
     <div class="slot"></div>
+    <p>The guided example in the app makes the same two changes, stall first, then barrier, on the app's own 20 crowds. <strong>The app shows 11% and 97% in the browser</strong>: 11% worse for the stall alone (18 of 20 crowds on their own give the same answer) and 97% worse for both (20 of 20), then the repair “Move the shoe-stall barrier 2 m up”.</p>
+    <p class="file small soft">From results/temple-example-browser-edge-20261226-121012.json (a browser result: Microsoft Edge 159 on the live site, code version 375b16e, 26 December).</p>
+    <p><strong>How we chose this example:</strong> by hand. An earlier version had the stall 1 m to the left and the barrier moved 2 m instead of 3 m. On the engine before the fixes of 24 December, its stall alone was already 15.4% worse, and its repair (sliding the stall 2 m) was 15.2% worse, so only borderline. So we moved to this version. Later, the clash search found this example's two changes by itself.</p>
+    <p class="file small soft">Earlier version: results/temple-clash-before-engine-fixes-20261224-190248.json (old, before the engine fixes). Clash search: results/scout-after-engine-fixes-20261224-225834.json.</p>
     <p class="small soft">If you try these changes in the app, its numbers can differ by a few points from this page, for two reasons. The app uses its own 20 random crowds, not the crowds used here. And the app runs in your browser, which does its arithmetic very slightly differently from the program that made these results; over a whole crowd run, those tiny differences add up.</p>
   </section>
 
@@ -46,7 +50,7 @@
     </div>
     <h4>A second study</h4>
     <p>In a second study with different people (Kretz and others, 2006), our time gaps were 6.6% to 8.9% shorter than real ones. Our model let people through faster than in real life. This covers only two gap widths, 1.0 m and 1.2 m.</p>
-    <p class="file small soft">From results/kretz-after-engine-fixes-20261225-135540.json (20 crowds, both walking habits; rules in docs/kretz-test-rules.md, written before the run).</p>
+    <p class="file small soft">From results/kretz-after-engine-fixes-20261225-135540.json (20 crowds, both ways of walking; rules in docs/kretz-test-rules.md, written before the run).</p>
   </section>
 
   <section>
@@ -73,6 +77,7 @@
   <section id="repair">
     <h3>Weak point: the smallest repair is close to its limit</h3>
     <div class="slot"></div>
+    <p class="soft">The repair rule changed once. On 24 December it changed from “smallest slide under 15%” to “smallest slide under 12%, else close to the limit”, the same rule as the app. We changed it after we had seen results on the old engine, and before every run we quote now.</p>
     <h4>The app's other repair: move the barrier 2 m up</h4>
     <p>The app suggests a repair for the newest change first, so the order matters. If the barrier is moved first and the stall added second, the app suggests sliding the stall 2.5 m along the lane. If the stall comes first and the barrier second, it suggests <strong>moving the shoe-stall barrier 2 m up</strong>.</p>
     <p>We tested the barrier repair in the same 15 cases: the six model numbers each 20% up and 20% down, rain, and the model as it is on 20 crowds and on 50 new crowds. It worked in all 15, staying under 12% worse in both ways of walking, with nobody left inside. The 2.5 m stall slide stayed under 15% in only 9 of the 12 model-number cases, and under 12% in only 7.</p>
@@ -140,7 +145,7 @@
       <li>There are no stairs, slopes or fire in the model.</li>
       <li>All venues are made up. No real place has been tested yet.</li>
       <li>Above about 5 people per square metre it has not been checked, so the app only says “over 5”.</li>
-      <li>In 160 test runs on our four example venues (20 crowds, both walking habits), the tightest spot reached between 7.6 and 9.8 people per m². The real recordings we compared with only reach about 5, so we cannot say those peaks are realistic. The app shows them only as ‘Over 5’. <span class="file small soft">(results/density-after-engine-fixes-20261225-133649.json)</span></li>
+      <li>In 160 test runs on our four example venues (20 crowds, both ways of walking), the tightest spot reached between 7.6 and 9.8 people per m². The real recordings we compared with only reach about 5, so we cannot say those peaks are realistic. The app shows them only as ‘Over 5’. <span class="file small soft">(results/density-after-engine-fixes-20261225-133649.json)</span></li>
       <li>How people choose a way out is an assumption, not measured. In our check they guessed the wait to be shorter than it really was.</li>
       <li>Sitting crowds: the sitting people are treated as a solid area and are not counted as part of the crowd.</li>
       <li>With 20 crowds the app can miss rare problems, for example one person not getting out in 1 crowd out of 50.</li>
