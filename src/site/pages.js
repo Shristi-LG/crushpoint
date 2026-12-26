@@ -32,6 +32,32 @@ const NAME = { fest: 'College fest exit', temple: 'Temple lane', stage: 'Open-ai
   $('waffle').onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 20, ArrowUp: -20 }[e.key], n = cells[+e.target.dataset.i + d]; if (d) { e.preventDefault(); n?.focus(); } }; tell(cells.find(b => order[b.dataset.i][0] === 121));
 }
 
+// ---------- guide: the plan ----------
+const temple = VENUES.find(v => v.id === 'temple'), raw = s => new Float32Array(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer);
+{
+  /** Where people stood at the busy moment, straight from the stored crowd. Red means packed tight. */
+  const people = temple.steps.map(s => { const x = raw(s.snap.x), y = raw(s.snap.y), on = atob(s.snap.alive), sim = new Sim(s.lay, PARAMS, 7001, { adapt: false }), map = new DensityMap(sim); for (const k of ['x', 'y']) sim[k].set(raw(s.snap[k])); for (let i = 0; i < sim.n; i++) sim.alive[i] = on.charCodeAt(i); map.update(); const out = []; for (let i = 0; i < x.length; i++) if (on.charCodeAt(i)) out.push([x[i] * 10, y[i] * 10, map.at(x[i], y[i]) >= DENSE]); return out; });
+  const most = Math.max(...people.map(p => p.length)), l = temple.steps[0].lay, tag = (x, y, t, w, dark = 1) => `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="-10" width="${w}" height="20" rx="4" fill="${dark ? '#15202b' : '#fff'}" stroke="#15202b"/><text text-anchor="middle" y="4" fill="${dark ? '#fff' : '#15202b'}">${t}</text></g>`, dim = (x1, y1, x2, y2, t, tx, ty) => `<g stroke="#2453c4" stroke-width="2"><path d="M${x1} ${y1}L${x2} ${y2}" marker-start="url(#tip)" marker-end="url(#tip)"/></g><rect x="${tx - 14}" y="${ty - 12}" width="28" height="17" rx="3" fill="#fff"/><text x="${tx}" y="${ty}" fill="#2453c4" text-anchor="middle">${t}</text>`;
+  $('plan').innerHTML = `<defs><pattern id="sq" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M10 0H0V10" fill="none" stroke="#15202b" stroke-opacity=".09" stroke-width=".7"/></pattern><marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#2453c4"/></marker></defs><rect width="460" height="300" fill="url(#sq)"/>
+<g class="layer" id="g0"><rect x="30" y="50" width="130" height="200" fill="#2453c4" fill-opacity=".1" stroke="#2453c4" stroke-dasharray="5 5"/><text x="95" y="154" fill="#2453c4" text-anchor="middle">450 people</text></g>
+${l.exits.map(q => `<rect x="${q.x * 10}" y="${q.y * 10}" width="${q.w * 10}" height="${q.h * 10}" fill="#1d8a5a" fill-opacity=".24"/>`).join('')}<text transform="translate(449 150) rotate(90)" text-anchor="middle" fill="#0f5a39">Way out</text><text x="300" y="289" text-anchor="middle" fill="#0f5a39">Way out</text>
+<g id="gDots">${Array.from({ length: most }, () => '<circle r="2.5"/>').join('')}</g>
+<g id="gWalls">${l.walls.filter(w => !w.kind).map(w => `<path class="wall" d="M${w.x1 * 10} ${w.y1 * 10}L${w.x2 * 10} ${w.y2 * 10}"/>`).join('')}<path d="M280 180H320" stroke="#51606e" stroke-width="6" stroke-dasharray="3 3"/><path d="M170 110V160" stroke="#b77900" stroke-width="6"/></g>
+<path class="layer" id="gGhost" d="M240 140V180" stroke="#b77900" stroke-width="4" stroke-dasharray="4 5"/><g id="gBar"><path d="M240 140V180" stroke="#b77900" stroke-width="6"/></g><g class="layer" id="gStall"><rect x="285" y="120" width="10" height="20" fill="#2453c4" stroke="#fff"/></g>
+<g class="layer" id="g1">${tag(128, 98, 'Queue marshal', 96)}${tag(240, 104, 'Traffic police', 92)}${tag(322, 206, 'Gate team lead', 98)}<path d="M240 114V138M300 196V184" stroke="#15202b" stroke-width="1.5"/></g>
+<g class="layer" id="g2">${dim(385, 122, 385, 178, '6 m', 403, 154)}${dim(282, 192, 318, 192, '4 m', 300, 208)}</g>
+<g class="layer" id="g3">${tag(330, 98, 'Flower stall', 82, 0)}<path d="M244 192H266" stroke="#15202b" stroke-width="2" marker-end="url(#tip)"/>${tag(226, 208, 'Barrier moved 3 m', 116)}</g>
+<g class="layer" id="g4">${tag(236, 98, 'Barrier 2 m up', 100)}</g>`;
+  const dots = [...$('gDots').children], boxes = all('.stepbox'), rail = $('rail'), STATE = ['Drawing', 'Owners added', 'Plan 1 approved', 'Clash: 97% more', 'Repair: little change', 'Ready to print']; let at = -1;
+  rail.innerHTML = ['Draw', 'Owners', 'Approve', 'Test', 'Repair', 'Print'].map(t => `<button>${t}</button>`).join(''); [...rail.children].forEach((b, i) => { b.onclick = () => boxes[i].scrollIntoView({ ...smooth, block: matchMedia('(max-width:860px)').matches ? 'start' : 'center' }); });
+  const set = n => {
+    if (n === at) return; at = n; boxes.forEach((b, i) => b.classList.toggle('on', i === n)); [...rail.children].forEach((b, i) => i === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+    const on = { g0: n < 2, g1: n === 1, g2: n === 2, g3: n === 3, g4: n === 4, gStall: n > 2, gGhost: n === 3 }; for (const k in on) $(k).classList.toggle('show', on[k]); $('gWalls').classList.toggle('draw', n === 0); $('gBar').style.transform = n < 3 ? '' : n === 3 ? 'translate(30px,0)' : 'translate(30px,-20px)'; $('print').classList.toggle('show', n === 5);
+    const p = n < 2 ? [] : people[n === 2 ? 0 : n === 3 ? 2 : 3]; dots.forEach((d, i) => { const q = p[i]; d.setAttribute('opacity', q ? 1 : 0); if (q) { d.setAttribute('cx', q[0].toFixed(1)); d.setAttribute('cy', q[1].toFixed(1)); d.setAttribute('fill', q[2] ? '#c3201c' : '#6d7c8a'); } }); $('gState').textContent = STATE[n]; $('gState').className = n === 3 ? 'clash' : '';
+  };
+  set(0); const eye = new IntersectionObserver(q => q.forEach(e => { if (e.isIntersecting) set(boxes.indexOf(e.target)); }), { rootMargin: matchMedia('(max-width:860px)').matches ? '-68% 0px -30% 0px' : '-50% 0px -49% 0px' }); boxes.forEach(b => eye.observe(b));
+}
+
 // ---------- guide: reading the answer, and the checklist ----------
 {
   const DO = ['Our tests did not find a problem. That does not mean the venue is safe. Keep watching the crowd.', 'Stop. Do not make the change until your safety officer decides.', 'Do not go ahead as it is. Find a repair, or refuse the change.'];
