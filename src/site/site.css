@@ -40,3 +40,5 @@ button:hover,.btn:hover{border-color:var(--ink)}:focus-visible{outline:3px solid
  #key{right:auto;left:0;width:100%;border-radius:0;justify-content:center;gap:12px;font-size:12px;top:calc(56vh - 32px)}#view{bottom:auto;right:10px;top:calc(56vh - 84px)}#view button{padding:0 11px}.side{top:10px;font-size:13px;padding:0 10px}.tag{font-size:12px;padding:3px 7px}#foot{position:relative;left:0;bottom:0;background:var(--paper);color:var(--soft);text-shadow:none;max-width:none;padding:0 18px 20px}}
 @media(max-width:860px){#stage.edit #card{position:relative;width:auto;box-shadow:none}#stage.edit #tools{overflow:visible;display:grid;grid-template-columns:1fr 1fr}#tools li:nth-child(-n+2){border-top:1px solid var(--line)}#tools .on{grid-column:1/-1}#tools li>button{padding:4px 10px 4px 14px;gap:6px}#tools small{display:none}#tools .on small{display:block}#tools li:first-child{grid-column:1/-1}#tools li:nth-child(2){border-top:0}#tools canvas{width:74px;height:48px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* The page styles have arrived: show the page (boot.css hides it while loading). */
+body{visibility:visible}

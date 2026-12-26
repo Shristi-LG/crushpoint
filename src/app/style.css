@@ -56,3 +56,5 @@ td.bad{color:var(--hot);font-weight:600}
 /* The name leads back to the front page, with the same logo as the site. */
 header h1 a { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; } header h1 svg { width: 28px; height: 28px; }
 header h1 a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+/* The page styles have arrived: show the page (boot.css hides it while loading). */
+body{visibility:visible}
